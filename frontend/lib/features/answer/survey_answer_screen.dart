@@ -226,6 +226,14 @@ class _SurveyAnswerScreenState extends State<SurveyAnswerScreen> {
     });
   }
 
+  /// FR-17: an empty set is no answer.
+  void _toggleOption(SurveyQuestion question, Set<int> ticked, int optionId) {
+    final next = ticked.contains(optionId)
+        ? ({...ticked}..remove(optionId))
+        : {...ticked, optionId};
+    _setAnswer(question, next.isEmpty ? null : Answer.options(next));
+  }
+
   void _advance() {
     final question = _questions[_index];
     if (question.isRequired && !_answers.containsKey(question.id)) {
@@ -509,6 +517,7 @@ class _SurveyAnswerScreenState extends State<SurveyAnswerScreen> {
   Widget _buildQuestion(SurveyQuestion question, int index) {
     final hint = switch (question.type) {
       QuestionType.choice => 'Choose one.',
+      QuestionType.multi => 'Choose all that apply.',
       QuestionType.rating => '1 is the lowest, 5 the highest.',
       QuestionType.text => 'Write in Arabic or English.',
     };
@@ -573,6 +582,23 @@ class _SurveyAnswerScreenState extends State<SurveyAnswerScreen> {
                 selected: answer?.optionId == option.id,
                 error: _showRequired,
                 onTap: () => _setAnswer(question, Answer.option(option.id)),
+              ),
+            ],
+          ],
+        );
+      case QuestionType.multi:
+        final ticked = answer?.optionIds ?? const <int>{};
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final (i, option) in question.options.indexed) ...[
+              if (i > 0) const SizedBox(height: SsSpace.s2),
+              AnswerOption(
+                label: option.text,
+                selected: ticked.contains(option.id),
+                error: _showRequired,
+                multiple: true,
+                onTap: () => _toggleOption(question, ticked, option.id),
               ),
             ],
           ],
@@ -738,6 +764,16 @@ class _SurveyAnswerScreenState extends State<SurveyAnswerScreen> {
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
         textDirection: directionOf(text),
+        style: strong,
+      );
+    }
+    final optionIds = answer.optionIds;
+    if (optionIds != null) {
+      return Text(
+        [
+          for (final option in question.options)
+            if (optionIds.contains(option.id)) option.text,
+        ].join(', '),
         style: strong,
       );
     }
