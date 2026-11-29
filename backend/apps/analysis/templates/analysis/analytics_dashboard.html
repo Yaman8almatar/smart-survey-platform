@@ -138,6 +138,75 @@
         </div>
         {% endif %}
 
+        {% if completion %}
+        <!-- W-18: completion and drop-off (FR-18) -->
+        <div class="card table-card mb-4 completion-panel">
+            <div class="card-body">
+                <h2 class="section-title">Completion</h2>
+                {% if completion.filter_applied %}
+                    <p class="completion-note">Completion covers all respondents; the filter does not apply to it.</p>
+                {% endif %}
+                {% if completion.excluded_count > 0 %}
+                    <p class="completion-note">Excluded responses still count as submitted.</p>
+                {% endif %}
+
+                <ul class="completion-figures">
+                    <li class="completion-figure">
+                        <span class="completion-figure__name"><span class="completion-dot completion-dot--started" aria-hidden="true"></span>Started</span>
+                        <strong>{{ completion.started }}</strong>
+                    </li>
+                    <li class="completion-figure">
+                        <span class="completion-figure__name"><span class="completion-dot completion-dot--submitted" aria-hidden="true"></span>Submitted</span>
+                        <strong>{{ completion.submitted }}</strong>
+                    </li>
+                    <li class="completion-figure">
+                        <span class="completion-figure__name"><span class="completion-dot completion-dot--in-progress" aria-hidden="true"></span>In progress</span>
+                        <strong>{{ completion.in_progress }}</strong>
+                    </li>
+                    <li class="completion-figure">
+                        <span class="completion-figure__name"><span class="completion-dot completion-dot--stopped" aria-hidden="true"></span>Stopped</span>
+                        <strong>{{ completion.stopped }}</strong>
+                    </li>
+                </ul>
+
+                {% if completion.rate is not None %}
+                    <p class="completion-rate"><strong>{{ completion.rate }}% of respondents who started have submitted.</strong></p>
+                {% endif %}
+                <p class="completion-caption">Started counts everyone who opened the survey in the app. An unsent response counts as stopped when it has not been saved for 24 hours, or when the survey has closed.</p>
+                <p class="completion-line">{% if completion.active_count == 0 %}Median answering time: not available yet; no response has valid timing data.{% elif completion.active_count == 1 %}Median answering time: {{ completion.active_median }} (from 1 response with valid timing data).{% else %}Median answering time: {{ completion.active_median }} (from {{ completion.active_count }} responses with valid timing data).{% endif %}</p>
+                <p class="completion-line">{% if completion.elapsed_count == 0 %}Median time from first opening to sending: not available yet.{% elif completion.elapsed_count == 1 %}Median time from first opening to sending: {{ completion.elapsed_median }} (from 1 response).{% else %}Median time from first opening to sending: {{ completion.elapsed_median }} (from {{ completion.elapsed_count }} responses).{% endif %}</p>
+                {% if completion.older_count > 0 %}
+                    <p class="completion-caption">{% if completion.older_count == 1 %}1 response was sent before start times were recorded and is left out of the time from first opening.{% else %}{{ completion.older_count }} responses were sent before start times were recorded and are left out of the time from first opening.{% endif %}</p>
+                {% endif %}
+
+                <h3 class="section-title completion-subtitle">Where respondents stopped</h3>
+                {% if completion.shuffled %}
+                    <p class="completion-caption">Each respondent sees the questions in a different order, so each row counts the respondents who stopped on that question, wherever it appeared.</p>
+                {% endif %}
+                {% if completion.stopped > 0 %}
+                    <div class="table-responsive">
+                        <table class="table completion-table">
+                            <thead>
+                                <tr><th scope="col">Question</th><th scope="col">Stopped here</th><th scope="col">Share</th></tr>
+                            </thead>
+                            <tbody>
+                                {% for row in completion.rows %}
+                                    <tr>
+                                        <td>{% if row.position is None %}Before the first question{% else %}{{ row.position }} {{ row.question_text }}{% if row.is_attention_check %} (attention check){% endif %}{% endif %}</td>
+                                        <td>{{ row.count }}</td>
+                                        <td><span class="completion-share"><span class="completion-bar" aria-hidden="true"><span class="completion-bar__fill" style="width: {{ row.share }}%"></span></span>{{ row.share }}%</span></td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="mb-0">No respondent has stopped yet.</p>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
         <!-- Analytics charts -->
         <div class="row g-4">
             <div class="col-lg-7">

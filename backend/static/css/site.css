@@ -2253,6 +2253,121 @@ textarea.form-control {
     }
 }
 
+/* W-18: completion and drop-off on the analytics page (FR-18). */
+.completion-note {
+    margin-bottom: var(--ss-space-8);
+    color: var(--ss-ink-muted);
+}
+
+.completion-figures {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--ss-space-12);
+    margin: var(--ss-space-12) 0 var(--ss-space-16);
+    padding: 0;
+    list-style: none;
+}
+
+.completion-figure {
+    display: grid;
+    gap: var(--ss-space-4);
+    padding: var(--ss-space-12) var(--ss-space-16);
+    background: var(--ss-surface);
+    border: 1px solid var(--ss-line);
+    border-radius: var(--ss-radius-md);
+}
+
+.completion-figure__name {
+    display: flex;
+    align-items: center;
+    gap: var(--ss-space-8);
+    font-size: var(--ss-label-size);
+    font-weight: 600;
+}
+
+.completion-figure strong {
+    font-family: var(--ss-font-display);
+    font-size: var(--ss-stat-size);
+    line-height: var(--ss-stat-line);
+    font-variant-numeric: tabular-nums;
+}
+
+.completion-dot {
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 50%;
+}
+
+.completion-dot--started {
+    background: var(--ss-line-strong);
+}
+
+.completion-dot--submitted {
+    background: var(--ss-brand);
+}
+
+.completion-dot--in-progress {
+    background: var(--ss-accent);
+}
+
+.completion-dot--stopped {
+    background: var(--ss-danger);
+}
+
+.completion-rate {
+    margin-bottom: var(--ss-space-4);
+}
+
+.completion-caption {
+    color: var(--ss-ink-muted);
+    font-size: var(--ss-caption-size);
+    line-height: var(--ss-caption-line);
+}
+
+.completion-line {
+    margin-bottom: var(--ss-space-4);
+}
+
+.completion-subtitle {
+    margin: var(--ss-space-16) 0 var(--ss-space-8);
+}
+
+.completion-table td:nth-child(2),
+.completion-table th:nth-child(2),
+.completion-table td:last-child,
+.completion-table th:last-child {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.completion-share {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ss-space-8);
+}
+
+.completion-bar {
+    display: inline-block;
+    width: 4rem;
+    height: 0.5rem;
+    overflow: hidden;
+    background: var(--ss-line);
+    border-radius: var(--ss-radius-pill);
+}
+
+.completion-bar__fill {
+    display: block;
+    height: 100%;
+    background: var(--ss-brand);
+}
+
+@media (max-width: 767.98px) {
+    .completion-figures {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
 /* W-07: the responses list and one response, each under a number. */
 .response-filter {
     display: flex;
