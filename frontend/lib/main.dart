@@ -6,18 +6,27 @@ import 'core/api/api_client.dart';
 import 'core/api/api_config.dart';
 import 'core/api/token_store.dart';
 import 'core/device_id_store.dart';
+import 'core/invite_store.dart';
 import 'features/answer/answer_repository.dart';
 import 'features/auth/auth_repository.dart';
+import 'features/invitations/invitation_repository.dart';
 import 'features/profile/profile_repository.dart';
 import 'features/surveys/surveys_repository.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
   final tokens = SecureTokenStore();
   final api = ApiClient(
     httpClient: http.Client(),
     tokenStore: tokens,
     baseUrl: ApiConfig.baseUrl,
   );
+  final invitations = InvitationRepository(
+    api: api,
+    store: SecureInviteStore(),
+  );
+  // FR-10: keep the token of an opening `?invite=` link until it is used.
+  await invitations.capture(Uri.base);
 
   runApp(
     SmartSurveyApp(
@@ -28,6 +37,7 @@ void main() {
         api: api,
         deviceIds: SecureDeviceIdStore(),
       ),
+      invitationRepository: invitations,
     ),
   );
 }

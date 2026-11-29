@@ -10,6 +10,8 @@ import '../answer/survey_start_screen.dart';
 import '../auth/auth_models.dart';
 import '../auth/auth_repository.dart';
 import '../auth/login_screen.dart';
+import '../invitations/invitation_flow.dart';
+import '../invitations/invitation_repository.dart';
 import '../profile/profile_repository.dart';
 import '../profile/profile_screen.dart';
 import 'answered_surveys_screen.dart';
@@ -25,6 +27,7 @@ class EligibleSurveysScreen extends StatefulWidget {
     required this.profileRepository,
     required this.answerRepository,
     required this.user,
+    this.invitationRepository,
     this.today,
   });
 
@@ -33,6 +36,9 @@ class EligibleSurveysScreen extends StatefulWidget {
   final ProfileRepository profileRepository;
   final AnswerRepository answerRepository;
   final AppUser user;
+
+  /// FR-10: null means no invitation behaviour.
+  final InvitationRepository? invitationRepository;
 
   /// The current date for "New this week"; tests fix it, the app uses the device's.
   final DateTime Function()? today;
@@ -65,6 +71,37 @@ class _EligibleSurveysScreenState extends State<EligibleSurveysScreen> {
   void initState() {
     super.initState();
     _surveys = _fetch();
+    if (widget.invitationRepository != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _runInvitation());
+    }
+  }
+
+  /// FR-10: opens a waiting invitation above this list, once.
+  Future<void> _runInvitation() async {
+    if (!mounted) return;
+    final flow = InvitationFlow(
+      invitations: widget.invitationRepository!,
+      answers: widget.answerRepository,
+      profileScreen: (inviteNotice, onSaved) => ProfileScreen(
+        authRepository: widget.authRepository,
+        surveysRepository: widget.surveysRepository,
+        profileRepository: widget.profileRepository,
+        answerRepository: widget.answerRepository,
+        invitationRepository: widget.invitationRepository,
+        inviteNotice: inviteNotice,
+        onSaved: onSaved,
+      ),
+      onSessionExpired: () {
+        // The list may already be on its way to log-in after its own 401.
+        if (mounted && (ModalRoute.of(context)?.isActive ?? false)) {
+          _openLogin(notice: 'Your session ended. Please log in again.');
+        }
+      },
+    );
+    final opened = await flow.run(context);
+    if (opened && mounted && (ModalRoute.of(context)?.isCurrent ?? false)) {
+      _retry();
+    }
   }
 
   @override
@@ -158,6 +195,7 @@ class _EligibleSurveysScreenState extends State<EligibleSurveysScreen> {
           surveysRepository: widget.surveysRepository,
           profileRepository: widget.profileRepository,
           answerRepository: widget.answerRepository,
+          invitationRepository: widget.invitationRepository,
         ),
       ),
     );
@@ -201,6 +239,7 @@ class _EligibleSurveysScreenState extends State<EligibleSurveysScreen> {
           surveysRepository: widget.surveysRepository,
           profileRepository: widget.profileRepository,
           answerRepository: widget.answerRepository,
+          invitationRepository: widget.invitationRepository,
           notice: notice,
         ),
       ),

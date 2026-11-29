@@ -10,6 +10,8 @@ import '../../widgets/state_message.dart';
 import '../answer/answer_repository.dart';
 import '../auth/auth_repository.dart';
 import '../auth/login_screen.dart';
+import '../invitations/invitation_repository.dart';
+import '../invitations/invitation_widgets.dart';
 import '../surveys/surveys_repository.dart';
 import 'profile_hero.dart';
 import 'profile_models.dart';
@@ -58,12 +60,24 @@ class ProfileScreen extends StatefulWidget {
     required this.surveysRepository,
     required this.profileRepository,
     required this.answerRepository,
+    this.invitationRepository,
+    this.inviteNotice,
+    this.onSaved,
   });
 
   final AuthRepository authRepository;
   final SurveysRepository surveysRepository;
   final ProfileRepository profileRepository;
   final AnswerRepository answerRepository;
+
+  /// FR-10: null means no invitation behaviour.
+  final InvitationRepository? invitationRepository;
+
+  /// FR-10: shown at the top of the content while an invitation waits.
+  final String? inviteNotice;
+
+  /// Called after a save succeeds.
+  final Future<void> Function()? onSaved;
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -232,6 +246,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
           ),
         );
+      await widget.onSaved?.call();
     } on SessionExpiredException {
       _openLogin();
     } on ApiException catch (error) {
@@ -282,6 +297,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           surveysRepository: widget.surveysRepository,
           profileRepository: widget.profileRepository,
           answerRepository: widget.answerRepository,
+          invitationRepository: widget.invitationRepository,
           notice: 'Your session ended. Please log in again.',
         ),
       ),
@@ -414,6 +430,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       _maritalStatus,
     ].where((v) => v != null).length;
     final genderError = errors['gender'];
+    final inviteNotice = widget.inviteNotice;
 
     return SingleChildScrollView(
       key: const ValueKey(_Phase.content),
@@ -421,6 +438,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (inviteNotice != null)
+            Padding(
+              padding: const EdgeInsetsDirectional.all(SsSpace.s4),
+              child: ProfileContentWidth(
+                child: InvitationBanner(text: inviteNotice),
+              ),
+            ),
           ProfileHero(saved: _saved),
           RisingSheet(
             child: ProfileContentWidth(
