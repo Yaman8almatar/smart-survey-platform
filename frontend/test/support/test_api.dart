@@ -5,8 +5,10 @@ import 'package:http/testing.dart';
 import 'package:smart_survey_app/core/api/api_client.dart';
 import 'package:smart_survey_app/core/api/token_store.dart';
 import 'package:smart_survey_app/core/device_id_store.dart';
+import 'package:smart_survey_app/core/invite_store.dart';
 import 'package:smart_survey_app/features/answer/answer_repository.dart';
 import 'package:smart_survey_app/features/auth/auth_repository.dart';
+import 'package:smart_survey_app/features/invitations/invitation_repository.dart';
 import 'package:smart_survey_app/features/profile/profile_repository.dart';
 import 'package:smart_survey_app/features/surveys/surveys_repository.dart';
 
@@ -43,6 +45,7 @@ class TestApi {
     Future<http.Response> Function(http.Request request) handler, {
     MemoryTokenStore? tokens,
     DeviceIdStore? deviceIds,
+    MemoryInviteStore? invites,
   }) : tokens = tokens ?? MemoryTokenStore(),
        deviceIds = deviceIds ?? MemoryDeviceIdStore(id: testDeviceId) {
     api = ApiClient(
@@ -54,6 +57,10 @@ class TestApi {
     surveys = SurveysRepository(api: api);
     profile = ProfileRepository(api: api);
     answers = AnswerRepository(api: api, deviceIds: this.deviceIds);
+    invitations = InvitationRepository(
+      api: api,
+      store: invites ?? MemoryInviteStore(),
+    );
   }
 
   final MemoryTokenStore tokens;
@@ -63,6 +70,7 @@ class TestApi {
   late final SurveysRepository surveys;
   late final ProfileRepository profile;
   late final AnswerRepository answers;
+  late final InvitationRepository invitations;
 }
 
 List<Map<String, String>> _choices(List<List<String>> pairs) => [

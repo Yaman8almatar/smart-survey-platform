@@ -8,6 +8,7 @@ import '../../widgets/interest_chips.dart';
 import '../../widgets/state_message.dart';
 import '../profile/profile_models.dart';
 import '../answer/answer_repository.dart';
+import '../invitations/invitation_repository.dart';
 import '../profile/profile_repository.dart';
 import '../surveys/surveys_repository.dart';
 import 'auth_repository.dart';
@@ -27,12 +28,16 @@ class RegisterScreen extends StatefulWidget {
     required this.surveysRepository,
     required this.profileRepository,
     required this.answerRepository,
+    this.invitationRepository,
   });
 
   final AuthRepository authRepository;
   final SurveysRepository surveysRepository;
   final ProfileRepository profileRepository;
   final AnswerRepository answerRepository;
+
+  /// FR-10: null means no invitation behaviour.
+  final InvitationRepository? invitationRepository;
 
   @override
   State<RegisterScreen> createState() => _RegisterScreenState();
@@ -124,6 +129,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
             surveysRepository: widget.surveysRepository,
             profileRepository: widget.profileRepository,
             answerRepository: widget.answerRepository,
+            invitationRepository: widget.invitationRepository,
             notice:
                 'Account created. We sent a confirmation link to $email. '
                 'Open it, then log in.',
