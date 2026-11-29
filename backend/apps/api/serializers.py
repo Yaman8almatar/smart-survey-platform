@@ -178,6 +178,13 @@ class AnswerSerializer(serializers.Serializer):
     )
     rating_value = serializers.IntegerField(required=False, allow_null=True)
     selected_option_id = serializers.IntegerField(required=False, allow_null=True)
+    # FR-17: the ticked options of a multiple-answer question.
+    selected_option_ids = serializers.ListField(
+        child=serializers.IntegerField(),
+        required=False,
+        allow_null=True,
+        allow_empty=True,
+    )
 
 
 class LogoutSerializer(serializers.Serializer):

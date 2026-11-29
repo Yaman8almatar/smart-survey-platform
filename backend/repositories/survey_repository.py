@@ -72,7 +72,7 @@ class SurveyRepository:
         """Return published unanswered surveys matching respondent demographics with question counts.
 
         Each survey carries question_count and the count of each type: choice_count,
-        rating_count and open_count.
+        rating_count, open_count and multi_count.
         """
         has_responded = Response.objects.filter(
             survey=OuterRef("pk"),
@@ -135,6 +135,11 @@ class SurveyRepository:
                 rating_count=Count(
                     "questions",
                     filter=Q(questions__question_type=QuestionType.RATING_SCALE),
+                    distinct=True,
+                ),
+                multi_count=Count(
+                    "questions",
+                    filter=Q(questions__question_type=QuestionType.MULTI_SELECT),
                     distinct=True,
                 ),
                 open_count=Count(

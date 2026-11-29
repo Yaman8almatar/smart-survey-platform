@@ -141,6 +141,10 @@ class ResponseService:
                     answer = self._build_answer(response, question, answer_data)
                     if answer is not None:
                         self.response_repository.save_answer(answer)
+                        # FR-17: a multiple-answer answer's ticks are saved with it.
+                        selected_options = self._selected_options(question, answer_data)
+                        if selected_options:
+                            self.response_repository.save_selections(answer, selected_options)
                         saved_answers.append(answer)
 
                 # The submit's own timings win; otherwise the app's last draft save counts.
@@ -246,7 +250,7 @@ class ResponseService:
     def _stored_draft_answer(self, answer_data):
         """Keep question_id and only the answer fields that have a value."""
         stored = {"question_id": answer_data["question_id"]}
-        for key in ("selected_option_id", "rating_value", "answer_value"):
+        for key in ("selected_option_id", "selected_option_ids", "rating_value", "answer_value"):
             if answer_data.get(key) is not None:
                 stored[key] = answer_data[key]
         return stored
@@ -346,6 +350,10 @@ class ResponseService:
                 rating_value=answer_data.get("rating_value"),
             )
 
+        if question.question_type == QuestionType.MULTI_SELECT:
+            # The ticked options are AnswerSelection rows (_selected_options), not fields.
+            return Answer(response=response, question=question)
+
         selected_option = self._find_question_option(
             question.question_id,
             answer_data.get("selected_option_id"),
@@ -364,6 +372,8 @@ class ResponseService:
             self._validate_rating_answer(answer_data, required)
         elif question.question_type == QuestionType.MULTIPLE_CHOICE:
             self._validate_multiple_choice_answer(question, answer_data, required)
+        elif question.question_type == QuestionType.MULTI_SELECT:
+            self._validate_multi_select_answer(question, answer_data, required)
         else:
             raise ValidationError("Unsupported question type.")
 
@@ -373,6 +383,8 @@ class ResponseService:
             raise ValidationError("Open-text answers must not use selected_option.")
         if answer_data.get("rating_value") is not None:
             raise ValidationError("Open-text answers must not use rating_value.")
+        if answer_data.get("selected_option_ids") is not None:
+            raise ValidationError("Open-text answers must not use selected_option_ids.")
 
         answer_value = answer_data.get("answer_value")
         if answer_value is not None:
@@ -392,6 +404,8 @@ class ResponseService:
             raise ValidationError("Rating-scale answers must not use selected_option.")
         if answer_data.get("answer_value") is not None:
             raise ValidationError("Rating-scale answers must not use answer_value.")
+        if answer_data.get("selected_option_ids") is not None:
+            raise ValidationError("Rating-scale answers must not use selected_option_ids.")
 
         rating_value = answer_data.get("rating_value")
         if required or rating_value is not None:
@@ -408,6 +422,8 @@ class ResponseService:
             raise ValidationError("Multiple-choice answers must not use answer_value.")
         if answer_data.get("rating_value") is not None:
             raise ValidationError("Multiple-choice answers must not use rating_value.")
+        if answer_data.get("selected_option_ids") is not None:
+            raise ValidationError("Multiple-choice answers must not use selected_option_ids.")
 
         selected_option_id = answer_data.get("selected_option_id")
         if required and selected_option_id is None:
@@ -415,6 +431,47 @@ class ResponseService:
 
         if selected_option_id is not None:
             self._find_question_option(question.question_id, selected_option_id)
+
+    def _validate_multi_select_answer(self, question, answer_data, required):
+        """Validate multiple-answer fields: a list of distinct option ids of the question."""
+        if answer_data.get("answer_value") is not None:
+            raise ValidationError("Multiple-answer questions must not use answer_value.")
+        if answer_data.get("rating_value") is not None:
+            raise ValidationError("Multiple-answer questions must not use rating_value.")
+        if answer_data.get("selected_option_id") is not None:
+            raise ValidationError("Multiple-answer questions must not use selected_option_id.")
+
+        selected_option_ids = answer_data.get("selected_option_ids")
+        if selected_option_ids is not None:
+            if not isinstance(selected_option_ids, list) or any(
+                type(option_id) is not int for option_id in selected_option_ids
+            ):
+                raise ValidationError("selected_option_ids must be a list of option ids.")
+            option_ids = {
+                option.option_id
+                for option in self.question_repository.find_options_by_question_id(
+                    question.question_id
+                )
+            }
+            if any(option_id not in option_ids for option_id in selected_option_ids):
+                raise ValidationError("Each selected option must belong to this question.")
+            if len(set(selected_option_ids)) != len(selected_option_ids):
+                raise ValidationError("Select each option only once.")
+
+        if required and not selected_option_ids:
+            raise ValidationError("Multiple-answer questions need at least one selected option.")
+
+    def _selected_options(self, question, answer_data):
+        """Return the validated ticked options of a multiple-answer answer, in the sent order."""
+        if question.question_type != QuestionType.MULTI_SELECT:
+            return []
+        options = {
+            option.option_id: option
+            for option in self.question_repository.find_options_by_question_id(
+                question.question_id
+            )
+        }
+        return [options[option_id] for option_id in answer_data.get("selected_option_ids") or []]
 
     def _find_question_option(self, question_id, selected_option_id):
         """Return the selected option only if it belongs to the question."""
@@ -431,4 +488,6 @@ class ResponseService:
             return answer_value is None or not answer_value.strip()
         if question.question_type == QuestionType.RATING_SCALE:
             return answer_data.get("rating_value") is None
+        if question.question_type == QuestionType.MULTI_SELECT:
+            return not answer_data.get("selected_option_ids")
         return answer_data.get("selected_option_id") is None

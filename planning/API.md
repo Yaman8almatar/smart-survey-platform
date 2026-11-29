@@ -83,17 +83,19 @@ the optional fields (they start as `""`).
 
 Labels come from the API (`backend/core/enums.py`); clients show the label and send the code.
 
-Question fields: `id`, `text`, `type` (`MULTIPLE_CHOICE`, `RATING_SCALE`, `OPEN_TEXT`), `is_required`, `order_index`, `options[{id,text}]`, `rating_values` (`[1,2,3,4,5]` for rating questions, else `[]`).
+Question fields: `id`, `text`, `type` (`MULTIPLE_CHOICE`, `MULTI_SELECT`, `RATING_SCALE`, `OPEN_TEXT`), `is_required`, `order_index`, `options[{id,text}]` (multiple choice and multiple answers), `rating_values` (`[1,2,3,4,5]` for rating questions, else `[]`).
 
 Submit body:
 ```json
 {"answers": [
   {"question_id": 1, "selected_option_id": 2},
   {"question_id": 2, "rating_value": 4},
-  {"question_id": 3, "answer_value": "Clear and quick."}
+  {"question_id": 3, "answer_value": "Clear and quick."},
+  {"question_id": 4, "selected_option_ids": [7, 9]}
 ]}
 ```
-Use `selected_option_id` for multiple choice, `rating_value` (1 to 5) for rating, `answer_value` for open text. Optional questions may be left out.
+Use `selected_option_id` for multiple choice, `selected_option_ids` (a list) for multiple answers, `rating_value` (1 to 5) for rating, `answer_value` for open text. Optional questions may be left out.
+For multiple answers (FR-17), every id must be an option of the question and appear once; a required question needs at least one id, and an optional one sent with `[]` or `null` counts as skipped. Other types refuse `selected_option_ids`.
 
 A successful submit deletes the draft; the response keeps the draft's started_at (not exposed in the API yet; for FR-18).
 Submit and draft save also take optional quality evidence; see Quality signals.
@@ -111,7 +113,8 @@ A respondent's unsent answers are kept per survey until the respondent submits t
 ```json
 {"answers": [
   {"question_id": 1, "selected_option_id": 2},
-  {"question_id": 3, "answer_value": "Clear so far."}
+  {"question_id": 3, "answer_value": "Clear so far."},
+  {"question_id": 4, "selected_option_ids": [7, 9]}
 ]}
 ```
 - **Full replace:** the stored list becomes exactly the sent list. `{"answers": []}` is allowed and stores an empty list.
@@ -122,7 +125,8 @@ A respondent's unsent answers are kept per survey until the respondent submits t
 {"survey_id": 5,
  "answers": [
    {"question_id": 1, "selected_option_id": 2},
-   {"question_id": 3, "answer_value": "Clear so far."}
+   {"question_id": 3, "answer_value": "Clear so far."},
+   {"question_id": 4, "selected_option_ids": [7, 9]}
  ],
  "timings": [],
  "started_at": "2026-11-08T09:30:00Z",
@@ -225,3 +229,4 @@ Throttling limits abuse; it is not complete brute-force protection, because clie
 - Passwords are not checked for strength (same as the web form).
 - Accounts suspended before the F-18 fix keep `is_active=true`; login is still refused by the service, but an already issued refresh token for such an account is not.
 - Swagger UI loads its JavaScript from a CDN, so `/api/v1/docs/` needs internet access.
+- An app build older than FR-17 Part B cannot open a survey that has a multiple-answer question.

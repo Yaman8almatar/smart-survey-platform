@@ -40,4 +40,5 @@ def test_question_form_offers_sentence_case_question_types_in_enum_order():
         ("MULTIPLE_CHOICE", "Multiple choice"),
         ("RATING_SCALE", "Rating scale"),
         ("OPEN_TEXT", "Open text"),
+        ("MULTI_SELECT", "Multiple answers"),
     ]

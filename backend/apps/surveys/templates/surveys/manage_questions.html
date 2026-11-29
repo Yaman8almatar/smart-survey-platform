@@ -11,10 +11,17 @@
                     Add survey questions and multiple-choice options.
                 </p>
             </div>
-            <a class="btn btn-outline-secondary" href="{% url 'surveys:survey_list' %}">
-                <i class="bi bi-arrow-left me-1"></i>
-                Back to surveys
-            </a>
+            <div class="d-flex flex-wrap gap-2">
+                <!-- FR-17: the survey as respondents see it -->
+                <a class="btn btn-outline-primary" href="{% url 'surveys:preview_survey' survey.id %}">
+                    <i class="bi bi-eye me-1" aria-hidden="true"></i>
+                    Preview
+                </a>
+                <a class="btn btn-outline-secondary" href="{% url 'surveys:survey_list' %}">
+                    <i class="bi bi-arrow-left me-1"></i>
+                    Back to surveys
+                </a>
+            </div>
         </div>
 
         <div class="row g-4">
@@ -45,6 +52,27 @@
                                                 {% endif %}
                                             </div>
                                             {% if survey.can_edit %}
+                                                <div class="question-actions">
+                                                {% if not forloop.first %}
+                                                    <form method="post" action="{% url 'surveys:move_question' survey.id question.id %}">
+                                                        {% csrf_token %}
+                                                        <input type="hidden" name="direction" value="up">
+                                                        <button class="btn btn-sm btn-outline-secondary" type="submit">
+                                                            <svg class="question-move-icon" aria-hidden="true" focusable="false" viewBox="0 0 16 16" width="14" height="14"><path fill="currentColor" d="M8 3.5a.75.75 0 0 1 .53.22l4.25 4.25a.75.75 0 1 1-1.06 1.06L8.75 6.06v6.44a.75.75 0 0 1-1.5 0V6.06L4.28 9.03a.75.75 0 0 1-1.06-1.06l4.25-4.25A.75.75 0 0 1 8 3.5z"/></svg>
+                                                            Move up
+                                                        </button>
+                                                    </form>
+                                                {% endif %}
+                                                {% if not forloop.last %}
+                                                    <form method="post" action="{% url 'surveys:move_question' survey.id question.id %}">
+                                                        {% csrf_token %}
+                                                        <input type="hidden" name="direction" value="down">
+                                                        <button class="btn btn-sm btn-outline-secondary" type="submit">
+                                                            <svg class="question-move-icon" aria-hidden="true" focusable="false" viewBox="0 0 16 16" width="14" height="14"><path fill="currentColor" d="M8 12.5a.75.75 0 0 1-.53-.22L3.22 8.03a.75.75 0 0 1 1.06-1.06l2.97 2.97V3.5a.75.75 0 0 1 1.5 0v6.44l2.97-2.97a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-.53.22z"/></svg>
+                                                            Move down
+                                                        </button>
+                                                    </form>
+                                                {% endif %}
                                                 <form
                                                     method="post"
                                                     action="{% url 'surveys:delete_question' survey.id question.id %}"
@@ -59,6 +87,7 @@
                                                         Delete
                                                     </button>
                                                 </form>
+                                                </div>
                                             {% endif %}
                                         </div>
                                         {% if question.options %}
@@ -156,10 +185,10 @@
                                 >
                                     <div>
                                         <label class="form-label mb-1">
-                                            Multiple-choice options
+                                            Answer options
                                         </label>
                                         <div class="form-text mt-0">
-                                            Add one option per row for multiple-choice questions.
+                                            Add one option per row for multiple-choice and multiple-answer questions.
                                         </div>
                                     </div>
                                     <button
@@ -225,7 +254,7 @@
                                     <div id="attention-expected-label" class="form-label mb-1">Expected answer</div>
 
                                     {% with option_rows=form.expected_option_rows %}
-                                    <div data-attention-for="MULTIPLE_CHOICE"{% if question_type == "RATING_SCALE" or question_type == "OPEN_TEXT" %} hidden{% endif %}>
+                                    <div data-attention-for="MULTIPLE_CHOICE"{% if question_type == "RATING_SCALE" or question_type == "OPEN_TEXT" or question_type == "MULTI_SELECT" %} hidden{% endif %}>
                                         <div
                                             class="attention-choices{% if form.expected_option.errors %} is-invalid{% endif %}"
                                             role="radiogroup"

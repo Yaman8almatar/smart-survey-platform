@@ -445,6 +445,10 @@ class AnalysisService:
         if question_type == QuestionType.MULTIPLE_CHOICE.value:
             chart_type, build = "bar", self._multiple_choice_summary
             answers = [answer for answer in answers if answer.selected_option_id is not None]
+        elif question_type == QuestionType.MULTI_SELECT.value:
+            # FR-17: the base is the answers that ticked at least one option (prefetched).
+            chart_type, build = "bar", self._multi_select_summary
+            answers = [answer for answer in answers if answer.selections.all()]
         elif question_type == QuestionType.RATING_SCALE.value:
             chart_type, build = "rating", self._rating_summary
             answers = [answer for answer in answers if answer.rating_value is not None]
@@ -504,6 +508,47 @@ class AnalysisService:
                             "option": option.option_text,
                             "count": counts.get(option.option_id, 0),
                             "share": counts.get(option.option_id, 0) / len(row_answers),
+                        }
+                        for option in options
+                    ]
+                }
+
+            summary["group_table"] = self._group_table(answers, grouping, row_figures)
+        return summary
+
+    def _multi_select_summary(self, question, answers, grouping=None):
+        """Build how many answers ticked each option, and with grouping its comparison table.
+
+        answers holds the question's answers that ticked at least one option (FR-17); they
+        are the base, so the counts can add up to more than answer_count.
+        """
+        summary = self._base_question_summary(question, "bar")
+        options = self.question_repository.find_options_by_question_id(
+            question.question_id,
+        )
+
+        def tick_counts(row_answers):
+            return Counter(
+                selection.option_id
+                for answer in row_answers
+                for selection in answer.selections.all()
+            )
+
+        counts = tick_counts(answers)
+        summary["labels"] = [option.option_text for option in options]
+        summary["values"] = [counts.get(option.option_id, 0) for option in options]
+        summary["multiple_answers"] = True
+        summary["answer_count"] = len(answers)
+        if grouping is not None:
+
+            def row_figures(row_answers):
+                row_counts = tick_counts(row_answers)
+                return {
+                    "shares": [
+                        {
+                            "option": option.option_text,
+                            "count": row_counts.get(option.option_id, 0),
+                            "share": row_counts.get(option.option_id, 0) / len(row_answers),
                         }
                         for option in options
                     ]

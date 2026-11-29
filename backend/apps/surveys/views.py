@@ -185,6 +185,43 @@ def delete_question(request, survey_id, question_id):
     return redirect("surveys:manage_questions", survey_id)
 
 
+@require_POST
+def move_question(request, survey_id, question_id):
+    """Move a draft-survey question up or down through QuestionService (FR-17)."""
+    response = _redirect_if_unauthenticated(request)
+    if response:
+        return response
+
+    try:
+        QuestionService().move_question(
+            request.user, question_id, request.POST.get("direction", "")
+        )
+    except SmartSurveyException as error:
+        _show_service_error(request, error)
+    return redirect("surveys:manage_questions", survey_id)
+
+
+def preview_survey(request, survey_id):
+    """Render the questions as respondents see them; the owner only, any status (FR-17)."""
+    surveys, response = _load_provider_surveys_or_redirect(request)
+    if response:
+        return response
+
+    survey = _find_survey(surveys, survey_id)
+    if survey is None:
+        messages.error(request, "Survey not found.", extra_tags="danger")
+        return redirect("surveys:survey_list")
+
+    context = {
+        "survey": _survey_row(survey),
+        "shuffle_questions": survey.shuffle_questions,
+        "shuffle_options": survey.shuffle_options,
+        "questions": QuestionService().get_survey_question_rows(request.user, survey_id),
+        "rating_values": QuestionService.RATING_VALUES,
+    }
+    return render(request, "surveys/preview_survey.html", context)
+
+
 def targeting_criteria(request, survey_id):
     """Render the W-03 targeting page and delegate saving and the first reach to TargetingService.
 

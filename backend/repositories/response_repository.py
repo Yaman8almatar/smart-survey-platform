@@ -1,11 +1,21 @@
-from django.db.models import Count
+from django.db.models import Count, Prefetch
 from django.db.models.functions import TruncDate
 
-from apps.core.models import Answer, Response
+from apps.core.models import Answer, AnswerSelection, Response
 from repositories.date_ranges import aware_day_range
 
 # FR-09: a response's number is its position in this order; "Response 1" came first.
 RESPONSE_NUMBER_ORDER = ("submitted_at", "response_id")
+
+
+def _selections_prefetch():
+    """Prefetch an answer's ticked options (FR-17) in the options' stored order, in one query."""
+    return Prefetch(
+        "selections",
+        queryset=AnswerSelection.objects.select_related("option").order_by(
+            "option__order_index", "option_id"
+        ),
+    )
 
 
 class ResponseRepository:
@@ -114,21 +124,31 @@ class ResponseRepository:
         answer.save()
         return answer
 
+    def save_selections(self, answer, options):
+        """Persist the ticked options of a saved multiple-answer answer (FR-17), in one insert."""
+        return AnswerSelection.objects.bulk_create(
+            AnswerSelection(answer=answer, option=option) for option in options
+        )
+
     def find_answers_by_response_id(self, response_id):
         """Return answers belonging to one response."""
         return Answer.objects.filter(response_id=response_id)
 
     def find_answers_with_options_by_response_id(self, response_id):
-        """Return the answers of one response with their selected option, in one query."""
+        """Return the answers of one response with their selected option and ticked options."""
         return list(
-            Answer.objects.filter(response_id=response_id).select_related("selected_option")
+            Answer.objects.filter(response_id=response_id)
+            .select_related("selected_option")
+            .prefetch_related(_selections_prefetch())
         )
 
     def find_answers_by_survey_id(self, survey_id):
         """Return answers submitted for a survey."""
-        return Answer.objects.filter(
-            response__survey_id=survey_id,
-        ).select_related("question", "selected_option")
+        return (
+            Answer.objects.filter(response__survey_id=survey_id)
+            .select_related("question", "selected_option")
+            .prefetch_related(_selections_prefetch())
+        )
 
     def find_included_answers_by_survey_id(self, survey_id):
         """Return the answers of a survey's responses that the provider has not excluded."""

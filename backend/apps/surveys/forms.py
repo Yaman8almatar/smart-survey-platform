@@ -54,7 +54,7 @@ class QuestionForm(BootstrapFormMixin, forms.Form):
     options = forms.CharField(
         required=False,
         widget=forms.Textarea(attrs={"rows": 4}),
-        help_text="For multiple-choice questions, enter one option per line.",
+        help_text="For multiple-choice and multiple-answer questions, enter one option per line.",
     )
     # FR-04 (W-04): the attention option and its expected answer.
     is_attention_check = forms.BooleanField(required=False)
@@ -76,7 +76,10 @@ class QuestionForm(BootstrapFormMixin, forms.Form):
 
     def clean(self):
         cleaned_data = super().clean()
-        if cleaned_data.get("question_type") != QuestionType.MULTIPLE_CHOICE:
+        if cleaned_data.get("question_type") not in (
+            QuestionType.MULTIPLE_CHOICE,
+            QuestionType.MULTI_SELECT,
+        ):
             # The option builder keeps lines typed under another type; only choices have options.
             cleaned_data["options"] = ""
         if not cleaned_data.get("is_attention_check"):
@@ -88,7 +91,7 @@ class QuestionForm(BootstrapFormMixin, forms.Form):
         # The disabled checkbox is not posted.
         cleaned_data["is_required"] = True
         question_type = cleaned_data.get("question_type")
-        if question_type == QuestionType.OPEN_TEXT:
+        if question_type in (QuestionType.OPEN_TEXT, QuestionType.MULTI_SELECT):
             self.add_error(
                 "is_attention_check",
                 "Attention checks work on multiple-choice and rating questions.",

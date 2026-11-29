@@ -980,6 +980,30 @@ textarea.form-control {
     border-radius: var(--ssp-radius);
 }
 
+/* FR-17: Move up, Move down and Delete side by side; they wrap on a narrow screen. */
+.question-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: flex-end;
+    gap: 0.4rem;
+}
+
+.question-move-icon {
+    margin-right: 0.25rem;
+    vertical-align: -0.125em;
+}
+
+/* FR-17: the survey preview, one card per question. */
+.preview-list {
+    display: grid;
+    gap: 1rem;
+}
+
+.preview-question__text {
+    margin: 0.35rem 0 0.85rem;
+}
+
 .option-list {
     display: flex;
     flex-wrap: wrap;

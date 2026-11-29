@@ -192,17 +192,19 @@ class SurveyService:
         if not questions:
             raise ValidationError("A survey must have at least one question.")
 
-        # Every multiple-choice question must offer a real choice to be answerable.
+        # Every choice question must offer a real choice to be answerable (FR-17 too).
         for question in questions:
             if (
-                question.question_type == QuestionType.MULTIPLE_CHOICE
+                question.question_type
+                in (QuestionType.MULTIPLE_CHOICE, QuestionType.MULTI_SELECT)
                 and self.question_repository.find_options_by_question_id(
                     question.question_id
                 ).count()
                 < self.MIN_CHOICE_OPTIONS
             ):
                 raise ValidationError(
-                    "Multiple-choice questions need at least two options before publishing."
+                    "Multiple-choice and multiple-answer questions need at least two options "
+                    "before publishing."
                 )
             # The expected option may have been deleted since (SET_NULL).
             if question.is_attention_check and (
@@ -338,6 +340,7 @@ class SurveyService:
                         QuestionType.MULTIPLE_CHOICE.value: survey.choice_count,
                         QuestionType.RATING_SCALE.value: survey.rating_count,
                         QuestionType.OPEN_TEXT.value: survey.open_count,
+                        QuestionType.MULTI_SELECT.value: survey.multi_count,
                     },
                     valid_active_ms.get(survey.survey_id, []),
                 ),

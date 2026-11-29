@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- FR-17: the survey as respondents see it in the app; every input is disabled and nothing posts -->
+<section class="page-shell">
+    <div class="container">
+        <div class="page-header">
+            <div>
+                <div class="page-kicker">Survey preview</div>
+                <h1>Preview: {{ survey.title }}</h1>
+                <p class="section-subtitle mb-0">This is how respondents see the questions in the app. Nothing you enter here is saved.</p>
+                {% if shuffle_questions %}
+                    <p class="section-subtitle mb-0">Each respondent sees the questions in a different order.</p>
+                {% endif %}
+                {% if shuffle_options %}
+                    <p class="section-subtitle mb-0">Each respondent sees the answer options in a different order.</p>
+                {% endif %}
+            </div>
+            <a class="btn btn-outline-secondary" href="{% url 'surveys:manage_questions' survey.id %}">
+                <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>
+                Back to questions
+            </a>
+        </div>
+
+        <div class="preview-list">
+            {% if survey.description %}
+                <div class="card table-card">
+                    <div class="card-body">
+                        <p class="mb-0">{{ survey.description }}</p>
+                    </div>
+                </div>
+            {% endif %}
+
+            {% for question in questions %}
+                <div class="card table-card preview-question">
+                    <div class="card-body">
+                        <div class="item-subtitle">Question {{ forloop.counter }} · {{ question.required_label }}</div>
+                        <h2 class="section-title preview-question__text" id="preview-q{{ question.id }}-text">{{ question.text }}</h2>
+                        {% if question.is_attention_check %}
+                            <div class="attention-meta">
+                                <span class="attention-badge"><i class="bi bi-shield-check" aria-hidden="true"></i>Attention check (only you see this label)</span>
+                            </div>
+                        {% endif %}
+
+                        {% if question.question_type == "MULTIPLE_CHOICE" %}
+                            <div role="radiogroup" aria-labelledby="preview-q{{ question.id }}-text">
+                                {% for option in question.options %}
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="preview-q{{ question.id }}" id="preview-q{{ question.id }}-o{{ option.option_id }}" disabled>
+                                        <label class="form-check-label" for="preview-q{{ question.id }}-o{{ option.option_id }}">{{ option.option_text }}</label>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% elif question.question_type == "MULTI_SELECT" %}
+                            <p class="form-text mt-0" id="preview-q{{ question.id }}-hint">Choose all that apply.</p>
+                            <div role="group" aria-labelledby="preview-q{{ question.id }}-text" aria-describedby="preview-q{{ question.id }}-hint">
+                                {% for option in question.options %}
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="preview-q{{ question.id }}-o{{ option.option_id }}" disabled>
+                                        <label class="form-check-label" for="preview-q{{ question.id }}-o{{ option.option_id }}">{{ option.option_text }}</label>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% elif question.question_type == "RATING_SCALE" %}
+                            <div class="d-flex flex-wrap gap-2" role="group" aria-labelledby="preview-q{{ question.id }}-text">
+                                {% for value in rating_values %}
+                                    <button class="btn btn-outline-secondary" type="button" disabled>{{ value }}</button>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <label class="visually-hidden" for="preview-q{{ question.id }}-answer">Answer to question {{ forloop.counter }}</label>
+                            <textarea class="form-control" id="preview-q{{ question.id }}-answer" rows="3" disabled></textarea>
+                        {% endif %}
+                    </div>
+                </div>
+            {% empty %}
+                <div class="empty-state">This survey has no questions yet.</div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}
