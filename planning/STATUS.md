@@ -1,12 +1,13 @@
-# STATUS — 2026-11-29
-Branch: feat/fr10-invitation-app
-Task: TASK-66 — FR-10 Part B: the respondent app opens an invitation link (Refs #24)
-Done: invite token captured from ?invite= in main and kept in secure storage; log-in and profile banners;
-  the list runs the flow (server resolve, profile completion, survey check, start screen or one A-10 message).
-Changes: 7 modified, 7 new, 0 deleted — frontend/lib/features/invitations/, frontend/lib/core/invite_store.dart,
-  frontend/lib/features/surveys/eligible_surveys_screen.dart, frontend/lib/main.dart, frontend/test/features/invitations/
-Tests: flutter test 266 passed (240 before, 26 new in test/features/invitations/); flutter analyze no issues; full suites run in CI
-Check: skipped (the TASK-66 brief does not allow manage.py or any backend command)
-Committed: yes, in the TASK-66 change commit
+# STATUS — 2026-11-28
+Branch: feat/fr10-invitation-link
+Task: TASK-65 — FR-10 Part A: invitation link and QR code on the server, the API and the website (#24)
+Done: Survey.invite_token + migration 0018 (not applied to the laptop DB); get_invitation / resolve_invitation in
+  SurveyService; GET /api/v1/invitations/{token}/; Share button, share page, QR download (segno 1.6.6), copy script.
+Changes: 18 modified, 6 new, 0 deleted — services/survey_service.py, apps/api/views.py, apps/surveys/views.py,
+  apps/surveys/templates/surveys/share_survey.html, apps/core/migrations/0018_fr10_invite_token.py
+Tests: 3 new files 46 passed; test_invitation_service + test_role_permissions 136 passed; whole backend suite
+  1705 passed (1655 before); full suites run in CI
+Check: System check identified no issues (0 silenced); makemigrations --check --dry-run: No changes detected
+Committed: yes, in the TASK-65 change commit on top of the start commit 69c1297
 Open questions: none
-Next: advisor reviews the PR; merge after PR #111 (server side) and the Monday 30 Nov review
+Next: advisor review and local share-page check; merge after the 30 Nov review; OPS-04 backs up and applies 0018
