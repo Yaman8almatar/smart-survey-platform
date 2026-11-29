@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
 
-/// One choice of a question: a full-width row in a mutually exclusive group.
+/// One choice of a question: a full-width row in a mutually exclusive group,
+/// or with [multiple] one tick box among many.
 class AnswerOption extends StatelessWidget {
   const AnswerOption({
     super.key,
@@ -11,6 +12,7 @@ class AnswerOption extends StatelessWidget {
     required this.selected,
     required this.onTap,
     this.error = false,
+    this.multiple = false,
   });
 
   final String label;
@@ -21,6 +23,9 @@ class AnswerOption extends StatelessWidget {
 
   /// Marks a required question that was left without an answer.
   final bool error;
+
+  /// FR-17: any number of rows may be selected; the check is a rounded square.
+  final bool multiple;
 
   @override
   Widget build(BuildContext context) {
@@ -38,7 +43,7 @@ class AnswerOption extends StatelessWidget {
     return Semantics(
       container: true,
       label: label,
-      inMutuallyExclusiveGroup: true,
+      inMutuallyExclusiveGroup: !multiple,
       checked: selected,
       enabled: onTap != null,
       onTap: onTap,
@@ -61,7 +66,11 @@ class AnswerOption extends StatelessWidget {
                 ),
                 child: Row(
                   children: [
-                    _Check(selected: selected, duration: duration),
+                    _Check(
+                      selected: selected,
+                      multiple: multiple,
+                      duration: duration,
+                    ),
                     const SizedBox(width: SsSpace.s3),
                     Expanded(
                       child: Text(
@@ -81,9 +90,14 @@ class AnswerOption extends StatelessWidget {
 }
 
 class _Check extends StatelessWidget {
-  const _Check({required this.selected, required this.duration});
+  const _Check({
+    required this.selected,
+    required this.multiple,
+    required this.duration,
+  });
 
   final bool selected;
+  final bool multiple;
   final Duration duration;
 
   @override
@@ -93,7 +107,8 @@ class _Check extends StatelessWidget {
       width: SsLayout.answerCheck,
       height: SsLayout.answerCheck,
       decoration: BoxDecoration(
-        shape: BoxShape.circle,
+        shape: multiple ? BoxShape.rectangle : BoxShape.circle,
+        borderRadius: multiple ? BorderRadius.circular(SsRadius.sm) : null,
         color: selected ? SsColors.brand : null,
         border: Border.all(
           color: selected ? SsColors.brand : SsColors.lineStrong,
