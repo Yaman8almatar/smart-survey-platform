@@ -6,6 +6,7 @@ from core.enums import QUESTION_TYPE_LABELS, SurveyStatus
 from core.exceptions import SmartSurveyException
 from services import quality_rules
 from services.analysis_service import AnalysisService
+from services.completion_service import CompletionService
 from services.quality_service import QualityService
 from services.survey_service import SurveyService
 
@@ -24,6 +25,8 @@ QUALITY_NOT_CHECKED_CODES = (
     quality_rules.SPEEDING,
     quality_rules.STRAIGHT_LINING,
 )
+# Board W-18: a question's text in the "Where respondents stopped" table is cut to this length.
+COMPLETION_TEXT_LIMIT = 80
 # Board W-05b: the "Compare groups by" options; the service accepts the non-empty values.
 GROUP_BY_OPTIONS = (
     ("", "No breakdown"),
@@ -40,7 +43,8 @@ SENTIMENT_NAMES = (("positive", "Positive"), ("neutral", "Neutral"), ("negative"
 
 
 def analytics_dashboard(request, survey_id):
-    """Render provider survey analytics using SurveyService, AnalysisService and QualityService."""
+    """Render provider survey analytics using SurveyService, AnalysisService, QualityService
+    and CompletionService."""
     response = _redirect_if_unauthenticated(request)
     if response:
         return response
@@ -58,6 +62,12 @@ def analytics_dashboard(request, survey_id):
             None
             if results["locked"]
             else QualityService().evaluate_survey(request.user, survey_id)
+        )
+        # FR-18 (W-18): likewise read only once the results are open.
+        completion = (
+            None
+            if results["locked"]
+            else CompletionService().get_completion(request.user, survey_id)
         )
     except SmartSurveyException as error:
         messages.error(request, str(error), extra_tags="danger")
@@ -94,6 +104,11 @@ def analytics_dashboard(request, survey_id):
                 for row in results["responses_over_time"]
             ],
             "quality": None if evaluation["locked"] else _quality_panel(evaluation),
+            "completion": (
+                None
+                if completion["locked"]
+                else _completion_panel(completion, filter_applied=bool(results["filter"]))
+            ),
             "sentiment_chart_data": _sentiment_chart_data(results_view),
             "question_chart_data": _question_chart_data(
                 results_view["question_summaries"],
@@ -244,6 +259,50 @@ def _quality_panel(evaluation):
         "not_checked_rows": [code for code in QUALITY_FLAG_ORDER if not_checked_shown(code)],
         "flagged_included": evaluation["flagged_included_count"],
     }
+
+
+def _completion_panel(completion, filter_applied):
+    """Build the W-18 card values from an open CompletionService result; the template writes the copy."""
+
+    def duration(ms):
+        return None if ms is None else _duration_label(ms)
+
+    def question_text(text):
+        if text is not None and len(text) > COMPLETION_TEXT_LIMIT:
+            return text[:COMPLETION_TEXT_LIMIT] + "…"
+        return text
+
+    return {
+        "filter_applied": filter_applied,
+        "started": completion["started"],
+        "submitted": completion["submitted"],
+        "in_progress": completion["in_progress"],
+        "stopped": completion["stopped"],
+        "rate": completion["rate"],
+        "active_median": duration(completion["active_median_ms"]),
+        "active_count": completion["active_count"],
+        "elapsed_median": duration(completion["elapsed_median_ms"]),
+        "elapsed_count": completion["elapsed_count"],
+        "older_count": completion["older_count"],
+        "excluded_count": completion["excluded_count"],
+        "shuffled": completion["shuffled"],
+        "rows": [
+            {**row, "question_text": question_text(row["question_text"])}
+            for row in completion["stopped_rows"]
+        ],
+    }
+
+
+def _duration_label(ms):
+    """Return a duration in whole seconds (rounded down) as "S s", "M min S s", "H h M min" or "D d H h"."""
+    seconds = ms // 1000
+    if seconds < 60:
+        return f"{seconds} s"
+    if seconds < 3600:
+        return f"{seconds // 60} min {seconds % 60} s"
+    if seconds < 86400:
+        return f"{seconds // 3600} h {seconds % 3600 // 60} min"
+    return f"{seconds // 86400} d {seconds % 86400 // 3600} h"
 
 
 def _sentiment_panel(results):

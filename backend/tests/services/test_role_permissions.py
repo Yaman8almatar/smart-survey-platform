@@ -29,6 +29,7 @@ from core.enums import AccountStatus, Gender, QuestionType, SurveyStatus, UserTy
 from core.exceptions import UnauthorizedAction
 from services.admin_service import AdminService
 from services.analysis_service import AnalysisService
+from services.completion_service import CompletionService
 from services.profile_service import ProfileService
 from services.quality_service import QualityService
 from services.question_service import QuestionService
@@ -52,6 +53,7 @@ SERVICES = {
     for service in (
         AdminService,
         AnalysisService,
+        CompletionService,
         ProfileService,
         QualityService,
         QuestionService,
@@ -78,6 +80,7 @@ MATRIX = {
     ),
     "AnalysisService.retry_failed": (PROVIDER, lambda w: (w.published,)),
     "AnalysisService.get_survey_results": (PROVIDER, lambda w: (w.published,)),
+    "CompletionService.get_completion": (PROVIDER, lambda w: (w.published,)),
     "ProfileService.get_profile": (RESPONDENT, lambda w: ()),
     "ProfileService.update_profile": (
         RESPONDENT,
