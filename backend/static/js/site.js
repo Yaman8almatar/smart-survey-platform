@@ -123,6 +123,9 @@
      * The radio list is rebuilt from the hidden options field, so its positions are the ones
      * the server reads (non-blank lines, in order).
      */
+    // QuestionService.ATTENTION_TYPES; the option builder serves both choice types.
+    var ATTENTION_TYPES = ["MULTIPLE_CHOICE", "RATING_SCALE"];
+
     function initAttentionCheck() {
         var section = document.querySelector("[data-attention-check]");
         if (!section) {
@@ -245,7 +248,8 @@
             var caption = "help";
             if (limitReached) {
                 caption = "limit";
-            } else if (type === "OPEN_TEXT") {
+            } else if (ATTENTION_TYPES.indexOf(type) === -1) {
+                // Open text and multiple answers (FR-17) cannot be attention checks.
                 caption = "open";
             }
             if (caption !== "help") {

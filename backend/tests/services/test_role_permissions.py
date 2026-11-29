@@ -105,6 +105,7 @@ MATRIX = {
         lambda w: (w.draft_question, "Renamed", False, 0),
     ),
     "QuestionService.delete_question": (PROVIDER, lambda w: (w.draft_question,)),
+    "QuestionService.move_question": (PROVIDER, lambda w: (w.draft_question, "down")),
     "QuestionService.get_response_form_questions": (RESPONDENT, lambda w: (w.published,)),
     "QuestionService.get_response_form": (RESPONDENT, lambda w: (w.published,)),
     "QuestionService.get_survey_question_rows": (PROVIDER, lambda w: (w.draft,)),

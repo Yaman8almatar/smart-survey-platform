@@ -483,6 +483,11 @@
                                                 </div>
                                             </div>
                                         </div>
+                                        {% if question.multiple_answers %}
+                                            <!-- FR-17: the base of a multiple-answer chart is its answerers -->
+                                            <p class="sentiment-caption multiple-answers-note">Respondents could choose more than one answer, so the counts can add up to more than the number of respondents.</p>
+                                            <p class="sentiment-caption multiple-answers-note">{{ question.answer_count }} respondent{{ question.answer_count|pluralize }} answered this question.</p>
+                                        {% endif %}
                                         {% if question.group_table_view %}
                                             <!-- FR-13: this question by group, pooled on its own answers -->
                                             <h4 class="answer-section-label group-breakdown__heading">{{ question.group_table_view.heading }}</h4>

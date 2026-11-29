@@ -21,6 +21,11 @@ class QuestionService:
     RATING_VALUES = [1, 2, 3, 4, 5]
     MAX_ATTENTION_CHECKS = 2
     ATTENTION_TYPES = {QuestionType.MULTIPLE_CHOICE, QuestionType.RATING_SCALE}
+    # FR-17: both choice types carry options; only multiple choice can be an attention check.
+    OPTION_TYPES = {QuestionType.MULTIPLE_CHOICE, QuestionType.MULTI_SELECT}
+    OPTIONS_NOT_ALLOWED = (
+        "Options are only allowed for multiple-choice and multiple-answer questions."
+    )
 
     def __init__(
         self,
@@ -69,7 +74,7 @@ class QuestionService:
         expected_option_index=None,
         expected_rating=None,
     ):
-        """Create a survey question and persist its options when the type is multiple choice.
+        """Create a survey question and persist its options when the type has options.
 
         An attention check (FR-04, P-03) names its expected answer: the position of an option
         in options (ids do not exist yet) or a rating from 1 to 5.
@@ -80,7 +85,7 @@ class QuestionService:
             is_required = True
 
         with transaction.atomic():
-            # Keep question, multiple-choice options and expected answer in one save workflow.
+            # Keep question, options and expected answer in one save workflow.
             question = self.add_question(
                 provider_user,
                 survey_id,
@@ -98,16 +103,14 @@ class QuestionService:
             )
 
             saved_options = []
-            if question.question_type == QuestionType.MULTIPLE_CHOICE:
+            if question.question_type in self.OPTION_TYPES:
                 saved_options = self.add_question_options(
                     provider_user,
                     question.question_id,
                     normalized_options,
                 )
             elif normalized_options:
-                raise ValidationError(
-                    "Options are only allowed for multiple-choice questions."
-                )
+                raise ValidationError(self.OPTIONS_NOT_ALLOWED)
 
             if is_attention_check:
                 question.is_attention_check = True
@@ -120,11 +123,11 @@ class QuestionService:
             return question
 
     def add_question_options(self, provider_user, question_id, options):
-        """Add options to an owned draft multiple-choice question."""
+        """Add options to an owned draft multiple-choice or multiple-answer question."""
         question = self._get_question_for_owned_draft_survey(provider_user, question_id)
 
-        if question.question_type != QuestionType.MULTIPLE_CHOICE:
-            raise ValidationError("Options are only allowed for multiple-choice questions.")
+        if question.question_type not in self.OPTION_TYPES:
+            raise ValidationError(self.OPTIONS_NOT_ALLOWED)
 
         self._validate_options(options)
 
@@ -156,6 +159,33 @@ class QuestionService:
         question = self._get_question_for_owned_draft_survey(provider_user, question_id)
         return self.question_repository.delete(question.question_id)
 
+    def move_question(self, provider_user, question_id, direction):
+        """Swap an owned draft question with its neighbour and renumber the survey (FR-17).
+
+        Moving the first question up or the last one down changes nothing.
+        """
+        question = self._get_question_for_owned_draft_survey(provider_user, question_id)
+        if direction not in ("up", "down"):
+            raise ValidationError("Direction must be up or down.")
+
+        with transaction.atomic():
+            # Every order_index is rewritten together, so equal values become a clean 0, 1, 2...
+            questions = sorted(
+                self.question_repository.lock_by_survey_id(question.survey_id),
+                key=lambda item: (item.order_index, item.question_id),
+            )
+            position = next(
+                index
+                for index, item in enumerate(questions)
+                if item.question_id == question.question_id
+            )
+            neighbour = position - 1 if direction == "up" else position + 1
+            if not 0 <= neighbour < len(questions):
+                return question
+            questions[position], questions[neighbour] = questions[neighbour], questions[position]
+            self.question_repository.renumber(questions)
+        return question
+
     def get_response_form_questions(self, respondent_user, survey_id):
         """Return ordered question and option data for an eligible respondent."""
         return self.get_response_form(respondent_user, survey_id)["questions"]
@@ -182,7 +212,7 @@ class QuestionService:
         for position, question in enumerate(questions):
             options = self._get_options_for_question(question)
             # Rating scales and open text keep their order; only choices are shuffled.
-            if survey.shuffle_options and question.question_type == QuestionType.MULTIPLE_CHOICE:
+            if survey.shuffle_options and question.question_type in self.OPTION_TYPES:
                 options = respondent_order(
                     options,
                     lambda option: option.option_id,

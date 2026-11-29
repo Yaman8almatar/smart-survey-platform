@@ -245,12 +245,13 @@ class InvitationView(APIView):
 
 
 SUBMIT_REQUEST_EXAMPLE = OpenApiExample(
-    "Answer a choice, a rating and an open-text question",
+    "Answer a choice, a rating, an open-text and a multiple-answer question",
     value={
         "answers": [
             {"question_id": 1, "selected_option_id": 2},
             {"question_id": 2, "rating_value": 4},
             {"question_id": 3, "answer_value": "Clear and quick."},
+            {"question_id": 4, "selected_option_ids": [7, 9]},
         ],
         "timings": [
             {"question_id": 1, "active_ms": 4200},
@@ -325,6 +326,7 @@ DRAFT_REQUEST_EXAMPLE = OpenApiExample(
         "answers": [
             {"question_id": 1, "selected_option_id": 2},
             {"question_id": 3, "answer_value": "Clear so far."},
+            {"question_id": 4, "selected_option_ids": [7, 9]},
         ],
         "timings": [
             {"question_id": 1, "active_ms": 4200},
@@ -340,6 +342,7 @@ DRAFT_RESPONSE_EXAMPLE = OpenApiExample(
         "answers": [
             {"question_id": 1, "selected_option_id": 2},
             {"question_id": 3, "answer_value": "Clear so far."},
+            {"question_id": 4, "selected_option_ids": [7, 9]},
         ],
         "timings": [
             {"question_id": 1, "active_ms": 4200},

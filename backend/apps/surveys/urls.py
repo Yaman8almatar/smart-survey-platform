@@ -20,6 +20,12 @@ urlpatterns = [
         name="delete_question",
     ),
     path(
+        "<int:survey_id>/questions/<int:question_id>/move/",
+        views.move_question,
+        name="move_question",
+    ),
+    path("<int:survey_id>/preview/", views.preview_survey, name="preview_survey"),
+    path(
         "<int:survey_id>/targeting/",
         views.targeting_criteria,
         name="targeting_criteria",

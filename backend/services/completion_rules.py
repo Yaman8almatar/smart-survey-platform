@@ -43,10 +43,12 @@ def reached_question_ids(timings, answers):
         if question_id is None:
             continue
         text = entry.get("answer_value")
+        option_ids = entry.get("selected_option_ids")
         if (
             entry.get("selected_option_id") is not None
             or entry.get("rating_value") is not None
             or (isinstance(text, str) and text.strip())
+            or (isinstance(option_ids, list) and option_ids)
         ):
             reached.add(question_id)
     return reached
