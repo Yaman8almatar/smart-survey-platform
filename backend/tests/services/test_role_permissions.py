@@ -138,6 +138,8 @@ MATRIX = {
     "SurveyService.get_eligible_survey_items": (RESPONDENT, lambda w: ()),
     "SurveyService.get_invitation": (PROVIDER, lambda w: (w.published,)),
     "SurveyService.resolve_invitation": (RESPONDENT, lambda w: ("no-such-token",)),
+    "SurveyService.copy_survey": (PROVIDER, lambda w: (w.published,)),
+    "SurveyService.create_from_template": (PROVIDER, lambda w: ("course-feedback",)),
     "TargetingService.save_criteria": (PROVIDER, lambda w: (w.draft,)),
     "TargetingService.reach": (PROVIDER, lambda w: (w.draft,)),
     "TargetingService.get_criteria_initial": (PROVIDER, lambda w: (w.draft,)),

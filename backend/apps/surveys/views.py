@@ -442,6 +442,60 @@ def resume_survey(request, survey_id):
     return redirect("surveys:survey_list")
 
 
+@require_POST
+def copy_survey(request, survey_id):
+    """Copy an owned survey into a new draft through SurveyService (FR-19)."""
+    response = _redirect_if_unauthenticated(request)
+    if response:
+        return response
+
+    try:
+        survey = SurveyService().copy_survey(request.user, survey_id)
+    except SmartSurveyException as error:
+        _show_service_error(request, error)
+        return redirect("surveys:survey_list")
+    messages.success(
+        request,
+        "Survey copied. This is a new draft: check the questions, set the schedule and "
+        "submit it for review.",
+    )
+    return redirect("surveys:manage_questions", survey.survey_id)
+
+
+@require_http_methods(["GET"])
+def survey_templates(request):
+    """List the built-in templates a provider can start a draft from (FR-19)."""
+    _, response = _load_provider_surveys_or_redirect(request)
+    if response:
+        return response
+
+    return render(
+        request,
+        "surveys/survey_templates.html",
+        {"templates": SurveyService.list_templates()},
+    )
+
+
+@require_POST
+def use_template(request, key):
+    """Create a new draft from a built-in template through SurveyService (FR-19)."""
+    response = _redirect_if_unauthenticated(request)
+    if response:
+        return response
+
+    try:
+        survey = SurveyService().create_from_template(request.user, key)
+    except SmartSurveyException as error:
+        _show_service_error(request, error)
+        return redirect("surveys:survey_list")
+    messages.success(
+        request,
+        "Draft created from the template. Edit the questions, set the targeting and submit "
+        "it for review.",
+    )
+    return redirect("surveys:manage_questions", survey.survey_id)
+
+
 @require_http_methods(["GET"])
 def share_survey(request, survey_id):
     """Show the invitation link, the copy button and the QR code of a survey (FR-10, W-10)."""

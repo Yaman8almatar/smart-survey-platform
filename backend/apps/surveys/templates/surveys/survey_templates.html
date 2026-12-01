@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-shell">
+    <div class="container">
+        <div class="page-header">
+            <div>
+                <div class="page-kicker">Survey management</div>
+                <h1>Start from a template</h1>
+                <p class="section-subtitle mb-0">
+                    Each template creates a new draft that you can edit before you submit it for review.
+                </p>
+            </div>
+        </div>
+
+        <!-- FR-19 built-in templates -->
+        <div class="row g-3 mb-4">
+            {% for template in templates %}
+                <div class="col-md-4">
+                    <div class="card h-100">
+                        <div class="card-body p-4 d-flex flex-column">
+                            <h2 class="h5">{{ template.title }}</h2>
+                            <p class="text-muted">{{ template.description }}</p>
+                            <p class="item-subtitle">{{ template.question_count }} questions</p>
+                            <form
+                                class="mt-auto"
+                                method="post"
+                                action="{% url 'surveys:use_template' template.key %}"
+                            >
+                                {% csrf_token %}
+                                <button class="btn btn-primary" type="submit">
+                                    <i class="bi bi-plus-circle me-1"></i>
+                                    Use this template
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        <a class="btn btn-outline-secondary" href="{% url 'surveys:survey_list' %}">
+            <i class="bi bi-arrow-left me-1"></i>
+            Back to surveys
+        </a>
+    </div>
+</section>
+{% endblock %}

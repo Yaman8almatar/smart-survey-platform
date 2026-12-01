@@ -8,6 +8,9 @@ urlpatterns = [
     path("provider/dashboard/", views.provider_dashboard, name="provider_dashboard"),
     path("", views.survey_list, name="survey_list"),
     path("create/", views.create_survey, name="create_survey"),
+    path("templates/", views.survey_templates, name="survey_templates"),
+    path("templates/<slug:key>/use/", views.use_template, name="use_template"),
+    path("<int:survey_id>/copy/", views.copy_survey, name="copy_survey"),
     path("<int:survey_id>/edit/", views.edit_survey, name="edit_survey"),
     path(
         "<int:survey_id>/questions/",
