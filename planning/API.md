@@ -1,6 +1,6 @@
 # Respondent REST API (v1)
 
-Everything a respondent can do on the web today, for the Flutter client. JSON only. No pagination yet (lists are small; later item).
+The respondent API of the Flutter app: everything a respondent does, the app does through these endpoints. JSON only. No pagination yet (lists are small; later item).
 
 ## Base URL
 | Client | Base URL |
@@ -43,7 +43,7 @@ Only respondents may use the API. Other roles can obtain a token but get 403 `pe
 | GET | `/me/profile/` | respondent | 200 `{age,gender,region,interests,education,occupation,marital_status,completion_percent}` | 401, 403, 404 |
 | PUT | `/me/profile/` | respondent | 200 profile | 400, 401, 403 |
 | GET | `/profile/options/` | none | 200 `{governorates,education,occupation,marital_status,interests}` | — |
-| GET | `/surveys/eligible/` | respondent | 200 `[{id,title,description,question_count}]` | 401, 403 |
+| GET | `/surveys/eligible/` | respondent | 200 `[{id,title,description,question_count,expected_minutes,published_on,closes_on}]` | 401, 403 |
 | GET | `/surveys/{id}/` | respondent | 200 `{id,title,description,questions[]}` | 401, 403, 404, 409 |
 | GET | `/invitations/{token}/` | respondent | 200 `{survey_id,profile_complete}` | 401, 403, 404 |
 | POST | `/surveys/{id}/responses/` | respondent | 201 `{id,survey_id,submitted_at}` | 400, 401, 403, 404, 409, 429 |
@@ -51,6 +51,11 @@ Only respondents may use the API. Other roles can obtain a token but get 403 `pe
 | PUT | `/surveys/{id}/draft/` | respondent | 200 draft | 400, 401, 403, 404, 409 |
 | DELETE | `/surveys/{id}/draft/` | respondent | 204 | 401, 403, 404, 409 |
 | GET | `/me/responses/` | respondent | 200 `[{survey_id,title,description,submitted_at}]` | 401, 403 |
+
+In the eligible list (FR-08), `expected_minutes` is a whole number of minutes, at least 1: the median active time of
+the survey's valid responses once there are 20 of them, else an estimate from its question types; `published_on` is
+the later of the publish day and the opening date (`null` when neither is set); `closes_on` is the closing date
+(`null` when the survey has none).
 
 An invitation link (FR-10) carries a token; the app turns it into a survey id with `GET /invitations/{token}/`, then opens `GET /surveys/{id}/`, which makes every eligibility check.
 
@@ -139,7 +144,7 @@ Errors. The first five rows apply to all three calls and are checked in this ord
 |---|---|---|
 | 403 | `permission_denied` | The token does not belong to a respondent. |
 | 404 | `survey_not_found` | The survey does not exist. |
-| 409 | `not_editable` | The survey is not published (for example, it is closed). |
+| 409 | `not_editable` | The survey takes no response today: it is paused, not open yet, closed, or not published. |
 | 403 | `unauthorized_action` | The respondent is not eligible for the survey. |
 | 409 | `duplicate_response` | The respondent already submitted the survey. |
 | 404 | `draft_not_found` | `GET` only: the respondent has no draft for the survey. |
@@ -183,11 +188,11 @@ Every error, including 401 and 403, has one shape. `fields` appears only for inp
 | Status | Codes |
 |---|---|
 | 400 | `validation_error`, `parse_error`, `invalid_token` (logout) |
-| 401 | `not_authenticated`, `authentication_failed`, `invalid_credentials` |
+| 401 | `not_authenticated`, `authentication_failed`, `invalid_credentials`, `token_not_valid` (bad or expired token, Simple JWT) |
 | 403 | `permission_denied` (wrong role), `unauthorized_action` (survey not eligible), `email_not_confirmed` (log-in before the email is confirmed) |
 | 404 | `survey_not_found`, `question_not_found`, `draft_not_found`, `invitation_not_found`, `not_found` |
 | 405 | `method_not_allowed` |
-| 409 | `duplicate_response`, `not_editable` (survey is not published) |
+| 409 | `duplicate_response`, `not_editable` (survey paused, not open yet, closed, or not published) |
 | 429 | `throttled` (too many auth or submit requests; see Throttling) |
 | 500 | `internal_error` |
 
@@ -222,11 +227,9 @@ Throttling limits abuse; it is not complete brute-force protection, because clie
 - No pagination.
 - URLs that do not exist (or a non-numeric survey id) return Django's HTML 404, not the JSON error shape.
 - Use a `SECRET_KEY` of at least 32 bytes: JWT signing reuses it, and shorter keys trigger a PyJWT warning.
-- The eligible list runs one count query per survey (small lists).
 - Sentiment analysis runs in a separate worker (`python manage.py run_analysis_worker`); a submit no longer waits for it. Results are PENDING until the worker runs.
-- F-27: two parallel submits of the same survey can raise a database error, returned as 500 `internal_error` instead of 409.
-- F-26: emails are case sensitive.
-- Passwords are not checked for strength (same as the web form).
 - Accounts suspended before the F-18 fix keep `is_active=true`; login is still refused by the service, but an already issued refresh token for such an account is not.
 - Swagger UI loads its JavaScript from a CDN, so `/api/v1/docs/` needs internet access.
 - An app build older than FR-17 Part B cannot open a survey that has a multiple-answer question.
+- The main Android manifest (`frontend/android/app/src/main/AndroidManifest.xml`) has no INTERNET permission; only
+  the debug and profile manifests have it, so a release build cannot reach the server.
