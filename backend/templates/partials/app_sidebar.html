@@ -1,0 +1,57 @@
+{% comment %}
+TASK-76: the role sidebar of signed-in service providers and admins, the only navigation of
+their pages. Bootstrap's responsive offcanvas: a fixed column at 992 px and wider, a slide-in
+panel below, opened by the top bar's menu button. nav_section comes from
+config.context_processors.nav_section.
+{% endcomment %}{% if user.user_type == "ADMIN" %}{% url 'admin_panel:admin_dashboard' as overview_url %}{% else %}{% url 'surveys:provider_dashboard' as overview_url %}{% endif %}
+<header class="app-topbar d-lg-none">
+    <a class="app-topbar__brand" href="{{ overview_url }}">
+        {% include "partials/signal_mark.html" %}
+        <span>Smart Survey</span>
+    </a>
+    <button class="app-topbar__menu" type="button" data-bs-toggle="offcanvas" data-bs-target="#appSidebar" aria-controls="appSidebar" aria-label="Open menu">
+        <i class="bi bi-list" aria-hidden="true"></i>
+    </button>
+</header>
+
+<aside class="app-sidebar offcanvas-lg offcanvas-start" id="appSidebar" tabindex="-1" aria-label="Main">
+    <div class="app-sidebar__panel">
+        <div class="app-sidebar__head">
+            <a class="app-sidebar__brand" href="{{ overview_url }}">
+                {% include "partials/signal_mark.html" %}
+                <span>Smart Survey</span>
+            </a>
+            <button class="app-sidebar__close d-lg-none" type="button" data-bs-dismiss="offcanvas" data-bs-target="#appSidebar" aria-label="Close menu">
+                <i class="bi bi-x-lg" aria-hidden="true"></i>
+            </button>
+        </div>
+
+        <nav aria-label="Main">
+            <ul class="app-sidebar__nav">
+                {% if user.user_type == "ADMIN" %}
+                    <li><a class="app-nav-link" href="{% url 'admin_panel:admin_dashboard' %}"{% if nav_section == "overview" %} aria-current="page"{% endif %}><i class="bi bi-house-door" aria-hidden="true"></i><span>Overview</span></a></li>
+                    <li><a class="app-nav-link" href="{% url 'admin_panel:review_queue' %}"{% if nav_section == "review" %} aria-current="page"{% endif %}><i class="bi bi-clipboard-check" aria-hidden="true"></i><span>Survey review</span></a></li>
+                    <li><a class="app-nav-link" href="{% url 'admin_panel:user_management' %}"{% if nav_section == "users" %} aria-current="page"{% endif %}><i class="bi bi-people" aria-hidden="true"></i><span>Users</span></a></li>
+                    <li><a class="app-nav-link" href="{% url 'admin_panel:system_reports' %}"{% if nav_section == "reports" %} aria-current="page"{% endif %}><i class="bi bi-clipboard-data" aria-hidden="true"></i><span>Reports</span></a></li>
+                {% else %}
+                    <li><a class="app-nav-link" href="{% url 'surveys:provider_dashboard' %}"{% if nav_section == "overview" %} aria-current="page"{% endif %}><i class="bi bi-house-door" aria-hidden="true"></i><span>Overview</span></a></li>
+                    <li><a class="app-nav-link" href="{% url 'surveys:survey_list' %}"{% if nav_section == "surveys" %} aria-current="page"{% endif %}><i class="bi bi-ui-checks" aria-hidden="true"></i><span>Surveys</span></a></li>
+                    <li><a class="app-nav-link" href="{% url 'surveys:survey_templates' %}"{% if nav_section == "templates" %} aria-current="page"{% endif %}><i class="bi bi-files" aria-hidden="true"></i><span>Templates</span></a></li>
+                {% endif %}
+            </ul>
+        </nav>
+
+        <div class="app-sidebar__user">
+            <span class="app-sidebar__name" dir="auto">{{ user.name }}</span>
+            {# The labels of core.enums.USER_TYPE_LABELS. #}
+            <span class="app-sidebar__role">{% if user.user_type == "ADMIN" %}Admin{% else %}Service provider{% endif %}</span>
+            <form method="post" action="{% url 'users:logout' %}" class="app-sidebar__signout-form">
+                {% csrf_token %}
+                <button class="app-sidebar__signout" type="submit">
+                    <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+                    Sign out
+                </button>
+            </form>
+        </div>
+    </div>
+</aside>

@@ -1,0 +1,63 @@
+{% comment %}
+TASK-76: the one actions menu of a survey row. Each item shows only when its flag from
+SurveyService allows it; labels, icons, addresses and methods are the old row buttons'.
+{% endcomment %}
+<div class="dropdown survey-actions">
+    <button class="survey-actions__toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Actions for {{ survey.title }}">
+        <i class="bi bi-three-dots" aria-hidden="true"></i>
+    </button>
+    <ul class="dropdown-menu dropdown-menu-end survey-actions__menu">
+        {% if survey.can_view_analytics %}
+            <li><a class="dropdown-item" href="{% url 'analysis:analytics_dashboard' survey.id %}"><i class="bi bi-bar-chart-line me-1"></i>Analytics</a></li>
+        {% endif %}
+        {% if survey.can_share %}
+            <li><a class="dropdown-item" href="{% url 'surveys:share_survey' survey.id %}"><i class="bi bi-share me-1"></i>Share</a></li>
+        {% endif %}
+        {% if survey.can_edit %}
+            <li><a class="dropdown-item" href="{% url 'surveys:edit_survey' survey.id %}"><i class="bi bi-pencil-square me-1"></i>Edit</a></li>
+        {% endif %}
+        {% if survey.can_manage_questions %}
+            <li><a class="dropdown-item" href="{% url 'surveys:manage_questions' survey.id %}"><i class="bi bi-ui-checks-grid me-1"></i>Manage questions</a></li>
+        {% endif %}
+        {% if survey.can_manage_targeting %}
+            <li><a class="dropdown-item" href="{% url 'surveys:targeting_criteria' survey.id %}"><i class="bi bi-bullseye me-1"></i>Targeting criteria</a></li>
+        {% endif %}
+        {% if survey.can_submit %}
+            <li><a class="dropdown-item" href="{% url 'surveys:submit_for_review' survey.id %}"><i class="bi bi-send-check me-1"></i>Submit for review</a></li>
+        {% endif %}
+        {% if survey.can_pause %}
+            <li>
+                <form method="post" action="{% url 'surveys:pause_survey' survey.id %}">
+                    {% csrf_token %}
+                    <button class="dropdown-item" type="submit"><i class="bi bi-pause-circle me-1"></i>Pause</button>
+                </form>
+            </li>
+        {% endif %}
+        {% if survey.can_resume %}
+            <li>
+                <form method="post" action="{% url 'surveys:resume_survey' survey.id %}">
+                    {% csrf_token %}
+                    <button class="dropdown-item" type="submit"><i class="bi bi-play-circle me-1"></i>Resume</button>
+                </form>
+            </li>
+        {% endif %}
+        {% if survey.can_close %}
+            <li>
+                <form method="post" action="{% url 'surveys:close_survey' survey.id %}">
+                    {% csrf_token %}
+                    <button class="dropdown-item" type="submit"><i class="bi bi-stop-circle me-1"></i>Close</button>
+                </form>
+            </li>
+        {% endif %}
+        <li>
+            <form method="post" action="{% url 'surveys:copy_survey' survey.id %}">
+                {% csrf_token %}
+                <button class="dropdown-item" type="submit"><i class="bi bi-copy me-1"></i>Copy</button>
+            </form>
+        </li>
+        {% if survey.can_delete %}
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item survey-actions__danger" href="{% url 'surveys:delete_survey' survey.id %}"><i class="bi bi-trash me-1"></i>Delete</a></li>
+        {% endif %}
+    </ul>
+</div>

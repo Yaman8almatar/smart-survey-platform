@@ -68,6 +68,29 @@ class SurveyRepository:
         """Return surveys owned by the selected service provider."""
         return Survey.objects.filter(provider_id=provider_id)
 
+    def find_by_provider(self, provider_id, status=None, query=""):
+        """Return the provider's surveys, newest first, by status and title when given (TASK-76).
+
+        The title matches when it contains the query in any letter case.
+        """
+        surveys = Survey.objects.filter(provider_id=provider_id)
+        if status:
+            surveys = surveys.filter(status=status)
+        query = (query or "").strip()
+        if query:
+            surveys = surveys.filter(title__icontains=query)
+        return surveys.order_by("-created_at", "-survey_id")
+
+    def count_by_status_for_provider(self, provider_id):
+        """Return {status: count} of the provider's surveys; a status with none is absent."""
+        rows = (
+            Survey.objects.filter(provider_id=provider_id)
+            .values("status")
+            .annotate(count=Count("survey_id"))
+            .order_by()
+        )
+        return {row["status"]: row["count"] for row in rows}
+
     def find_eligible_for_respondent(self, profile, respondent_user_id):
         """Return published unanswered surveys matching respondent demographics with question counts.
 

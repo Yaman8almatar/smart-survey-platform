@@ -1,6 +1,11 @@
+import math
+from datetime import timedelta
+from urllib.parse import urlencode
+
 from django.contrib import messages
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods, require_POST
 
@@ -24,26 +29,39 @@ from .qr import qr_data_uri, qr_svg_bytes
 
 
 def provider_dashboard(request):
-    """Render provider dashboard data returned by SurveyService."""
+    """Render the provider overview: figures, what needs attention and the newest surveys."""
     survey_items, response = _load_provider_survey_items_or_redirect(request)
     if response:
         return response
 
     surveys = [item["survey"] for item in survey_items]
+    rows = [_survey_item_row(item) for item in survey_items]
     context = {
         "metrics": _dashboard_metrics(surveys),
-        "recent_surveys": [_survey_item_row(item) for item in survey_items[:5]],
+        "attention": _needs_attention(rows),
+        "recent_surveys": rows[:RECENT_SURVEYS],
     }
     return render(request, "surveys/provider_dashboard.html", context)
 
 
 def survey_list(request):
-    """Render provider surveys and Survey status actions from SurveyService."""
-    survey_items, response = _load_provider_survey_items_or_redirect(request)
+    """Render provider surveys with status tabs, a title search and one actions menu each."""
+    status = request.GET.get("status")
+    status = status if status in SurveyStatus.values else None
+    query = request.GET.get("q", "").strip()
+    survey_items, response = _load_provider_survey_items_or_redirect(request, status, query)
     if response:
         return response
 
-    context = {"surveys": [_survey_item_row(item) for item in survey_items]}
+    counts = SurveyService().count_provider_surveys_by_status(request.user)
+    context = {
+        "surveys": [_survey_item_row(item) for item in survey_items],
+        "status": status or "",
+        "query": query,
+        "tabs": _status_tabs(counts, status, query),
+        "total_count": counts["ALL"],
+        "collecting_count": counts[SurveyStatus.PUBLISHED.value],
+    }
     return render(request, "surveys/survey_list.html", context)
 
 
@@ -575,14 +593,16 @@ def _load_provider_surveys_or_redirect(request):
     return surveys, None
 
 
-def _load_provider_survey_items_or_redirect(request):
+def _load_provider_survey_items_or_redirect(request, status=None, query=""):
     """Load provider survey rows with action flags through SurveyService."""
     response = _redirect_if_unauthenticated(request)
     if response:
         return [], response
 
     try:
-        survey_items = list(SurveyService().list_provider_survey_items(request.user))
+        survey_items = list(
+            SurveyService().list_provider_survey_items(request.user, status=status, query=query)
+        )
     except SmartSurveyException as error:
         _show_service_error(request, error)
         return [], redirect("users:login")
@@ -622,6 +642,55 @@ def _dashboard_metrics(surveys):
 def _status_count(surveys, status):
     """Count surveys matching a status."""
     return sum(1 for survey in surveys if survey.status == status)
+
+
+RECENT_SURVEYS = 5
+ATTENTION_LIMIT = 5
+# A published survey whose closing date is today or within this many days needs attention.
+CLOSING_SOON_DAYS = 2
+
+
+def _needs_attention(rows):
+    """Return drafts the admin returned, then published surveys closing soon; at most 5."""
+    today = timezone.localdate()
+    last_day = today + timedelta(days=CLOSING_SOON_DAYS)
+    returned = [
+        {"kind": "returned", "survey": row}
+        for row in rows
+        if row["status"] == SurveyStatus.DRAFT and row["rejection_reason"]
+    ]
+    closing_rows = [
+        row
+        for row in rows
+        if row["status"] == SurveyStatus.PUBLISHED
+        and row["closes_on"] is not None
+        and today <= row["closes_on"] <= last_day
+    ]
+    closing = [
+        {"kind": "closing", "survey": row}
+        for row in sorted(closing_rows, key=lambda row: row["closes_on"])
+    ]
+    return (returned + closing)[:ATTENTION_LIMIT]
+
+
+def _status_tabs(counts, status, query):
+    """Return the status tabs of the survey list; each link keeps the title search."""
+    tabs = []
+    for value, label in [("ALL", "All"), *SurveyStatus.choices]:
+        params = {}
+        if value != "ALL":
+            params["status"] = value
+        if query:
+            params["q"] = query
+        tabs.append(
+            {
+                "label": label,
+                "count": counts[value],
+                "url": f"?{urlencode(params)}",
+                "current": (status or "ALL") == value,
+            }
+        )
+    return tabs
 
 
 def _survey_row(survey):
@@ -670,9 +739,51 @@ def _survey_item_row(item):
             "can_manage_targeting": item["can_manage_targeting"],
             "can_view_analytics": item["can_view_analytics"],
             "can_share": item["can_share"],
+            "response_count": item["response_count"],
+            "open_url": _open_url(item),
         }
     )
+    row.update(_ring(row["status"], item["response_count"], row["target_responses"]))
     return row
+
+
+def _open_url(item):
+    """Return where a survey's title leads: its analytics, its preview, or its questions."""
+    survey_id = item["survey"].survey_id
+    if item["can_view_analytics"]:
+        return reverse("analysis:analytics_dashboard", args=[survey_id])
+    if item["is_pending_review"]:
+        return reverse("surveys:preview_survey", args=[survey_id])
+    return reverse("surveys:manage_questions", args=[survey_id])
+
+
+# The list ring is a circle of radius 20 in a 48 px box.
+RING_CIRCUMFERENCE = 2 * math.pi * 20
+RING_STATUSES = frozenset({SurveyStatus.PUBLISHED, SurveyStatus.PAUSED, SurveyStatus.CLOSED})
+
+
+def _ring(status, count, target):
+    """Return the response ring of a published, paused or closed survey; {} otherwise.
+
+    With a target the arc is the share of it, capped at the full circle, and the text the
+    percent; without one the arc is empty and the text the count.
+    """
+    if status not in RING_STATUSES:
+        return {}
+    if target:
+        arc = RING_CIRCUMFERENCE * min(count / target, 1)
+        return {
+            "ring_text": f"{math.floor(count * 100 / target + 0.5)}%",
+            "ring_dash": f"{arc:.2f} {RING_CIRCUMFERENCE:.2f}",
+            "ring_reached": count >= target,
+            "ring_label": f"{count} of {target} responses",
+        }
+    return {
+        "ring_text": str(count),
+        "ring_dash": f"{0:.2f} {RING_CIRCUMFERENCE:.2f}",
+        "ring_reached": False,
+        "ring_label": "1 response" if count == 1 else f"{count} responses",
+    }
 
 
 def _status_badge(status):

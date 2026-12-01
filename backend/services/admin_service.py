@@ -62,6 +62,20 @@ class AdminService:
             for user in self.user_repository.search_accounts(query, user_type, account_status)
         ]
 
+    def get_overview_counts(self, admin_user):
+        """Return the admin overview figures: providers, respondents and suspended accounts."""
+        self._ensure_admin(admin_user)
+        by_type = {
+            row["user_type"]: row["count"] for row in self.user_repository.count_by_user_type()
+        }
+        return {
+            "providers": by_type.get(UserType.SERVICE_PROVIDER.value, 0),
+            "respondents": by_type.get(UserType.RESPONDENT.value, 0),
+            "suspended": self.user_repository.search_accounts(
+                "", None, AccountStatus.SUSPENDED
+            ).count(),
+        }
+
     def generate_system_report(self, admin_user, date_from, date_to):
         """Build administrator-level platform metrics and chart-ready report data."""
         self._ensure_admin(admin_user)

@@ -12,6 +12,12 @@
     <link href="{% static 'css/site.css' %}" rel="stylesheet">
 </head>
 <body class="app-body">
+    {% if user.is_authenticated and user.user_type == "SERVICE_PROVIDER" or user.is_authenticated and user.user_type == "ADMIN" %}
+    <!-- TASK-76: providers and admins get the role sidebar instead of the navbar. -->
+    <div class="app-shell">
+        {% include "partials/app_sidebar.html" %}
+        <div class="app-shell__main">
+    {% else %}
     <!-- Navbar -->
     <nav class="navbar navbar-expand-lg navbar-dark app-navbar">
         <div class="container">
@@ -40,71 +46,13 @@
                         </a>
                     </li>
                     {% if user.is_authenticated %}
-                        {% if user.user_type == "SERVICE_PROVIDER" %}
-                            <li class="nav-item">
-                                <a
-                                    class="nav-link"{% if request.resolver_match.url_name == "provider_dashboard" %} aria-current="page"{% endif %}
-                                    href="{% url 'surveys:provider_dashboard' %}"
-                                >
-                                    <i class="bi bi-speedometer2 me-1"></i>Provider dashboard
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a
-                                    class="nav-link"{% if request.resolver_match.url_name == "survey_list" %} aria-current="page"{% endif %}
-                                    href="{% url 'surveys:survey_list' %}"
-                                >
-                                    <i class="bi bi-list-check me-1"></i>My surveys
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a
-                                    class="nav-link"{% if request.resolver_match.url_name == "create_survey" %} aria-current="page"{% endif %}
-                                    href="{% url 'surveys:create_survey' %}"
-                                >
-                                    <i class="bi bi-plus-circle me-1"></i>Create survey
-                                </a>
-                            </li>
-                        {% elif user.user_type == "RESPONDENT" %}
+                        {% if user.user_type == "RESPONDENT" %}
                             <li class="nav-item">
                                 <a
                                     class="nav-link"{% if request.resolver_match.url_name == "use_app" %} aria-current="page"{% endif %}
                                     href="{% url 'responses:use_app' %}"
                                 >
                                     <i class="bi bi-phone me-1"></i>Smart Survey app
-                                </a>
-                            </li>
-                        {% elif user.user_type == "ADMIN" %}
-                            <li class="nav-item">
-                                <a
-                                    class="nav-link"{% if request.resolver_match.url_name == "admin_dashboard" %} aria-current="page"{% endif %}
-                                    href="{% url 'admin_panel:admin_dashboard' %}"
-                                >
-                                    <i class="bi bi-speedometer2 me-1"></i>Admin dashboard
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a
-                                    class="nav-link"{% if request.resolver_match.url_name == "review_queue" or request.resolver_match.url_name == "review_survey" %} aria-current="page"{% endif %}
-                                    href="{% url 'admin_panel:review_queue' %}"
-                                >
-                                    <i class="bi bi-clipboard-check me-1"></i>Survey review
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a
-                                    class="nav-link"{% if request.resolver_match.url_name == "user_management" %} aria-current="page"{% endif %}
-                                    href="{% url 'admin_panel:user_management' %}"
-                                >
-                                    <i class="bi bi-people me-1"></i>User management
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a
-                                    class="nav-link"{% if request.resolver_match.url_name == "system_reports" %} aria-current="page"{% endif %}
-                                    href="{% url 'admin_panel:system_reports' %}"
-                                >
-                                    <i class="bi bi-clipboard-data me-1"></i>System reports
                                 </a>
                             </li>
                         {% endif %}
@@ -146,6 +94,7 @@
             </div>
         </div>
     </nav>
+    {% endif %}
 
     <!-- Main content -->
     <main class="app-main">
@@ -172,6 +121,10 @@
         {% block content %}{% endblock %}
     </main>
 
+    {% if user.is_authenticated and user.user_type == "SERVICE_PROVIDER" or user.is_authenticated and user.user_type == "ADMIN" %}
+        </div>
+    </div>
+    {% else %}
     <footer class="app-footer">
         <div
             class="container d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2"
@@ -185,6 +138,7 @@
             <span class="footer-meta">Academic software engineering project</span>
         </div>
     </footer>
+    {% endif %}
 
     <script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
     <script src="{% static 'vendor/chartjs/chart.umd.js' %}"></script>

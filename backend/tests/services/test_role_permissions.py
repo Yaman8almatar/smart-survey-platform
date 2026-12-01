@@ -74,6 +74,7 @@ MATRIX = {
     "AdminService.delete_account": (ADMIN, lambda w: (w.respondent.user_id,)),
     "AdminService.list_users": (ADMIN, lambda w: ()),
     "AdminService.list_user_management_items": (ADMIN, lambda w: ()),
+    "AdminService.get_overview_counts": (ADMIN, lambda w: ()),
     "AdminService.generate_system_report": (
         ADMIN,
         lambda w: (date(2026, 1, 1), date(2026, 12, 31)),
@@ -135,6 +136,7 @@ MATRIX = {
     "SurveyService.list_provider_surveys": (PROVIDER, lambda w: ()),
     "SurveyService.get_provider_survey": (PROVIDER, lambda w: (w.published,)),
     "SurveyService.list_provider_survey_items": (PROVIDER, lambda w: ()),
+    "SurveyService.count_provider_surveys_by_status": (PROVIDER, lambda w: ()),
     "SurveyService.get_eligible_survey_items": (RESPONDENT, lambda w: ()),
     "SurveyService.get_invitation": (PROVIDER, lambda w: (w.published,)),
     "SurveyService.resolve_invitation": (RESPONDENT, lambda w: ("no-such-token",)),
