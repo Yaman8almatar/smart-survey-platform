@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/api/api_exception.dart';
+import '../../core/notification_seen_store.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/match_badge.dart';
 import '../../widgets/refreshable_list.dart';
@@ -12,6 +13,8 @@ import '../auth/auth_repository.dart';
 import '../auth/login_screen.dart';
 import '../invitations/invitation_flow.dart';
 import '../invitations/invitation_repository.dart';
+import '../notifications/notification_rules.dart';
+import '../notifications/notifications_screen.dart';
 import '../profile/profile_repository.dart';
 import '../profile/profile_screen.dart';
 import 'answered_surveys_screen.dart';
@@ -29,6 +32,7 @@ class EligibleSurveysScreen extends StatefulWidget {
     required this.user,
     this.invitationRepository,
     this.today,
+    this.notificationSeenStore,
   });
 
   final AuthRepository authRepository;
@@ -42,6 +46,9 @@ class EligibleSurveysScreen extends StatefulWidget {
 
   /// The current date for "New this week"; tests fix it, the app uses the device's.
   final DateTime Function()? today;
+
+  /// FR-20: null uses [NotificationSeenStore.instance].
+  final NotificationSeenStore? notificationSeenStore;
 
   @override
   State<EligibleSurveysScreen> createState() => _EligibleSurveysScreenState();
@@ -67,10 +74,19 @@ class _EligibleSurveysScreenState extends State<EligibleSurveysScreen> {
   final TextEditingController _search = TextEditingController();
   _ListFilter _filter = _ListFilter.all;
 
+  /// FR-20: the notification keys already seen; null until read.
+  Set<String>? _seen;
+
+  NotificationSeenStore get _seenStore =>
+      widget.notificationSeenStore ?? NotificationSeenStore.instance;
+
+  DateTime Function() get _now => widget.today ?? DateTime.now;
+
   @override
   void initState() {
     super.initState();
     _surveys = _fetch();
+    _readSeen();
     if (widget.invitationRepository != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _runInvitation());
     }
@@ -110,10 +126,35 @@ class _EligibleSurveysScreenState extends State<EligibleSurveysScreen> {
     super.dispose();
   }
 
+  Future<void> _readSeen() async {
+    final seen = await _seenStore.read(widget.user.id);
+    if (mounted) setState(() => _seen = seen);
+  }
+
+  /// FR-20: opens the notification centre with the loaded list, then
+  /// redraws the badge from the seen set it saved.
+  Future<void> _openNotifications(List<EligibleSurvey>? surveys) async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => NotificationsScreen(
+          surveysRepository: widget.surveysRepository,
+          answerRepository: widget.answerRepository,
+          seenStore: _seenStore,
+          userId: widget.user.id,
+          today: _now,
+          initialSurveys: surveys,
+          onSessionExpired: () =>
+              _openLogin(notice: 'Your session ended. Please log in again.'),
+        ),
+      ),
+    );
+    if (mounted) await _readSeen();
+  }
+
   /// The surveys passing the search text and the chip, in the server's order.
   List<EligibleSurvey> _visible(List<EligibleSurvey> surveys) {
     final query = _search.text.trim().toLowerCase();
-    final now = (widget.today ?? DateTime.now)();
+    final now = _now();
     final today = DateTime(now.year, now.month, now.day);
     final weekStart = DateTime(now.year, now.month, now.day - (_weekDays - 1));
 
@@ -253,6 +294,25 @@ class _EligibleSurveysScreenState extends State<EligibleSurveysScreen> {
       appBar: AppBar(
         title: Text(widget.user.displayName),
         actions: [
+          FutureBuilder<List<EligibleSurvey>>(
+            future: _surveys,
+            builder: (context, snapshot) {
+              final loaded = snapshot.hasData ? snapshot.data : null;
+              final seen = _seen;
+              final unseen = loaded == null || seen == null
+                  ? 0
+                  : unseenCount(
+                      notificationsFor(loaded, dayOf(_now())),
+                      seen,
+                    );
+              return _NotificationBell(
+                unseen: unseen,
+                onPressed: _loggingOut
+                    ? null
+                    : () => _openNotifications(loaded),
+              );
+            },
+          ),
           IconButton(
             tooltip: 'Answered surveys',
             icon: const Icon(Icons.history),
@@ -296,7 +356,7 @@ class _EligibleSurveysScreenState extends State<EligibleSurveysScreen> {
                     StateMessage(
                       icon: Icons.cloud_off_outlined,
                       title: 'Could not load surveys',
-                      body: _errorText(snapshot.error),
+                      body: loadErrorText(snapshot.error),
                       action: FilledButton(
                         onPressed: _retry,
                         child: const Text('Try again'),
@@ -387,13 +447,47 @@ class _EligibleSurveysScreenState extends State<EligibleSurveysScreen> {
     );
   }
 
-  String _errorText(Object? error) {
-    if (error is ApiException) {
-      return error.code == ApiException.networkError
-          ? 'Cannot reach the server. Check your connection and try again.'
-          : error.message;
-    }
-    return 'Something went wrong. Please try again.';
+}
+
+/// The body of the "Could not load surveys" state.
+String loadErrorText(Object? error) {
+  if (error is ApiException) {
+    return error.code == ApiException.networkError
+        ? 'Cannot reach the server. Check your connection and try again.'
+        : error.message;
+  }
+  return 'Something went wrong. Please try again.';
+}
+
+/// FR-20: the bell, with a badge of unseen notifications.
+class _NotificationBell extends StatelessWidget {
+  const _NotificationBell({required this.unseen, required this.onPressed});
+
+  static const int _maxShown = 9;
+
+  final int unseen;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      enabled: onPressed != null,
+      label: unseen > 0 ? 'Notifications, $unseen new' : 'Notifications',
+      onTap: onPressed,
+      excludeSemantics: true,
+      child: IconButton(
+        tooltip: 'Notifications',
+        onPressed: onPressed,
+        icon: Badge(
+          isLabelVisible: unseen > 0,
+          backgroundColor: SsColors.accent,
+          textColor: SsColors.ink,
+          label: Text(unseen > _maxShown ? '$_maxShown+' : '$unseen'),
+          child: const Icon(Icons.notifications_outlined),
+        ),
+      ),
+    );
   }
 }
 
