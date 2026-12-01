@@ -103,7 +103,7 @@ def test_both_forms_show_the_three_fields_and_their_helps(owner_client, owner, p
         assert text in html
     assert 'type="date"' in field(html, "opens_on")
     assert 'type="date"' in field(html, "closes_on")
-    assert 'type="number"' in field(html, "target_responses")
+    assert 'inputmode="numeric"' in field(html, "target_responses")
 
 
 def test_posting_the_create_form_stores_the_settings(owner_client):

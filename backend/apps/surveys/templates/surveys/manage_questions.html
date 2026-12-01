@@ -12,6 +12,12 @@
                 </p>
             </div>
             <div class="d-flex flex-wrap gap-2">
+                {% if survey.can_edit and questions %}
+                    <a class="btn btn-primary" href="{% url 'surveys:targeting_criteria' survey.id %}">
+                        <i class="bi bi-bullseye me-1" aria-hidden="true"></i>
+                        Next: targeting
+                    </a>
+                {% endif %}
                 <!-- FR-17: the survey as respondents see it -->
                 <a class="btn btn-outline-primary" href="{% url 'surveys:preview_survey' survey.id %}">
                     <i class="bi bi-eye me-1" aria-hidden="true"></i>
@@ -37,7 +43,7 @@
                                         <div class="d-flex justify-content-between gap-3">
                                             <div>
                                                 <div class="item-title">
-                                                    {{ question.order_index }}.
+                                                    {{ forloop.counter }}.
                                                     {{ question.text }}
                                                 </div>
                                                 <div class="item-subtitle">
@@ -109,6 +115,12 @@
                             {% if attention_check_count %}
                                 <p class="attention-usage">{{ attention_check_count }} of {{ attention_check_limit }} attention checks used in this survey.</p>
                             {% endif %}
+                            {% if survey.can_edit %}
+                                <p class="questions-next-step">
+                                    Done adding questions?
+                                    <a href="{% url 'surveys:targeting_criteria' survey.id %}">Set the targeting</a>
+                                </p>
+                            {% endif %}
                         {% else %}
                             <div class="empty-state">No questions added yet.</div>
                         {% endif %}
@@ -136,35 +148,19 @@
                                 {% endfor %}
                             </div>
 
-                            <div class="row g-3">
-                                <div class="col-md-7">
-                                    <label
-                                        class="form-label"
-                                        for="{{ form.question_type.id_for_label }}"
-                                    >
-                                        Question type
-                                    </label>
-                                    {{ form.question_type }}
-                                    {% for error in form.question_type.errors %}
-                                        <div class="invalid-feedback d-block">
-                                            {{ error }}
-                                        </div>
-                                    {% endfor %}
-                                </div>
-                                <div class="col-md-5">
-                                    <label
-                                        class="form-label"
-                                        for="{{ form.order_index.id_for_label }}"
-                                    >
-                                        Order
-                                    </label>
-                                    {{ form.order_index }}
-                                    {% for error in form.order_index.errors %}
-                                        <div class="invalid-feedback d-block">
-                                            {{ error }}
-                                        </div>
-                                    {% endfor %}
-                                </div>
+                            <div class="mb-3">
+                                <label
+                                    class="form-label"
+                                    for="{{ form.question_type.id_for_label }}"
+                                >
+                                    Question type
+                                </label>
+                                {{ form.question_type }}
+                                {% for error in form.question_type.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ error }}
+                                    </div>
+                                {% endfor %}
                             </div>
 
                             {% with attention_on=form.is_attention_check.value question_type=form.question_type.value %}
@@ -179,7 +175,8 @@
                                 <div class="form-text mt-0" data-attention-required-caption{% if not attention_on %} hidden{% endif %}>An attention check is always required.</div>
                             </div>
 
-                            <div class="mb-4 option-builder" data-option-builder>
+                            <!-- Only multiple choice and multiple answers have options; site.js follows the type select. -->
+                            <div class="mb-4 option-builder" data-option-builder{% if question_type == "RATING_SCALE" or question_type == "OPEN_TEXT" %} hidden{% endif %}>
                                 <div
                                     class="d-flex flex-column flex-sm-row justify-content-between gap-2 mb-2"
                                 >

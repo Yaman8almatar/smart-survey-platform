@@ -136,13 +136,16 @@ def manage_questions(request, survey_id):
         form = QuestionForm(request.POST)
         if form.is_valid():
             try:
+                # A new question goes to the end: one past the largest stored position.
+                existing = QuestionService().get_survey_question_rows(request.user, survey_id)
+                next_order = max((row["order_index"] for row in existing), default=-1) + 1
                 QuestionService().add_question_with_options(
                     request.user,
                     survey_id,
                     form.cleaned_data["question_text"],
                     form.cleaned_data["question_type"],
                     form.cleaned_data["is_required"],
-                    form.cleaned_data["order_index"],
+                    next_order,
                     form.cleaned_data["options"],
                     is_attention_check=form.cleaned_data["is_attention_check"],
                     expected_option_index=form.cleaned_data["expected_option"],
@@ -154,7 +157,7 @@ def manage_questions(request, survey_id):
                 messages.success(request, "Question added successfully.")
                 return redirect("surveys:manage_questions", survey_id)
     else:
-        form = QuestionForm(initial={"order_index": 0, "is_required": True})
+        form = QuestionForm(initial={"is_required": True})
 
     questions = QuestionService().get_survey_question_rows(request.user, survey_id)
     attention_check_count = sum(1 for question in questions if question["is_attention_check"])

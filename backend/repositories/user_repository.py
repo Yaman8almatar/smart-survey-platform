@@ -1,4 +1,4 @@
-from django.db.models import Count
+from django.db.models import Count, Q
 from django.db.models.functions import TruncDate
 from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken, OutstandingToken
 
@@ -49,6 +49,18 @@ class UserRepository:
     def list_all(self):
         """Return all user accounts for admin review."""
         return User.objects.all()
+
+    def search_accounts(self, query, user_type, account_status):
+        """Return accounts whose name or email contains the query, newest first (FR-15)."""
+        accounts = User.objects.all()
+        query = (query or "").strip()
+        if query:
+            accounts = accounts.filter(Q(name__icontains=query) | Q(email__icontains=query))
+        if user_type:
+            accounts = accounts.filter(user_type=user_type)
+        if account_status:
+            accounts = accounts.filter(account_status=account_status)
+        return accounts.order_by("-created_at", "-user_id")
 
     def count_by_user_type(self):
         """Return user counts grouped by platform role."""

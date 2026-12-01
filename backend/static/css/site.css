@@ -2522,3 +2522,46 @@ textarea.form-control {
     margin: var(--ss-space-16) 0 var(--ss-space-8);
     font-weight: 600;
 }
+
+/* TASK-75 (FR-15): the admin account search above the user table. */
+.user-search-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ss-space-8);
+    margin-bottom: var(--ss-space-12);
+}
+
+.user-search-form .form-control {
+    flex: 2 1 16rem;
+}
+
+.user-search-form .form-select {
+    flex: 1 1 10rem;
+}
+
+.user-search-count {
+    margin: 0 0 var(--ss-space-12);
+    color: var(--ss-ink-muted);
+    font-size: var(--ss-label-size);
+    line-height: var(--ss-label-line);
+}
+
+.user-search-pages {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--ss-space-16);
+    margin-top: var(--ss-space-16);
+}
+
+/* TASK-75 (FR-17): the step after the questions. */
+.questions-next-step {
+    margin: var(--ss-space-16) 0 0;
+    color: var(--ss-ink-muted);
+}
+
+/* TASK-75: lets Arabic text run right to left; each paragraph takes the direction of its
+   first strong letter, so the English interface stays left to right. */
+p, li, td, th, dt, dd, label, blockquote, h1, h2, h3, h4, h5, h6, .item-title, .item-subtitle, .form-text,
+.card-title, .card-text, input, textarea { unicode-bidi: plaintext; }

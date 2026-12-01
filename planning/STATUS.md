@@ -1,11 +1,11 @@
 # STATUS — 2026-12-01
-Branch: docs/readme-api-update
-Task: TASK-67 — README, API contract and phase name match develop (docs only), issue #120
-Done: README sections B1-B12 rewritten from the code (FR-01..FR-20, SentimentAnalyzer worker, five statuses, CMD setup).
-  planning/API.md C1-C5 (eligible fields, token_not_valid, not_editable, known limits); "Iteration 0" -> "Inception phase".
-Changes: 6 modified, 0 new, 0 deleted — README.md, planning/API.md, CONTRIBUTING.md, diagrams/README.md, diagrams/component-diagram.md
-Tests: skipped (no code changes; the brief forbids running test suites); full suites run in CI
-Check: skipped (docs only; the brief forbids manage.py commands)
-Committed: yes — start commit 4029927; this file goes in the docs commit
+Branch: feat/web-review-fixes-1
+Task: TASK-75 — website review, batch 1 (admin user search, Arabic direction, Western digits, question builder)
+Done: Admin search/filter/pagination with filter-keeping redirect (FR-15); bidi CSS + dir="auto"; Chart.js en-US locale and digits-only number fields;
+      questions numbered 1..n, new question appended, options box by type, "Next: targeting".
+Changes: 11 modified, 4 new, 0 deleted — backend/apps/admin_panel/views.py, backend/services/admin_service.py, backend/repositories/user_repository.py, backend/apps/surveys/views.py, backend/static/js/site.js
+Tests: 112 passed (changed and related test files); whole suite 1924 passed locally; full suites run in CI
+Check: System check identified no issues (0 silenced); makemigrations: No changes detected
+Committed: yes (feat commit on feat/web-review-fixes-1)
 Open questions: none
-Next: review and merge the TASK-67 PR into develop
+Next: Review and merge the PR into develop; move TASK-75 to Done.
