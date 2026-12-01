@@ -47,7 +47,7 @@ def create_response(survey, respondent_email):
 
 
 def current_report_range():
-    today = timezone.now().date()
+    today = timezone.localdate()
     return today - timedelta(days=1), today + timedelta(days=1)
 
 
@@ -416,7 +416,7 @@ def test_generated_report_includes_surveys_by_status(admin_service):
 
 @pytest.mark.django_db
 def test_generated_report_includes_responses_over_time(admin_service):
-    today = timezone.now().date()
+    today = timezone.localdate()
     admin = create_user("admin-responses-over-time@example.com", UserType.ADMIN)
     provider = create_user("provider-responses-over-time@example.com", UserType.SERVICE_PROVIDER)
     survey = create_survey(provider, status=SurveyStatus.PUBLISHED)
@@ -432,7 +432,7 @@ def test_generated_report_includes_responses_over_time(admin_service):
 
 @pytest.mark.django_db
 def test_generated_report_includes_user_growth_over_time(admin_service):
-    today = timezone.now().date()
+    today = timezone.localdate()
     admin = create_user("admin-user-growth@example.com", UserType.ADMIN)
     create_user("provider-user-growth@example.com", UserType.SERVICE_PROVIDER)
     date_from, date_to = current_report_range()

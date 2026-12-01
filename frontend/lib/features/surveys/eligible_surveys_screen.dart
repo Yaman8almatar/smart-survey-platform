@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../core/api/api_exception.dart';
 import '../../core/notification_seen_store.dart';
 import '../../theme/tokens.dart';
-import '../../widgets/match_badge.dart';
 import '../../widgets/refreshable_list.dart';
 import '../../widgets/state_message.dart';
 import '../answer/answer_repository.dart';
@@ -53,6 +52,9 @@ class EligibleSurveysScreen extends StatefulWidget {
   @override
   State<EligibleSurveysScreen> createState() => _EligibleSurveysScreenState();
 }
+
+/// The items of the app bar's account menu.
+enum _AccountAction { profile, answered, logout }
 
 /// The FR-08 chips; exactly one is selected.
 enum _ListFilter {
@@ -219,6 +221,31 @@ class _EligibleSurveysScreenState extends State<EligibleSurveysScreen> {
     }
   }
 
+  /// Asks first, because logging in again needs the email and password.
+  Future<void> _confirmLogout() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Log out?'),
+        content: const Text(
+          'You will need your email and password to log in again.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            style: TextButton.styleFrom(foregroundColor: SsColors.danger),
+            child: const Text('Log out'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true && mounted) await _logout();
+  }
+
   Future<void> _logout() async {
     setState(() => _loggingOut = true);
     await widget.authRepository.logout();
@@ -292,7 +319,7 @@ class _EligibleSurveysScreenState extends State<EligibleSurveysScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.user.displayName),
+        title: const Text('Surveys'),
         actions: [
           FutureBuilder<List<EligibleSurvey>>(
             future: _surveys,
@@ -313,18 +340,9 @@ class _EligibleSurveysScreenState extends State<EligibleSurveysScreen> {
               );
             },
           ),
-          IconButton(
-            tooltip: 'Answered surveys',
-            icon: const Icon(Icons.history),
-            onPressed: _loggingOut ? null : _openAnswered,
-          ),
-          IconButton(
-            tooltip: 'Your profile',
-            icon: const Icon(Icons.account_circle_outlined),
-            onPressed: _loggingOut ? null : _openProfile,
-          ),
-          IconButton(
-            tooltip: 'Log out',
+          PopupMenuButton<_AccountAction>(
+            tooltip: 'Account',
+            enabled: !_loggingOut,
             icon: _loggingOut
                 ? const SizedBox(
                     width: SsLayout.indicatorSize,
@@ -334,8 +352,44 @@ class _EligibleSurveysScreenState extends State<EligibleSurveysScreen> {
                       color: SsColors.surfaceRaised,
                     ),
                   )
-                : const Icon(Icons.logout),
-            onPressed: _loggingOut ? null : _logout,
+                : const Icon(Icons.account_circle_outlined),
+            onSelected: (action) {
+              switch (action) {
+                case _AccountAction.profile:
+                  _openProfile();
+                case _AccountAction.answered:
+                  _openAnswered();
+                case _AccountAction.logout:
+                  _confirmLogout();
+              }
+            },
+            itemBuilder: (context) => const [
+              PopupMenuItem(
+                value: _AccountAction.profile,
+                child: ListTile(
+                  leading: Icon(Icons.person_outline),
+                  title: Text('Your profile'),
+                ),
+              ),
+              PopupMenuItem(
+                value: _AccountAction.answered,
+                child: ListTile(
+                  leading: Icon(Icons.history),
+                  title: Text('Answered surveys'),
+                ),
+              ),
+              PopupMenuDivider(),
+              PopupMenuItem(
+                value: _AccountAction.logout,
+                child: ListTile(
+                  leading: Icon(Icons.logout, color: SsColors.danger),
+                  title: Text(
+                    'Log out',
+                    style: TextStyle(color: SsColors.danger),
+                  ),
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -434,6 +488,7 @@ class _EligibleSurveysScreenState extends State<EligibleSurveysScreen> {
                   for (final survey in visible) ...[
                     _SurveyCard(
                       survey: survey,
+                      today: dayOf(_now()),
                       onTap: () => _openSurvey(survey),
                     ),
                     const SizedBox(height: SsSpace.s4),
@@ -492,7 +547,11 @@ class _NotificationBell extends StatelessWidget {
 }
 
 class _SurveyCard extends StatelessWidget {
-  const _SurveyCard({required this.survey, required this.onTap});
+  const _SurveyCard({
+    required this.survey,
+    required this.today,
+    required this.onTap,
+  });
 
   static const _months = [
     'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', //
@@ -500,12 +559,21 @@ class _SurveyCard extends StatelessWidget {
   ];
 
   final EligibleSurvey survey;
+
+  /// The phone's day, at midnight.
+  final DateTime today;
   final VoidCallback onTap;
 
-  /// " · Closes 30 Nov" when the survey has a closing date (FR-11), else ''.
-  static String _closesSuffix(DateTime? closesOn) => closesOn == null
-      ? ''
-      : ' · Closes ${closesOn.day} ${_months[closesOn.month - 1]}';
+  /// " · Closes today", " · Closes tomorrow" or " · Closes 30 Nov" when the
+  /// survey has a closing date (FR-11), else ''.
+  String _closesSuffix(DateTime? closesOn) {
+    if (closesOn == null) return '';
+    return switch (daysBetween(today, closesOn)) {
+      0 => ' · Closes today',
+      1 => ' · Closes tomorrow',
+      _ => ' · Closes ${closesOn.day} ${_months[closesOn.month - 1]}',
+    };
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -526,8 +594,6 @@ class _SurveyCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const MatchBadge(),
-                      const SizedBox(height: SsSpace.s2),
                       Text(survey.title, style: textTheme.titleMedium),
                       if (survey.description.isNotEmpty) ...[
                         const SizedBox(height: SsSpace.s1),

@@ -119,11 +119,11 @@ void main() {
     await pumpList(tester, test);
     await tester.pumpAndSettle();
 
-    expect(find.text('Sara'), findsOneWidget);
+    expect(find.text('Surveys'), findsOneWidget);
     expect(find.text('Campus Services Survey'), findsOneWidget);
     expect(find.text('How do you rate campus services?'), findsOneWidget);
     expect(find.text('5 questions · About 2 min'), findsOneWidget);
-    expect(find.text('Matches your profile'), findsOneWidget);
+    expect(find.text('Matches your profile'), findsNothing);
     expect(find.text('Start'), findsNothing);
   });
 
@@ -150,7 +150,11 @@ void main() {
     await pumpList(tester, test);
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byTooltip('Log out'));
+    await tester.tap(find.byTooltip('Account'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Log out'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(TextButton, 'Log out'));
     await tester.pumpAndSettle();
 
     expect(find.byType(LoginScreen), findsOneWidget);
@@ -181,7 +185,9 @@ void main() {
     await pumpList(tester, test);
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byTooltip('Your profile'));
+    await tester.tap(find.byTooltip('Account'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Your profile'));
     await tester.pumpAndSettle();
 
     expect(find.byType(ProfileScreen), findsOneWidget);
@@ -193,7 +199,9 @@ void main() {
     await pumpList(tester, test);
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byTooltip('Answered surveys'));
+    await tester.tap(find.byTooltip('Account'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Answered surveys'));
     await tester.pumpAndSettle();
 
     expect(find.byType(AnsweredSurveysScreen), findsOneWidget);
@@ -225,7 +233,11 @@ void main() {
     await pumpList(tester, test);
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byTooltip('Log out'));
+    await tester.tap(find.byTooltip('Account'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Log out'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(TextButton, 'Log out'));
     await tester.pump();
 
     final logout = tester.widget<IconButton>(

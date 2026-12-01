@@ -518,7 +518,7 @@ class _SurveyAnswerScreenState extends State<SurveyAnswerScreen> {
     final hint = switch (question.type) {
       QuestionType.choice => 'Choose one.',
       QuestionType.multi => 'Choose all that apply.',
-      QuestionType.rating => '1 is the lowest, 5 the highest.',
+      QuestionType.rating => 'Choose a number.',
       QuestionType.text => 'Write in Arabic or English.',
     };
     final missing = question.type == QuestionType.text
@@ -672,9 +672,16 @@ class _SurveyAnswerScreenState extends State<SurveyAnswerScreen> {
           children: [
             Padding(
               padding: const EdgeInsetsDirectional.all(SsSpace.s4),
-              child: Text(
-                '${widget.survey.title}. Tap an answer to change it.',
-                style: style,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    widget.survey.title,
+                    style: SsType.heading.copyWith(color: SsColors.ink),
+                  ),
+                  const SizedBox(height: SsSpace.s1),
+                  Text('Tap an answer to change it.', style: style),
+                ],
               ),
             ),
             _rowDivider,

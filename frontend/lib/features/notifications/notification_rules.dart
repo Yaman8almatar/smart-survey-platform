@@ -34,7 +34,7 @@ const String newForYouLine = 'New survey that matches your profile.';
 DateTime dayOf(DateTime now) => DateTime(now.year, now.month, now.day);
 
 /// Whole days from [from] to [to], ignoring the time and daylight saving.
-int _daysBetween(DateTime from, DateTime to) => DateTime.utc(
+int daysBetween(DateTime from, DateTime to) => DateTime.utc(
   to.year,
   to.month,
   to.day,
@@ -57,7 +57,7 @@ List<SurveyNotification> notificationsFor(
   final fresh = <SurveyNotification>[];
   for (final survey in surveys) {
     final closesOn = survey.closesOn;
-    final untilClose = closesOn == null ? null : _daysBetween(today, closesOn);
+    final untilClose = closesOn == null ? null : daysBetween(today, closesOn);
     if (untilClose != null &&
         untilClose >= 0 &&
         untilClose <= closingSoonDays) {
@@ -73,7 +73,7 @@ List<SurveyNotification> notificationsFor(
     final publishedOn = survey.publishedOn;
     final sincePublish = publishedOn == null
         ? null
-        : _daysBetween(publishedOn, today);
+        : daysBetween(publishedOn, today);
     if (sincePublish != null &&
         sincePublish >= 0 &&
         sincePublish <= newForYouDays) {

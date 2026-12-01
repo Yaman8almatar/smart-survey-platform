@@ -567,7 +567,7 @@ void main() {
 
       expect(find.text('Review answers'), findsOneWidget);
       expect(find.text('Next'), findsNothing);
-      expect(find.text('1 is the lowest, 5 the highest.'), findsOneWidget);
+      expect(find.text('Choose a number.'), findsOneWidget);
     });
 
     testWidgets('an optional empty last question still shows Review answers', (
@@ -1124,10 +1124,8 @@ void main() {
 
       expect(find.text('Check your answers'), findsOneWidget);
       expect(find.text('3/3'), findsOneWidget);
-      expect(
-        find.text('Transport in Homs. Tap an answer to change it.'),
-        findsOneWidget,
-      );
+      expect(find.text('Transport in Homs'), findsOneWidget);
+      expect(find.text('Tap an answer to change it.'), findsOneWidget);
       expect(find.text('Taxi'), findsOneWidget);
       expect(find.text('Skipped'), findsOneWidget);
       expect(find.text('Anything else? Optional'), findsOneWidget);

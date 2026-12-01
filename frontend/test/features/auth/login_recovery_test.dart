@@ -49,22 +49,17 @@ void main() {
     expect(test.tokens.refresh, isNull);
   });
 
-  testWidgets('the reset address is shown as selectable text under Create '
-      'account', (tester) async {
+  testWidgets('the Forgot your password? button sits under Create account', (
+    tester,
+  ) async {
     final test = TestApi((request) async => jsonResponse({}));
     await pumpLogin(tester, test);
 
     final address = ApiConfig.baseUrl.resolve('/users/password-reset/');
-    final line = find.text(
-      'Forgot your password? Reset it on the website: $address',
-    );
+    final line = find.widgetWithText(TextButton, 'Forgot your password?');
 
     expect(address.path, '/users/password-reset/');
     expect(line, findsOneWidget);
-    expect(
-      find.ancestor(of: line, matching: find.byType(SelectableText)),
-      findsOneWidget,
-    );
     expect(
       tester.getTopLeft(line).dy,
       greaterThan(
