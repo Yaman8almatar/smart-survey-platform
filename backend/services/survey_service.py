@@ -1,9 +1,10 @@
 import secrets
 
 from django.conf import settings
+from django.db import transaction
 from django.utils import timezone
 
-from apps.core.models import Survey
+from apps.core.models import Question, QuestionOption, Survey
 from core.enums import QuestionType, SurveyStatus, UserType
 from core.exceptions import (
     InvitationNotFound,
@@ -20,6 +21,8 @@ from repositories.response_repository import ResponseRepository
 from repositories.survey_repository import SurveyRepository
 from repositories.targeting_repository import TargetingRepository
 from services.expected_time import expected_minutes
+from services.question_service import QuestionService
+from services.survey_templates import TEMPLATES
 from services.targeting_service import TargetingService
 
 
@@ -30,6 +33,8 @@ class SurveyService:
     # FR-11: results open at 5 responses, so a smaller limit would never show any.
     MIN_TARGET_RESPONSES = 5
     MAX_TARGET_RESPONSES = 10000
+    # FR-19: the length of Survey.title; "Copy of " + a long title is cut to it.
+    TITLE_MAX_LENGTH = 255
     # FR-10: states in which a survey has an invitation link.
     SHAREABLE_STATUSES = frozenset(
         {SurveyStatus.PUBLISHED, SurveyStatus.PAUSED, SurveyStatus.CLOSED}
@@ -113,6 +118,111 @@ class SurveyService:
         survey.closes_on = closes_on
         survey.target_responses = target_responses
         return self.survey_repository.update(survey)
+
+    def copy_survey(self, provider_user, survey_id):
+        """Copy an owned survey of any status into a new draft (FR-19).
+
+        The copy keeps the content: title (as "Copy of ..."), description, order settings,
+        questions, options, attention checks and targeting. It starts a new life, so the
+        schedule, limit, invitation, review and publication fields and responses are not copied.
+        """
+        source = self._get_owned_survey(provider_user, survey_id)
+        questions = sorted(
+            self.question_repository.find_by_survey_id_with_options(source.survey_id),
+            key=lambda question: (question.order_index, question.question_id),
+        )
+        criteria = self.targeting_repository.find_by_survey_id(source.survey_id)
+
+        with transaction.atomic():
+            copy = self.create_survey(
+                provider_user,
+                f"Copy of {source.title}"[: self.TITLE_MAX_LENGTH],
+                source.description,
+                shuffle_questions=source.shuffle_questions,
+                shuffle_options=source.shuffle_options,
+            )
+            for question in questions:
+                self._copy_question(question, copy)
+            if criteria is not None:
+                self.targeting_repository.create_or_update(
+                    copy,
+                    gender=criteria.gender,
+                    age_min=criteria.age_min,
+                    age_max=criteria.age_max,
+                    regions=criteria.regions,
+                    education_levels=criteria.education_levels,
+                    occupations=criteria.occupations,
+                    marital_statuses=criteria.marital_statuses,
+                    interests=criteria.interests,
+                )
+        return copy
+
+    def _copy_question(self, question, survey):
+        """Save a copy of question and its options in survey; keep the expected option's position."""
+        options = sorted(
+            question.options.all(), key=lambda option: (option.order_index, option.option_id)
+        )
+        copy = self.question_repository.save(
+            Question(
+                survey=survey,
+                question_text=question.question_text,
+                question_type=question.question_type,
+                is_required=question.is_required,
+                order_index=question.order_index,
+                is_attention_check=question.is_attention_check,
+                expected_rating=question.expected_rating,
+            )
+        )
+        for option in options:
+            option_copy = self.question_repository.save_option(
+                QuestionOption(
+                    question=copy,
+                    option_text=option.option_text,
+                    order_index=option.order_index,
+                )
+            )
+            if option.option_id == question.expected_option_id:
+                copy.expected_option = option_copy
+        if copy.expected_option_id is not None:
+            self.question_repository.update(copy)
+        return copy
+
+    @staticmethod
+    def list_templates():
+        """Return the key, title, description and question count of each template (FR-19)."""
+        return [
+            {
+                "key": template["key"],
+                "title": template["title"],
+                "description": template["description"],
+                "question_count": len(template["questions"]),
+            }
+            for template in TEMPLATES
+        ]
+
+    def create_from_template(self, provider_user, key):
+        """Create a new draft holding the questions of a built-in template (FR-19)."""
+        self._ensure_service_provider(provider_user)
+        template = next((item for item in TEMPLATES if item["key"] == key), None)
+        if template is None:
+            raise SurveyNotFound("Template not found.")
+
+        question_service = QuestionService()
+        with transaction.atomic():
+            survey = self.create_survey(
+                provider_user, template["title"], template["description"]
+            )
+            for index, question in enumerate(template["questions"]):
+                question_service.add_question_with_options(
+                    provider_user,
+                    survey.survey_id,
+                    question["text"],
+                    question["type"],
+                    question["required"],
+                    index,
+                    list(question.get("options", ())),
+                )
+        return survey
 
     def _validate_survey_data(
         self,

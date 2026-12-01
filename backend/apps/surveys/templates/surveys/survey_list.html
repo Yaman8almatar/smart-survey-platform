@@ -11,10 +11,16 @@
                     Manage survey setup, targeting, publication, and closure.
                 </p>
             </div>
-            <a class="btn btn-primary" href="{% url 'surveys:create_survey' %}">
-                <i class="bi bi-plus-circle me-1"></i>
-                Create survey
-            </a>
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-outline-primary" href="{% url 'surveys:survey_templates' %}">
+                    <i class="bi bi-files me-1"></i>
+                    New from template
+                </a>
+                <a class="btn btn-primary" href="{% url 'surveys:create_survey' %}">
+                    <i class="bi bi-plus-circle me-1"></i>
+                    Create survey
+                </a>
+            </div>
         </div>
 
         <!-- Survey management table -->
@@ -173,6 +179,19 @@
                                                         </button>
                                                     </form>
                                                 {% endif %}
+                                                <form
+                                                    method="post"
+                                                    action="{% url 'surveys:copy_survey' survey.id %}"
+                                                >
+                                                    {% csrf_token %}
+                                                    <button
+                                                        class="btn btn-sm btn-outline-secondary"
+                                                        type="submit"
+                                                    >
+                                                        <i class="bi bi-copy me-1"></i>
+                                                        Copy
+                                                    </button>
+                                                </form>
                                                 {% if survey.can_delete %}
                                                     <a
                                                         class="btn btn-sm btn-outline-danger"
