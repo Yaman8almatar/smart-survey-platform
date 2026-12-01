@@ -5,6 +5,7 @@ from django.contrib import messages
 from django.core.paginator import Paginator
 from django.shortcuts import redirect, render
 from django.urls import reverse
+from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from apps.surveys.views import publish_summary_context
@@ -293,7 +294,7 @@ def _parse_date(value):
 def _report_date_range(date_from, date_to):
     """Return the requested or default system report date range."""
     if not date_from and not date_to:
-        date_to_value = date.today()
+        date_to_value = timezone.localdate()
         return date_to_value - timedelta(days=30), date_to_value
 
     return _parse_date(date_from), _parse_date(date_to)

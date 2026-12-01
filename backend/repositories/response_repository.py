@@ -164,6 +164,7 @@ class ResponseRepository:
             Answer.objects.filter(response__survey_id=survey_id)
             .select_related("question", "selected_option")
             .prefetch_related(_selections_prefetch())
+            .order_by("response__submitted_at", "response_id", "answer_id")
         )
 
     def find_included_answers_by_survey_id(self, survey_id):

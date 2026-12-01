@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../core/api/api_config.dart';
 import '../../core/api/api_exception.dart';
@@ -145,6 +146,23 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
+  /// The reset page is on the website; the app copies its address.
+  Future<void> _copyResetLink() async {
+    final messenger = ScaffoldMessenger.of(context);
+    await Clipboard.setData(
+      ClipboardData(
+        text: ApiConfig.baseUrl.resolve('/users/password-reset/').toString(),
+      ),
+    );
+    messenger.showSnackBar(
+      const SnackBar(
+        content: Text(
+          'Reset link copied. Paste it in your browser to set a new password.',
+        ),
+      ),
+    );
+  }
+
   String? _fieldError(String name) => _fieldErrors[name]?.join(' ');
 
   @override
@@ -258,13 +276,9 @@ class _LoginScreenState extends State<LoginScreen> {
                     child: const Text('Create account'),
                   ),
                   const SizedBox(height: SsSpace.s4),
-                  SelectableText(
-                    'Forgot your password? Reset it on the website: '
-                    '${ApiConfig.baseUrl.resolve('/users/password-reset/')}',
-                    textAlign: TextAlign.center,
-                    style: textTheme.bodySmall?.copyWith(
-                      color: SsColors.inkMuted,
-                    ),
+                  TextButton(
+                    onPressed: _copyResetLink,
+                    child: const Text('Forgot your password?'),
                   ),
                 ],
               ),

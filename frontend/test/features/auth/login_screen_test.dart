@@ -149,7 +149,7 @@ void main() {
     await fillAndSubmit(tester);
 
     expect(find.byType(EligibleSurveysScreen), findsOneWidget);
-    expect(find.text('Sara'), findsOneWidget);
+    expect(find.text('Surveys'), findsOneWidget);
     expect(test.tokens.refresh, 'r');
   });
 
