@@ -18,6 +18,8 @@
             </div>
         </div>
 
+        {% if not locked %}{% include "analysis/_analytics_tabs.html" with active="responses" %}{% endif %}
+
         {% if locked %}
 {% include "analysis/_locked_card.html" %}
         {% else %}

@@ -1,0 +1,28 @@
+{# TASK-78: where a draft's setup stands; steps come from views._draft_steps. #}
+<nav class="draft-steps" aria-label="Survey setup steps">
+    <ol>
+        {% for step in draft_steps %}
+            <li class="draft-step draft-step--{{ step.state }}">
+                {% if step.state == "current" %}
+                    <span class="draft-step__link" aria-current="step">
+                {% elif step.state == "locked" %}
+                    <span class="draft-step__link" aria-disabled="true">
+                {% elif step.url %}
+                    <a class="draft-step__link" href="{{ step.url }}">
+                {% else %}
+                    <span class="draft-step__link">
+                {% endif %}
+                    <span class="draft-step__number" aria-hidden="true">{% if step.state == "done" %}<i class="bi bi-check2"></i>{% else %}{{ forloop.counter }}{% endif %}</span>
+                    <span class="draft-step__label">{{ step.label }}{% if step.state == "done" %}<span class="visually-hidden"> (done)</span>{% endif %}</span>
+                {% if step.url and step.state != "current" and step.state != "locked" %}
+                    </a>
+                {% else %}
+                    </span>
+                {% endif %}
+            </li>
+        {% endfor %}
+    </ol>
+</nav>
+{% if draft_steps_hint %}
+    <p class="draft-steps-hint">To submit, add at least one question and save the targeting.</p>
+{% endif %}

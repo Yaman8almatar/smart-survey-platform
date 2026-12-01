@@ -89,7 +89,11 @@ def create_survey(request):
     else:
         form = SurveyForm()
 
-    return render(request, "surveys/create_survey.html", {"form": form})
+    return render(
+        request,
+        "surveys/create_survey.html",
+        {"form": form, **_draft_steps(request, None, "details")},
+    )
 
 
 def edit_survey(request, survey_id):
@@ -118,7 +122,7 @@ def edit_survey(request, survey_id):
                 _show_service_error(request, error)
             else:
                 messages.success(request, "Survey updated successfully.")
-                return redirect("surveys:survey_list")
+                return redirect("surveys:manage_questions", survey_id)
     else:
         form = SurveyForm(
             initial={
@@ -132,11 +136,10 @@ def edit_survey(request, survey_id):
             }
         )
 
-    return render(
-        request,
-        "surveys/edit_survey.html",
-        {"form": form, "survey": _survey_row(survey)},
-    )
+    context = {"form": form, "survey": _survey_row(survey)}
+    if survey.can_edit():
+        context.update(_draft_steps(request, survey_id, "details"))
+    return render(request, "surveys/edit_survey.html", context)
 
 
 def manage_questions(request, survey_id):
@@ -187,6 +190,8 @@ def manage_questions(request, survey_id):
         "attention_check_limit": QuestionService.MAX_ATTENTION_CHECKS,
         "attention_limit_reached": attention_check_count >= QuestionService.MAX_ATTENTION_CHECKS,
     }
+    if survey.can_edit():
+        context.update(_draft_steps(request, survey_id, "questions"))
     return render(request, "surveys/manage_questions.html", context)
 
 
@@ -274,7 +279,10 @@ def targeting_criteria(request, survey_id):
                 return redirect("surveys:survey_list")
             else:
                 messages.success(request, "Targeting criteria saved successfully.")
-                return redirect("surveys:survey_list")
+                # Save and continue: to the submit page once a question exists.
+                if QuestionService().get_survey_question_rows(request.user, survey_id):
+                    return redirect("surveys:submit_for_review", survey_id)
+                return redirect("surveys:manage_questions", survey_id)
         reach = {"state": "invalid", "count": None, "total": None, "percent": None}
     else:
         try:
@@ -296,6 +304,8 @@ def targeting_criteria(request, survey_id):
         ),
         "age_phrases": AGE_PHRASES,
     }
+    if survey.can_edit():
+        context.update(_draft_steps(request, survey_id, "targeting"))
     return render(request, "surveys/targeting_criteria.html", context)
 
 
@@ -388,6 +398,8 @@ def submit_for_review(request, survey_id):
         "question_count": preview["question_count"],
         **publish_summary_context(preview["criteria"], preview["reach"], survey),
     }
+    if survey.can_edit():
+        context.update(_draft_steps(request, survey_id, "submit"))
     return render(request, "surveys/publish_confirm.html", context)
 
 
@@ -562,6 +574,58 @@ def _load_invitation_or_redirect(request, survey_id):
     except SmartSurveyException as error:
         _show_service_error(request, error)
     return None, redirect("surveys:survey_list")
+
+
+# The four pages of a draft's setup, in order: (key, label, url name).
+DRAFT_STEPS = (
+    ("details", "Details", "surveys:edit_survey"),
+    ("questions", "Questions", "surveys:manage_questions"),
+    ("targeting", "Targeting", "surveys:targeting_criteria"),
+    ("submit", "Submit", "surveys:submit_for_review"),
+)
+
+
+def _draft_steps(request, survey_id, current):
+    """Return the step bar of a draft's setup pages: {"draft_steps", "draft_steps_hint"}.
+
+    Each step is {"label", "url", "state"}; state is current, done, locked or todo. Submit
+    is locked until the draft has a question and saved targeting. Without a survey (the
+    create page) only Details is reachable.
+    """
+    if survey_id is None:
+        return {
+            "draft_steps": [
+                {
+                    "label": label,
+                    "url": None,
+                    "state": "current" if key == current else "todo",
+                }
+                for key, label, _ in DRAFT_STEPS
+            ],
+            "draft_steps_hint": False,
+        }
+
+    has_questions = bool(QuestionService().get_survey_question_rows(request.user, survey_id))
+    has_targeting = bool(TargetingService().get_criteria_initial(request.user, survey_id))
+    done = {"details": True, "questions": has_questions, "targeting": has_targeting}
+    submit_locked = not (has_questions and has_targeting)
+
+    steps = []
+    for key, label, url_name in DRAFT_STEPS:
+        url = reverse(url_name, args=[survey_id])
+        if key == current:
+            state = "current"
+        elif done.get(key):
+            state = "done"
+        elif key == "submit" and submit_locked:
+            state, url = "locked", None
+        else:
+            state = "todo"
+        steps.append({"label": label, "url": url, "state": state})
+    return {
+        "draft_steps": steps,
+        "draft_steps_hint": submit_locked and current != "submit",
+    }
 
 
 def _survey_settings(cleaned_data):

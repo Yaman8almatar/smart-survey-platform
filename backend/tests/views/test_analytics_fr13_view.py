@@ -36,7 +36,7 @@ UNAVAILABLE = "This filter is not available. Showing all respondents."
 COMPARISON_OFF = "Comparison is off while a filter is on."
 CHOICE_CAPTION = "Shares of the answers in each group."
 OVER_TIME_TITLE = "Responses over time"
-OVER_TIME_CAPTION = "All submitted responses, by day (UTC)."
+OVER_TIME_CAPTION = "All submitted responses, by day (Syria time)."
 NOT_ENOUGH = "Not enough responses to show this breakdown."
 
 _emails = count()
@@ -249,7 +249,7 @@ def test_responses_over_time_card_with_its_chart_data_and_caption(client):
         in content
     )
     assert OVER_TIME_CAPTION in content
-    assert content.index("Group breakdown</h2>") < content.index(OVER_TIME_TITLE)
+    assert content.index(OVER_TIME_TITLE) < content.index("Group breakdown</h2>")
     assert content.index(OVER_TIME_TITLE) < content.index(CARD_TITLE)
 
 

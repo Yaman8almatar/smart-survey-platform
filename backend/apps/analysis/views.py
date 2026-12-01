@@ -85,10 +85,14 @@ def analytics_dashboard(request, survey_id):
         return render(request, "analysis/analytics_dashboard.html", context)
 
     results_view = _results_view(results)
+    has_responses = results_view.get("response_count", 0) > 0
+    # TASK-78: "Show" reloads with filter or group_by, so the page opens on the Questions tab.
+    shows_questions = "filter" in request.GET or "group_by" in request.GET
     context.update(
         {
             "results": results_view,
-            "has_responses": results_view.get("response_count", 0) > 0,
+            "has_responses": has_responses,
+            "active_tab": "questions" if shows_questions and has_responses else "overview",
             "open_text_question": any(
                 summary["chart_type"] == "text"
                 for summary in results_view["question_summaries"]

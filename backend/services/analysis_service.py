@@ -357,7 +357,7 @@ class AnalysisService:
         return groups
 
     def _responses_over_time(self, survey_id):
-        """Return {"date", "count"} per UTC day from the first to the last response, zeros filled.
+        """Return {"date", "count"} per server day (settings.TIME_ZONE) from the first to the last response, zeros filled.
 
         Every submitted response counts, excluded ones too, like response_count: a day's
         arrivals say nothing about what anyone answered.

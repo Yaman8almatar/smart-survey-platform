@@ -728,9 +728,9 @@ def test_view_responses_shows_only_while_the_results_are_open(client, provider, 
 
     add_response(survey, minutes=10)
     opened = get_page(client, provider, analytics)
-    assert "View responses</a>" in opened
+    assert 'class="analytics-tabs"' in opened
     assert f'href="{list_url(survey)}"' in opened
-    assert opened.index("Back to surveys") < opened.index("View responses")
+    assert opened.index("Back to surveys") < opened.index(f'href="{list_url(survey)}"')
 
 
 def test_the_copy_constants_match_the_quality_panel():
