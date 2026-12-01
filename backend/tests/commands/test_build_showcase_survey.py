@@ -17,7 +17,7 @@ RESPONDENT_EMAIL = "respondent@demo.com"
 TITLE = "[Showcase] Campus bus service"
 T1 = "الباص صار يصل في موعده والسائقون محترمون، الخدمة ممتازة."
 T2 = "الباص يتأخر كل يوم والازدحام لا يحتمل، تجربة سيئة جداً."
-T3 = "أستخدم الباص مرتين في الأسبوع من السكن إلى الكلية."
+T3 = "بعض الأيام يصل الباص في موعده وبعضها يتأخر."
 
 QUESTIONS = (
     ("How often do you use the campus bus?", QuestionType.MULTIPLE_CHOICE, True),

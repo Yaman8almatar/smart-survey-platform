@@ -70,7 +70,7 @@ WALL_MARGIN = timedelta(seconds=60)
 # The texts and the label each is meant to show; the analysis worker sets the real label.
 T1 = "الباص صار يصل في موعده والسائقون محترمون، الخدمة ممتازة."
 T2 = "الباص يتأخر كل يوم والازدحام لا يحتمل، تجربة سيئة جداً."
-T3 = "أستخدم الباص مرتين في الأسبوع من السكن إلى الكلية."
+T3 = "بعض الأيام يصل الباص في موعده وبعضها يتأخر."
 TEXTS = ((T1, "positive"), (T2, "negative"), (T3, "neutral"))
 
 # The ten responses in order. respondent None is respondent@demo.com, otherwise showcase-NN.
