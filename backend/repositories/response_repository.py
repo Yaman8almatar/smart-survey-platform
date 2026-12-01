@@ -41,6 +41,22 @@ class ResponseRepository:
         """Return how many responses were submitted for a survey, excluded ones too (P-08)."""
         return Response.objects.filter(survey_id=survey_id).count()
 
+    def count_by_survey_ids(self, survey_ids):
+        """Return {survey_id: count} of all responses, excluded ones too, in one grouped query.
+
+        Counts as count_submitted_for_survey does; a survey without responses is absent.
+        """
+        survey_ids = list(survey_ids)
+        if not survey_ids:
+            return {}
+        rows = (
+            Response.objects.filter(survey_id__in=survey_ids)
+            .values("survey_id")
+            .annotate(count=Count("response_id"))
+            .order_by()
+        )
+        return {row["survey_id"]: row["count"] for row in rows}
+
     def find_completion_rows_by_survey_id(self, survey_id):
         """Return started_at, submitted_at and is_excluded of every response of a survey, in one query."""
         return list(

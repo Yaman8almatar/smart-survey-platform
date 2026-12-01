@@ -403,17 +403,37 @@ class SurveyService:
         """Validate provider ownership before allowing access to survey analytics."""
         return self._get_owned_survey(provider_user, survey_id)
 
-    def list_provider_survey_items(self, provider_user):
-        """Return provider surveys with allowed action flags based on survey status."""
+    def list_provider_survey_items(self, provider_user, status=None, query=""):
+        """Return provider surveys, newest first, with action flags and response counts.
+
+        TASK-76: status and query (title, any letter case) narrow the list when given.
+        """
         self._ensure_service_provider(provider_user)
         self.survey_repository.close_past_end(timezone.localdate())
+        surveys = list(
+            self.survey_repository.find_by_provider(
+                provider_user.user_id, status=status, query=query
+            )
+        )
+        response_counts = self.response_repository.count_by_survey_ids(
+            [survey.survey_id for survey in surveys]
+        )
         return [
             {
                 "survey": survey,
+                "response_count": response_counts.get(survey.survey_id, 0),
                 **self._survey_action_flags(survey),
             }
-            for survey in self.survey_repository.find_by_provider_id(provider_user.user_id)
+            for survey in surveys
         ]
+
+    def count_provider_surveys_by_status(self, provider_user):
+        """Return the provider's survey count of every status, 0 when none, and "ALL" (TASK-76)."""
+        self._ensure_service_provider(provider_user)
+        stored = self.survey_repository.count_by_status_for_provider(provider_user.user_id)
+        counts = {status.value: stored.get(status.value, 0) for status in SurveyStatus}
+        counts["ALL"] = sum(counts.values())
+        return counts
 
     def get_eligible_survey_items(self, respondent_user):
         """Return eligible surveys, most shared interests first, with counts, minutes and date."""

@@ -1,5 +1,6 @@
 """FR-12 (TASK-54): the admin's review list, review page, approve and reject."""
 
+import re
 from datetime import timedelta
 
 import pytest
@@ -228,10 +229,12 @@ def test_the_dashboard_card_shows_the_waiting_count(admin_client, provider):
 
     html = admin_client.get(reverse("admin_panel:admin_dashboard")).content.decode()
 
-    assert "Survey review" in html
-    assert "Approve or reject surveys before they are published." in html
-    assert "Review surveys" in html
-    assert '<span class="badge text-bg-light ms-1">2</span>' in html
+    queue_url = reverse("admin_panel:review_queue")
+    assert re.search(
+        rf'<a class="metric-card metric-link" href="{queue_url}">\s*'
+        r"<span>Waiting for review</span>\s*<strong>2</strong>",
+        html,
+    )
 
 
 def test_the_nav_link_is_marked_current_on_the_review_pages(admin_client, provider):
@@ -240,7 +243,7 @@ def test_the_nav_link_is_marked_current_on_the_review_pages(admin_client, provid
 
     for url in (queue_url, reverse("admin_panel:review_survey", args=[survey.survey_id])):
         html = admin_client.get(url).content.decode()
-        assert f' aria-current="page"\n                                    href="{queue_url}"' in html
+        assert f'<a class="app-nav-link" href="{queue_url}" aria-current="page">' in html
 
 
 def test_the_system_report_shows_pending_review(admin_client, provider):

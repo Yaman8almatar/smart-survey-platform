@@ -12,6 +12,66 @@
     <link href="{% static 'css/site.css' %}" rel="stylesheet">
 </head>
 <body class="app-body">
+    {% if user.is_authenticated and user.user_type == "SERVICE_PROVIDER" or user.is_authenticated and user.user_type == "ADMIN" %}
+    <!-- TASK-76: providers and admins get the role sidebar instead of the navbar. -->
+    <div class="app-shell">
+        <!-- Bootstrap's responsive offcanvas: a fixed column at 992 px and wider, a slide-in
+             panel below, opened by the top bar's menu button. nav_section comes from
+             config.context_processors.nav_section. -->
+        {% if user.user_type == "ADMIN" %}{% url 'admin_panel:admin_dashboard' as overview_url %}{% else %}{% url 'surveys:provider_dashboard' as overview_url %}{% endif %}
+        <header class="app-topbar d-lg-none">
+            <a class="app-topbar__brand" href="{{ overview_url }}">
+                {% include "partials/signal_mark.html" %}
+                <span>Smart Survey</span>
+            </a>
+            <button class="app-topbar__menu" type="button" data-bs-toggle="offcanvas" data-bs-target="#appSidebar" aria-controls="appSidebar" aria-label="Open menu">
+                <i class="bi bi-list" aria-hidden="true"></i>
+            </button>
+        </header>
+
+        <aside class="app-sidebar offcanvas-lg offcanvas-start" id="appSidebar" tabindex="-1" aria-label="Main">
+            <div class="app-sidebar__panel">
+                <div class="app-sidebar__head">
+                    <a class="app-sidebar__brand" href="{{ overview_url }}">
+                        {% include "partials/signal_mark.html" %}
+                        <span>Smart Survey</span>
+                    </a>
+                    <button class="app-sidebar__close d-lg-none" type="button" data-bs-dismiss="offcanvas" data-bs-target="#appSidebar" aria-label="Close menu">
+                        <i class="bi bi-x-lg" aria-hidden="true"></i>
+                    </button>
+                </div>
+
+                <nav aria-label="Main">
+                    <ul class="app-sidebar__nav">
+                        {% if user.user_type == "ADMIN" %}
+                            <li><a class="app-nav-link" href="{% url 'admin_panel:admin_dashboard' %}"{% if nav_section == "overview" %} aria-current="page"{% endif %}><i class="bi bi-house-door" aria-hidden="true"></i><span>Overview</span></a></li>
+                            <li><a class="app-nav-link" href="{% url 'admin_panel:review_queue' %}"{% if nav_section == "review" %} aria-current="page"{% endif %}><i class="bi bi-clipboard-check" aria-hidden="true"></i><span>Survey review</span></a></li>
+                            <li><a class="app-nav-link" href="{% url 'admin_panel:user_management' %}"{% if nav_section == "users" %} aria-current="page"{% endif %}><i class="bi bi-people" aria-hidden="true"></i><span>Users</span></a></li>
+                            <li><a class="app-nav-link" href="{% url 'admin_panel:system_reports' %}"{% if nav_section == "reports" %} aria-current="page"{% endif %}><i class="bi bi-clipboard-data" aria-hidden="true"></i><span>Reports</span></a></li>
+                        {% else %}
+                            <li><a class="app-nav-link" href="{% url 'surveys:provider_dashboard' %}"{% if nav_section == "overview" %} aria-current="page"{% endif %}><i class="bi bi-house-door" aria-hidden="true"></i><span>Overview</span></a></li>
+                            <li><a class="app-nav-link" href="{% url 'surveys:survey_list' %}"{% if nav_section == "surveys" %} aria-current="page"{% endif %}><i class="bi bi-ui-checks" aria-hidden="true"></i><span>Surveys</span></a></li>
+                            <li><a class="app-nav-link" href="{% url 'surveys:survey_templates' %}"{% if nav_section == "templates" %} aria-current="page"{% endif %}><i class="bi bi-files" aria-hidden="true"></i><span>Templates</span></a></li>
+                        {% endif %}
+                    </ul>
+                </nav>
+
+                <div class="app-sidebar__user">
+                    <span class="app-sidebar__name" dir="auto">{{ user.name }}</span>
+                    {# The labels of core.enums.USER_TYPE_LABELS. #}
+                    <span class="app-sidebar__role">{% if user.user_type == "ADMIN" %}Admin{% else %}Service provider{% endif %}</span>
+                    <form method="post" action="{% url 'users:logout' %}" class="app-sidebar__signout-form">
+                        {% csrf_token %}
+                        <button class="app-sidebar__signout" type="submit">
+                            <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+                            Sign out
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </aside>
+        <div class="app-shell__main">
+    {% else %}
     <!-- Navbar -->
     <nav class="navbar navbar-expand-lg navbar-dark app-navbar">
         <div class="container">
@@ -40,71 +100,13 @@
                         </a>
                     </li>
                     {% if user.is_authenticated %}
-                        {% if user.user_type == "SERVICE_PROVIDER" %}
-                            <li class="nav-item">
-                                <a
-                                    class="nav-link"{% if request.resolver_match.url_name == "provider_dashboard" %} aria-current="page"{% endif %}
-                                    href="{% url 'surveys:provider_dashboard' %}"
-                                >
-                                    <i class="bi bi-speedometer2 me-1"></i>Provider dashboard
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a
-                                    class="nav-link"{% if request.resolver_match.url_name == "survey_list" %} aria-current="page"{% endif %}
-                                    href="{% url 'surveys:survey_list' %}"
-                                >
-                                    <i class="bi bi-list-check me-1"></i>My surveys
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a
-                                    class="nav-link"{% if request.resolver_match.url_name == "create_survey" %} aria-current="page"{% endif %}
-                                    href="{% url 'surveys:create_survey' %}"
-                                >
-                                    <i class="bi bi-plus-circle me-1"></i>Create survey
-                                </a>
-                            </li>
-                        {% elif user.user_type == "RESPONDENT" %}
+                        {% if user.user_type == "RESPONDENT" %}
                             <li class="nav-item">
                                 <a
                                     class="nav-link"{% if request.resolver_match.url_name == "use_app" %} aria-current="page"{% endif %}
                                     href="{% url 'responses:use_app' %}"
                                 >
                                     <i class="bi bi-phone me-1"></i>Smart Survey app
-                                </a>
-                            </li>
-                        {% elif user.user_type == "ADMIN" %}
-                            <li class="nav-item">
-                                <a
-                                    class="nav-link"{% if request.resolver_match.url_name == "admin_dashboard" %} aria-current="page"{% endif %}
-                                    href="{% url 'admin_panel:admin_dashboard' %}"
-                                >
-                                    <i class="bi bi-speedometer2 me-1"></i>Admin dashboard
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a
-                                    class="nav-link"{% if request.resolver_match.url_name == "review_queue" or request.resolver_match.url_name == "review_survey" %} aria-current="page"{% endif %}
-                                    href="{% url 'admin_panel:review_queue' %}"
-                                >
-                                    <i class="bi bi-clipboard-check me-1"></i>Survey review
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a
-                                    class="nav-link"{% if request.resolver_match.url_name == "user_management" %} aria-current="page"{% endif %}
-                                    href="{% url 'admin_panel:user_management' %}"
-                                >
-                                    <i class="bi bi-people me-1"></i>User management
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a
-                                    class="nav-link"{% if request.resolver_match.url_name == "system_reports" %} aria-current="page"{% endif %}
-                                    href="{% url 'admin_panel:system_reports' %}"
-                                >
-                                    <i class="bi bi-clipboard-data me-1"></i>System reports
                                 </a>
                             </li>
                         {% endif %}
@@ -146,6 +148,7 @@
             </div>
         </div>
     </nav>
+    {% endif %}
 
     <!-- Main content -->
     <main class="app-main">
@@ -172,6 +175,10 @@
         {% block content %}{% endblock %}
     </main>
 
+    {% if user.is_authenticated and user.user_type == "SERVICE_PROVIDER" or user.is_authenticated and user.user_type == "ADMIN" %}
+        </div>
+    </div>
+    {% else %}
     <footer class="app-footer">
         <div
             class="container d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2"
@@ -185,6 +192,7 @@
             <span class="footer-meta">Academic software engineering project</span>
         </div>
     </footer>
+    {% endif %}
 
     <script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
     <script src="{% static 'vendor/chartjs/chart.umd.js' %}"></script>

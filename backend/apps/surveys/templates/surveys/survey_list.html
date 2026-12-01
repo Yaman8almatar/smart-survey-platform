@@ -5,219 +5,93 @@
     <div class="container">
         <div class="page-header">
             <div>
-                <div class="page-kicker">Survey management</div>
-                <h1>Provider surveys</h1>
+                <h1>Surveys</h1>
                 <p class="section-subtitle mb-0">
-                    Manage survey setup, targeting, publication, and closure.
+                    {{ total_count }} survey{{ total_count|pluralize }}. {{ collecting_count }} collecting answers now.
                 </p>
             </div>
-            <div class="d-flex flex-wrap gap-2">
+            <div class="page-actions">
                 <a class="btn btn-outline-primary" href="{% url 'surveys:survey_templates' %}">
-                    <i class="bi bi-files me-1"></i>
+                    <i class="bi bi-files me-1" aria-hidden="true"></i>
                     New from template
                 </a>
                 <a class="btn btn-primary" href="{% url 'surveys:create_survey' %}">
-                    <i class="bi bi-plus-circle me-1"></i>
-                    Create survey
+                    <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>
+                    New survey
                 </a>
             </div>
         </div>
 
-        <!-- Survey management table -->
-        <div class="card table-card">
-            <div class="card-body">
-                {% if surveys %}
-                    <div class="table-responsive">
-                        <table class="table align-middle">
-                            <thead>
-                                <tr>
-                                    <th>Survey</th>
-                                    <th>Status</th>
-                                    <th>Created</th>
-                                    <th class="text-end">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% for survey in surveys %}
-                                    {% url 'surveys:edit_survey' survey.id as edit_url %}
-                                    {% url 'surveys:manage_questions' survey.id as questions_url %}
-                                    {% url 'surveys:targeting_criteria' survey.id as targeting_url %}
-                                    {% url 'surveys:submit_for_review' survey.id as submit_url %}
-                                    {% url 'surveys:close_survey' survey.id as close_url %}
-                                    {% url 'surveys:delete_survey' survey.id as delete_url %}
-                                    {% url 'analysis:analytics_dashboard' survey.id as analytics_url %}
-                                    <tr>
-                                        <td>
-                                            <div class="item-title">{{ survey.title }}</div>
-                                            <div class="item-subtitle">
-                                                {{ survey.description|default:"No description" }}
-                                            </div>
-                                            {% if survey.status != "CLOSED" %}
-                                                {% if survey.opens_later %}
-                                                    <div class="item-subtitle">Opens on {{ survey.opens_on|date:"j M Y" }}</div>
-                                                {% endif %}
-                                                {% if survey.closes_on %}
-                                                    <div class="item-subtitle">Closes on {{ survey.closes_on|date:"j M Y" }}</div>
-                                                {% endif %}
-                                                {% if survey.target_responses %}
-                                                    <div class="item-subtitle">Closes after {{ survey.target_responses }} responses</div>
-                                                {% endif %}
-                                            {% endif %}
-                                            {% if survey.status == "DRAFT" and survey.rejection_reason %}
-                                                <div class="item-subtitle text-danger">
-                                                    Returned by the admin on {{ survey.reviewed_at|date:"j M Y" }}: {{ survey.rejection_reason }}
-                                                </div>
-                                            {% endif %}
-                                        </td>
-                                        <td>
-                                            <span class="badge {{ survey.status_badge }}">
-                                                {{ survey.status_label }}
-                                            </span>
-                                        </td>
-                                        <td>{{ survey.created_at|date:"M d, Y" }}</td>
-                                        <td>
-                                            <div class="action-group justify-content-end">
-                                                {% if survey.is_pending_review %}
-                                                    <span class="text-muted">Waiting for review</span>
-                                                {% endif %}
-                                                {% if survey.can_edit %}
-                                                    <a
-                                                        class="btn btn-sm btn-outline-secondary"
-                                                        href="{{ edit_url }}"
-                                                    >
-                                                        <i class="bi bi-pencil-square me-1"></i>
-                                                        Edit
-                                                    </a>
-                                                {% endif %}
-                                                {% if survey.can_manage_questions %}
-                                                    <a
-                                                        class="btn btn-sm btn-outline-secondary"
-                                                        href="{{ questions_url }}"
-                                                    >
-                                                        <i class="bi bi-ui-checks-grid me-1"></i>
-                                                        Manage questions
-                                                    </a>
-                                                {% endif %}
-                                                {% if survey.can_manage_targeting %}
-                                                    <a
-                                                        class="btn btn-sm btn-outline-secondary"
-                                                        href="{{ targeting_url }}"
-                                                    >
-                                                        <i class="bi bi-bullseye me-1"></i>
-                                                        Targeting criteria
-                                                    </a>
-                                                {% endif %}
-                                                {% if survey.can_view_analytics %}
-                                                    <a
-                                                        class="btn btn-sm btn-outline-primary"
-                                                        href="{{ analytics_url }}"
-                                                    >
-                                                        <i class="bi bi-bar-chart-line me-1"></i>
-                                                        Analytics
-                                                    </a>
-                                                {% endif %}
-                                                {% if survey.can_share %}
-                                                    <a
-                                                        class="btn btn-sm btn-outline-primary"
-                                                        href="{% url 'surveys:share_survey' survey.id %}"
-                                                    >
-                                                        <i class="bi bi-share me-1"></i>
-                                                        Share
-                                                    </a>
-                                                {% endif %}
-                                                {% if survey.can_submit %}
-                                                    <a
-                                                        class="btn btn-sm btn-primary"
-                                                        href="{{ submit_url }}"
-                                                    >
-                                                        <i class="bi bi-send-check me-1"></i>
-                                                        Submit for review
-                                                    </a>
-                                                {% endif %}
-                                                {% if survey.can_pause %}
-                                                    <form
-                                                        method="post"
-                                                        action="{% url 'surveys:pause_survey' survey.id %}"
-                                                    >
-                                                        {% csrf_token %}
-                                                        <button
-                                                            class="btn btn-sm btn-outline-primary"
-                                                            type="submit"
-                                                        >
-                                                            <i class="bi bi-pause-circle me-1"></i>
-                                                            Pause
-                                                        </button>
-                                                    </form>
-                                                {% endif %}
-                                                {% if survey.can_resume %}
-                                                    <form
-                                                        method="post"
-                                                        action="{% url 'surveys:resume_survey' survey.id %}"
-                                                    >
-                                                        {% csrf_token %}
-                                                        <button
-                                                            class="btn btn-sm btn-outline-primary"
-                                                            type="submit"
-                                                        >
-                                                            <i class="bi bi-play-circle me-1"></i>
-                                                            Resume
-                                                        </button>
-                                                    </form>
-                                                {% endif %}
-                                                {% if survey.can_close %}
-                                                    <form
-                                                        method="post"
-                                                        action="{{ close_url }}"
-                                                    >
-                                                        {% csrf_token %}
-                                                        <button
-                                                            class="btn btn-sm btn-outline-primary"
-                                                            type="submit"
-                                                        >
-                                                            <i class="bi bi-stop-circle me-1"></i>
-                                                            Close
-                                                        </button>
-                                                    </form>
-                                                {% endif %}
-                                                <form
-                                                    method="post"
-                                                    action="{% url 'surveys:copy_survey' survey.id %}"
-                                                >
-                                                    {% csrf_token %}
-                                                    <button
-                                                        class="btn btn-sm btn-outline-secondary"
-                                                        type="submit"
-                                                    >
-                                                        <i class="bi bi-copy me-1"></i>
-                                                        Copy
-                                                    </button>
-                                                </form>
-                                                {% if survey.can_delete %}
-                                                    <a
-                                                        class="btn btn-sm btn-outline-danger"
-                                                        href="{{ delete_url }}"
-                                                    >
-                                                        <i class="bi bi-trash me-1"></i>
-                                                        Delete
-                                                    </a>
-                                                {% endif %}
-                                            </div>
-                                        </td>
-                                    </tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
-                    </div>
-                {% else %}
-                    <div class="empty-state">
-                        No surveys created yet.
-                        <a href="{% url 'surveys:create_survey' %}">
-                            Create your first survey.
-                        </a>
-                    </div>
-                {% endif %}
-            </div>
+        <!-- Status tabs and title search -->
+        <div class="survey-toolbar">
+            <nav class="survey-tabs" aria-label="Survey status">
+                <ul>
+                    {% for tab in tabs %}
+                        <li><a class="survey-tab" href="{{ tab.url }}"{% if tab.current %} aria-current="page"{% endif %}><span>{{ tab.label }}</span> <span class="survey-tab__count">{{ tab.count }}</span></a></li>
+                    {% endfor %}
+                </ul>
+            </nav>
+            <form class="survey-search" method="get" action="{% url 'surveys:survey_list' %}" role="search">
+                <label class="visually-hidden" for="survey-search">Search surveys</label>
+                <input type="search" name="q" placeholder="Search by title" id="survey-search" class="form-control" value="{{ query }}" dir="auto">
+                {% if status %}<input type="hidden" name="status" value="{{ status }}">{% endif %}
+                <button class="btn btn-outline-primary" type="submit">Search</button>
+            </form>
         </div>
+
+        {% if surveys %}
+            <ul class="survey-rows">
+                {% for survey in surveys %}
+                    <li class="survey-row">
+                        {% include "surveys/_survey_ring_cell.html" %}
+                        <div class="survey-row__main">
+                            <div class="survey-row__heading">
+                                <a class="survey-row__title" href="{{ survey.open_url }}" dir="auto">{{ survey.title }}</a>
+                                <span class="badge {{ survey.status_badge }}">{{ survey.status_label }}</span>
+                            </div>
+                            <div class="item-subtitle">{{ survey.description|default:"No description" }}</div>
+                            {% if survey.status != "CLOSED" %}
+                                {% if survey.opens_later %}
+                                    <div class="item-subtitle">Opens on {{ survey.opens_on|date:"j M Y" }}</div>
+                                {% endif %}
+                                {% if survey.closes_on %}
+                                    <div class="item-subtitle">Closes on {{ survey.closes_on|date:"j M Y" }}</div>
+                                {% endif %}
+                                {% if survey.target_responses %}
+                                    <div class="item-subtitle">Closes after {{ survey.target_responses }} responses</div>
+                                {% endif %}
+                            {% endif %}
+                            {% if survey.status == "DRAFT" and survey.rejection_reason %}
+                                <div class="item-subtitle survey-row__returned">
+                                    Returned by the admin on {{ survey.reviewed_at|date:"j M Y" }}: {{ survey.rejection_reason }}
+                                </div>
+                            {% endif %}
+                            {% if survey.is_pending_review %}
+                                <div class="item-subtitle">Waiting for review</div>
+                            {% endif %}
+                            {% if survey.ring_label %}
+                                <div class="item-subtitle survey-row__count">{{ survey.ring_label }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="survey-row__date">Created {{ survey.created_at|date:"j M Y" }}</div>
+                        <div class="survey-row__actions">
+                            {% include "surveys/_survey_actions_menu.html" %}
+                        </div>
+                    </li>
+                    <!-- /survey-row -->
+                {% endfor %}
+            </ul>
+        {% elif total_count %}
+            <div class="empty-state">
+                No survey matches your search.
+                <a href="{% url 'surveys:survey_list' %}">Clear</a>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                No surveys yet.
+                <a href="{% url 'surveys:create_survey' %}">Create your first survey.</a>
+            </div>
+        {% endif %}
     </div>
 </section>
 {% endblock %}

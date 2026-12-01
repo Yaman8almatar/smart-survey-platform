@@ -15,17 +15,25 @@ from services.survey_review_service import SurveyReviewService
 
 
 def admin_dashboard(request):
-    """Render administrator quick actions after role validation."""
+    """Render the admin overview: linked figures and the oldest surveys waiting for review."""
     response = _redirect_if_not_admin(request)
     if response:
         return response
 
-    pending_count = SurveyReviewService().count_pending(request.user)
+    review_service = SurveyReviewService()
     return render(
         request,
         "admin_panel/admin_dashboard.html",
-        {"pending_count": pending_count},
+        {
+            "pending_count": review_service.count_pending(request.user),
+            "pending_rows": review_service.list_pending(request.user)[:OVERVIEW_PENDING_ROWS],
+            "counts": AdminService().get_overview_counts(request.user),
+        },
     )
+
+
+# The admin overview lists this many of the oldest surveys waiting for review.
+OVERVIEW_PENDING_ROWS = 5
 
 
 def review_queue(request):
