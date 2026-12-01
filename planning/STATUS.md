@@ -1,11 +1,11 @@
 # STATUS — 2026-12-01
-Branch: feat/fr20-notification-centre
-Task: TASK-73 — FR-20 notification centre in the app (bell, badge, Notifications screen)
-Done: Pure rules (closing soon ≤2 days, new ≤7 days) and a per-user seen store (secure + memory).
-  Bell with badge ("9+") first in the eligible list's AppBar; Notifications screen with sections, dots, refresh, error and empty states.
-Changes: 2 modified, 6 new, 0 deleted — frontend/lib/features/notifications/, frontend/lib/core/notification_seen_store.dart, eligible_surveys_screen.dart, main.dart, test/features/notifications/
-Tests: notifications + surveys tests: 61 passed; flutter test 287 -> 312 passed; flutter analyze no issues; full suites run in CI
-Check: OK
-Committed: yes — start commit 192eb0e; this file goes in the feature commit
+Branch: docs/readme-api-update
+Task: TASK-67 — README, API contract and phase name match develop (docs only), issue #120
+Done: README sections B1-B12 rewritten from the code (FR-01..FR-20, SentimentAnalyzer worker, five statuses, CMD setup).
+  planning/API.md C1-C5 (eligible fields, token_not_valid, not_editable, known limits); "Iteration 0" -> "Inception phase".
+Changes: 6 modified, 0 new, 0 deleted — README.md, planning/API.md, CONTRIBUTING.md, diagrams/README.md, diagrams/component-diagram.md
+Tests: skipped (no code changes; the brief forbids running test suites); full suites run in CI
+Check: skipped (docs only; the brief forbids manage.py commands)
+Committed: yes — start commit 4029927; this file goes in the docs commit
 Open questions: none
-Next: review and merge the TASK-73 PR into develop
+Next: review and merge the TASK-67 PR into develop
