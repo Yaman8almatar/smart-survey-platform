@@ -41,7 +41,11 @@ class SurveyForm(BootstrapFormMixin, forms.Form):
     # FR-11: the limit has no min or max here, so the service's messages are the ones shown.
     opens_on = forms.DateField(required=False, widget=forms.DateInput(attrs={"type": "date"}))
     closes_on = forms.DateField(required=False, widget=forms.DateInput(attrs={"type": "date"}))
-    target_responses = forms.IntegerField(required=False)
+    # TASK-75: a digits-only text field, so a browser in Arabic still shows Western digits.
+    target_responses = forms.IntegerField(
+        required=False,
+        widget=forms.TextInput(attrs={"inputmode": "numeric", "pattern": "[0-9]*"}),
+    )
 
 
 class QuestionForm(BootstrapFormMixin, forms.Form):
@@ -50,7 +54,6 @@ class QuestionForm(BootstrapFormMixin, forms.Form):
         choices=[(value, QUESTION_TYPE_LABELS[value]) for value in QuestionType.values],
     )
     is_required = forms.BooleanField(required=False, initial=True)
-    order_index = forms.IntegerField()
     options = forms.CharField(
         required=False,
         widget=forms.Textarea(attrs={"rows": 4}),
@@ -143,7 +146,9 @@ def _age_field():
         required=False,
         min_value=0,
         max_value=TargetingService.MAX_AGE,
-        widget=forms.NumberInput(attrs={"placeholder": "Any"}),
+        widget=forms.TextInput(
+            attrs={"inputmode": "numeric", "pattern": "[0-9]*", "placeholder": "Any"}
+        ),
     )
 
 

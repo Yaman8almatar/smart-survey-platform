@@ -20,11 +20,42 @@
             </a>
         </div>
 
+        {% url 'admin_panel:user_management' as user_management_url %}
+
+        <!-- Admin account search (FR-15, UC-15) -->
+        <form class="user-search-form" method="get" action="{{ user_management_url }}">
+            <input
+                class="form-control"
+                type="search"
+                name="q"
+                value="{{ filters.q }}"
+                placeholder="Search by name or email"
+                aria-label="Search by name or email"
+            >
+            <select class="form-select" name="type" aria-label="Role">
+                <option value="">All roles</option>
+                {% for value, label in role_choices %}
+                    <option value="{{ value }}"{% if filters.type == value %} selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+            <select class="form-select" name="status" aria-label="Status">
+                <option value="">All statuses</option>
+                {% for value, label in status_choices %}
+                    <option value="{{ value }}"{% if filters.status == value %} selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+            <button class="btn btn-primary" type="submit">
+                <i class="bi bi-search me-1"></i>
+                Search
+            </button>
+            <a class="btn btn-outline-secondary" href="{{ user_management_url }}">Clear</a>
+        </form>
+        <p class="user-search-count">{{ total_count }} account{{ total_count|pluralize }}</p>
+
         <!-- Admin account management table -->
         <div class="card table-card">
             <div class="card-body">
                 {% if users %}
-                    {% url 'admin_panel:user_management' as user_management_url %}
                     <div class="table-responsive">
                         <table class="table align-middle">
                             <thead>
@@ -62,6 +93,10 @@
                                                         action="{{ user_management_url }}"
                                                     >
                                                         {% csrf_token %}
+                                                        <input type="hidden" name="q" value="{{ filters.q }}">
+                                                        <input type="hidden" name="type" value="{{ filters.type }}">
+                                                        <input type="hidden" name="status" value="{{ filters.status }}">
+                                                        <input type="hidden" name="page" value="{{ page_obj.number }}">
                                                         <input
                                                             type="hidden"
                                                             name="user_id"
@@ -87,6 +122,10 @@
                                                         action="{{ user_management_url }}"
                                                     >
                                                         {% csrf_token %}
+                                                        <input type="hidden" name="q" value="{{ filters.q }}">
+                                                        <input type="hidden" name="type" value="{{ filters.type }}">
+                                                        <input type="hidden" name="status" value="{{ filters.status }}">
+                                                        <input type="hidden" name="page" value="{{ page_obj.number }}">
                                                         <input
                                                             type="hidden"
                                                             name="user_id"
@@ -112,6 +151,10 @@
                                                         action="{{ user_management_url }}"
                                                     >
                                                         {% csrf_token %}
+                                                        <input type="hidden" name="q" value="{{ filters.q }}">
+                                                        <input type="hidden" name="type" value="{{ filters.type }}">
+                                                        <input type="hidden" name="status" value="{{ filters.status }}">
+                                                        <input type="hidden" name="page" value="{{ page_obj.number }}">
                                                         <input
                                                             type="hidden"
                                                             name="user_id"
@@ -138,8 +181,19 @@
                             </tbody>
                         </table>
                     </div>
+                    {% if page_obj.has_other_pages %}
+                        <nav class="user-search-pages" aria-label="Account pages">
+                            {% if page_obj.has_previous %}
+                                <a href="?{% if filter_query %}{{ filter_query }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">Previous</a>
+                            {% endif %}
+                            <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+                            {% if page_obj.has_next %}
+                                <a href="?{% if filter_query %}{{ filter_query }}&amp;{% endif %}page={{ page_obj.next_page_number }}">Next</a>
+                            {% endif %}
+                        </nav>
+                    {% endif %}
                 {% else %}
-                    <div class="empty-state">No user accounts are available.</div>
+                    <div class="empty-state">No account matches your search.</div>
                 {% endif %}
             </div>
         </div>

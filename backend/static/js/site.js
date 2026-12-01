@@ -5,7 +5,12 @@
     window.ssToken = ssToken;
     window.ssWithAlpha = withAlpha;
 
+    /* Chart.js formats numbers with the browser's language; Arabic would give Arabic-Indic
+       digits. Set before the first chart (page scripts run after this file). */
+    useWesternDigitsInCharts();
+
     runWhenReady(function () {
+        initTextDirection();
         initOptionBuilders();
         initAttentionCheck();
         initSystemReportChart();
@@ -13,6 +18,26 @@
         initSurveyResponsesOverTimeChart();
         initShareCopy();
     });
+
+    function useWesternDigitsInCharts() {
+        if (typeof Chart !== "undefined") {
+            Chart.defaults.locale = "en-US";
+        }
+    }
+
+    /* Arabic typed or shown in a field runs right to left; English stays left to right. */
+    function initTextDirection() {
+        document
+            .querySelectorAll(
+                "textarea, input[type='text'], input[type='search'], input:not([type])"
+            )
+            .forEach(function (field) {
+                field.setAttribute("dir", "auto");
+            });
+    }
+
+    // The question types with answer options (QuestionForm.clean keeps options only for these).
+    var OPTION_TYPES = ["MULTIPLE_CHOICE", "MULTI_SELECT"];
 
     function runWhenReady(callback) {
         if (document.readyState === "loading") {
@@ -68,6 +93,14 @@
                 form.addEventListener("submit", syncOptions);
             }
 
+            // The options box shows only for the types with options.
+            var typeSelect = form && form.querySelector("select[name='question_type']");
+            if (typeSelect) {
+                typeSelect.addEventListener("change", function () {
+                    builder.hidden = OPTION_TYPES.indexOf(typeSelect.value) === -1;
+                });
+            }
+
             syncOptions();
 
             function syncOptions() {
@@ -92,6 +125,7 @@
         var input = document.createElement("input");
         input.type = "text";
         input.className = "form-control";
+        input.dir = "auto";
         input.placeholder = "Option text";
         input.value = value;
         input.setAttribute("data-option-input", "");
@@ -593,6 +627,7 @@
                     return;
                 }
 
+                useWesternDigitsInCharts();
                 initSystemReportChart();
             }, 150);
             return;

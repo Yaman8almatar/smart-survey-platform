@@ -49,15 +49,17 @@ class AdminService:
         self._ensure_admin(admin_user)
         return self.user_repository.list_all()
 
-    def list_user_management_items(self, admin_user):
-        """Return user accounts with action flags for administrator account management."""
+    def list_user_management_items(
+        self, admin_user, query="", user_type=None, account_status=None
+    ):
+        """Return matching accounts, newest first, with action flags for account management."""
         self._ensure_admin(admin_user)
         return [
             {
                 "user": user,
                 **self._account_action_flags(admin_user, user),
             }
-            for user in self.user_repository.list_all()
+            for user in self.user_repository.search_accounts(query, user_type, account_status)
         ]
 
     def generate_system_report(self, admin_user, date_from, date_to):
