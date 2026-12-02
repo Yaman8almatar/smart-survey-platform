@@ -161,7 +161,7 @@ def test_response_list_shows_the_tabs_with_responses_current(client, provider, s
         (list_url(survey), "Responses"),
     ]
     assert tabs.count('aria-current="page"') == 1
-    assert "Back to analytics" in content
+    assert "Back to analytics" not in content
 
 
 def test_locked_response_list_has_no_tabs(client, provider, survey):

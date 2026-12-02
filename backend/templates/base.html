@@ -178,6 +178,25 @@
     {% if user.is_authenticated and user.user_type == "SERVICE_PROVIDER" or user.is_authenticated and user.user_type == "ADMIN" %}
         </div>
     </div>
+    {% if user.is_authenticated and user.user_type == "SERVICE_PROVIDER" %}
+    <!-- TASK-79: one confirm dialog for deleting a question or a survey; site.js fills it from the trigger's data-confirm-* attributes. -->
+    <div class="modal fade" id="confirmDialog" tabindex="-1" aria-labelledby="confirmDialogTitle" aria-hidden="true" data-csrf="{{ csrf_token }}">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title" id="confirmDialogTitle">Are you sure?</h2>
+                </div>
+                <div class="modal-body">
+                    <p class="confirm-dialog__body"></p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-danger" data-confirm-go>Delete</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
     {% else %}
     <footer class="app-footer">
         <div

@@ -57,7 +57,7 @@ SurveyService allows it; labels, icons, addresses and methods are the old row bu
         </li>
         {% if survey.can_delete %}
             <li><hr class="dropdown-divider"></li>
-            <li><a class="dropdown-item survey-actions__danger" href="{% url 'surveys:delete_survey' survey.id %}"><i class="bi bi-trash me-1"></i>Delete</a></li>
+            <li><a class="dropdown-item survey-actions__danger" href="{% url 'surveys:delete_survey' survey.id %}" data-confirm-title="Delete survey?" data-confirm-body="This deletes &ldquo;{{ survey.title }}&rdquo; and its questions. It cannot be undone." data-confirm-action="Delete survey"><i class="bi bi-trash me-1"></i>Delete</a></li>
         {% endif %}
     </ul>
 </div>

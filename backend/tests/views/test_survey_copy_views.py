@@ -124,7 +124,7 @@ def test_templates_page_lists_the_three_cards(provider_client):
         assert f"{count} questions" in html
         assert f'action="{reverse("surveys:use_template", args=[key])}"' in html
     assert html.count("Use this template") == 3
-    assert "Back to surveys" in html
+    assert "Back to surveys" not in html
 
 
 def test_templates_page_sends_a_respondent_away(client):

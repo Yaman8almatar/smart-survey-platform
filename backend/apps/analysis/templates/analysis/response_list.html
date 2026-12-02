@@ -9,13 +9,12 @@
                 <h1>{{ survey.title }}</h1>
                 <p class="section-subtitle mb-0">Each response is shown under a number. The platform never shows who answered.</p>
             </div>
+            {% if not locked %}
             <div class="page-actions">
-                <a class="btn btn-outline-secondary" href="{% url 'analysis:analytics_dashboard' survey.id %}"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Back to analytics</a>
-                {% if not locked %}
                 <a class="btn btn-outline-primary" href="{% url 'analysis:response_export_csv' survey.id %}"><i class="bi bi-filetype-csv me-1" aria-hidden="true"></i>Download CSV</a>
                 <a class="btn btn-outline-primary" href="{% url 'analysis:response_export_xlsx' survey.id %}"><i class="bi bi-file-earmark-spreadsheet me-1" aria-hidden="true"></i>Download Excel</a>
-                {% endif %}
             </div>
+            {% endif %}
         </div>
 
         {% if not locked %}{% include "analysis/_analytics_tabs.html" with active="responses" %}{% endif %}
