@@ -127,7 +127,7 @@ def test_a_non_admin_is_still_sent_away(client):
     response = client.get(URL)
 
     assert response.status_code == 302
-    assert response["Location"] == reverse("users:login")
+    assert response["Location"] == reverse("home")
 
 
 def test_after_a_suspend_the_redirect_keeps_q_and_page_and_nothing_else(admin_client):

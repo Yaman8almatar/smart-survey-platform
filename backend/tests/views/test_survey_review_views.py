@@ -85,7 +85,7 @@ def test_only_an_admin_reaches_the_review_pages(client, provider, who):
     for method, url in addresses(survey.survey_id):
         response = getattr(client, method)(url, {"reason": "No."})
         assert response.status_code == 302, url
-        assert response.url == reverse("users:login"), url
+        assert response.url == (reverse("home") if who == "provider" else reverse("users:login")), url
 
     assert Survey.objects.get(pk=survey.pk).status == SurveyStatus.PENDING_REVIEW
 

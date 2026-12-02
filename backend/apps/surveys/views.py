@@ -652,7 +652,7 @@ def _load_provider_surveys_or_redirect(request):
         surveys = list(SurveyService().list_provider_surveys(request.user))
     except SmartSurveyException as error:
         _show_service_error(request, error)
-        return [], redirect("users:login")
+        return [], redirect("home")
 
     return surveys, None
 
@@ -669,7 +669,7 @@ def _load_provider_survey_items_or_redirect(request, status=None, query=""):
         )
     except SmartSurveyException as error:
         _show_service_error(request, error)
-        return [], redirect("users:login")
+        return [], redirect("home")
 
     return survey_items, None
 

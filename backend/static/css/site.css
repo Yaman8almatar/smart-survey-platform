@@ -3401,3 +3401,8 @@ a.draft-step__link:focus-visible {
     font-size: var(--ss-title-size);
     line-height: var(--ss-title-line);
 }
+
+/* TASK-80: keep visually hidden table headings inside the scroll box. */
+.table-responsive {
+    position: relative;
+}

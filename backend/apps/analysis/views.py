@@ -2,7 +2,7 @@ from django.contrib import messages
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_http_methods, require_POST
 
-from core.enums import QUESTION_TYPE_LABELS, SurveyStatus
+from core.enums import QUESTION_TYPE_LABELS, SurveyStatus, UserType
 from core.exceptions import SmartSurveyException
 from services import quality_rules
 from services.analysis_service import AnalysisService
@@ -71,7 +71,7 @@ def analytics_dashboard(request, survey_id):
         )
     except SmartSurveyException as error:
         messages.error(request, str(error), extra_tags="danger")
-        return redirect("surveys:provider_dashboard")
+        return _provider_home(request)
 
     context = {
         "survey": _survey_row(survey),
@@ -223,7 +223,7 @@ def _evaluation_or_redirect(request, service, survey_id):
         evaluation = service.evaluate_survey(request.user, survey_id)
     except SmartSurveyException as error:
         messages.error(request, str(error), extra_tags="danger")
-        return None, redirect("surveys:provider_dashboard")
+        return None, _provider_home(request)
     if evaluation["locked"]:
         return None, redirect("analysis:analytics_dashboard", survey_id)
     return evaluation, None
@@ -323,6 +323,13 @@ def _sentiment_panel(results):
         "failed_reasons": results["failed_reasons"],
         "analysis_overdue": results["analysis_overdue"],
     }
+
+
+def _provider_home(request):
+    """Where a refused analytics request goes: the provider overview, or the role's own home."""
+    if request.user.user_type == UserType.SERVICE_PROVIDER:
+        return redirect("surveys:provider_dashboard")
+    return redirect("home")
 
 
 def _redirect_if_unauthenticated(request):

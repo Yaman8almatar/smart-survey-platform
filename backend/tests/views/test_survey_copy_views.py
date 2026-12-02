@@ -133,7 +133,7 @@ def test_templates_page_sends_a_respondent_away(client):
     response = client.get(reverse("surveys:survey_templates"))
 
     assert response.status_code == 302
-    assert response.url == reverse("users:login")
+    assert response.url == reverse("home")
 
 
 def test_post_use_redirects_to_the_new_drafts_questions(provider_client, provider):

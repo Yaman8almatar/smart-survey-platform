@@ -227,7 +227,7 @@ def _redirect_if_not_admin(request):
 
     if request.user.user_type != UserType.ADMIN:
         messages.error(request, "Access denied.", extra_tags="danger")
-        return redirect("users:login")
+        return redirect("home")
 
     return None
 
