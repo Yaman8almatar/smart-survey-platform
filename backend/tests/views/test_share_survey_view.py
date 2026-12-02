@@ -22,7 +22,6 @@ PAGE_COPY = (
     "Select the link and press Ctrl+C to copy it.",
     'alt="QR code for the invitation link"',
     "Download QR code (SVG)",
-    "Back to surveys",
 )
 NOT_TAKING_RESPONSES = (
     "This survey is not taking responses now. People who open the link will be told so."

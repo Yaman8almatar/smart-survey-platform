@@ -306,5 +306,5 @@ def test_the_list_page_offers_both_downloads_only_while_open(client, provider, s
     assert 'aria-hidden="true"></i>Download CSV</a>' in opened
     assert 'aria-hidden="true"></i>Download Excel</a>' in opened
     assert CAPTION in opened
-    assert opened.index("Back to analytics") < opened.index("Download CSV")
+    assert opened.index("Download CSV") < opened.index('class="analytics-tabs"')
     assert opened.index("responses included.") < opened.index(CAPTION)

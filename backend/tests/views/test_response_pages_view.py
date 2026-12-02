@@ -220,7 +220,7 @@ def test_the_list_page_shows_the_approved_copy(client, provider, survey):
     assert '<div class="page-kicker">Responses</div>' in content
     assert "<h1>Pages</h1>" in content
     assert SUBTITLE in content
-    assert "Back to analytics" in content
+    assert 'class="analytics-tabs"' in content
     assert reverse("analysis:analytics_dashboard", args=[survey.survey_id]) in content
     assert '<label class="form-label" for="response-show">Show</label>' in content
     assert '<select class="form-select" id="response-show" name="show">' in content
@@ -730,7 +730,7 @@ def test_view_responses_shows_only_while_the_results_are_open(client, provider, 
     opened = get_page(client, provider, analytics)
     assert 'class="analytics-tabs"' in opened
     assert f'href="{list_url(survey)}"' in opened
-    assert opened.index("Back to surveys") < opened.index(f'href="{list_url(survey)}"')
+    assert "Back to surveys" not in opened
 
 
 def test_the_copy_constants_match_the_quality_panel():

@@ -17,10 +17,6 @@
                     <i class="bi bi-eye me-1" aria-hidden="true"></i>
                     Preview
                 </a>
-                <a class="btn btn-outline-secondary" href="{% url 'surveys:survey_list' %}">
-                    <i class="bi bi-arrow-left me-1"></i>
-                    Back to surveys
-                </a>
             </div>
         </div>
 
@@ -78,7 +74,9 @@
                                                 <form
                                                     method="post"
                                                     action="{% url 'surveys:delete_question' survey.id question.id %}"
-                                                    onsubmit="return confirm('Delete this question?');"
+                                                    data-confirm-title="Delete question?"
+                                                    data-confirm-body="This deletes the question and its options. It cannot be undone."
+                                                    data-confirm-action="Delete question"
                                                 >
                                                     {% csrf_token %}
                                                     <button

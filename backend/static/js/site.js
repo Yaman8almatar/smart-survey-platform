@@ -18,6 +18,7 @@
         initSurveyResponsesOverTimeChart();
         initShareCopy();
         initAnalyticsTabs();
+        initConfirmDialog();
     });
 
     function useWesternDigitsInCharts() {
@@ -651,6 +652,99 @@
             if (button.getAttribute("data-tab-name") === hashName) {
                 window.bootstrap.Tab.getOrCreateInstance(button).show();
             }
+        });
+    }
+
+    /*
+     * TASK-79: one confirm dialog (#confirmDialog in base.html) for destructive actions.
+     * A <form data-confirm-title> submits after "go"; an <a data-confirm-title> is sent as a
+     * POST to its href with the CSRF token from data-csrf. Without the dialog or Bootstrap,
+     * forms submit and links open their confirmation page as before.
+     */
+    function initConfirmDialog() {
+        var dialog = document.getElementById("confirmDialog");
+        if (!dialog || !window.bootstrap) {
+            return;
+        }
+        var modal = window.bootstrap.Modal.getOrCreateInstance(dialog);
+        var title = dialog.querySelector(".modal-title");
+        var body = dialog.querySelector(".confirm-dialog__body");
+        var go = dialog.querySelector("[data-confirm-go]");
+        var cancel = dialog.querySelector('[data-bs-dismiss="modal"]');
+        var pending = null;
+        var returnFocus = null;
+
+        function open(trigger, action, focusTarget) {
+            title.textContent = trigger.getAttribute("data-confirm-title");
+            body.textContent = trigger.getAttribute("data-confirm-body") || "";
+            go.textContent = trigger.getAttribute("data-confirm-action") || "Delete";
+            go.disabled = false;
+            pending = action;
+            returnFocus = focusTarget;
+            modal.show();
+        }
+
+        function postTo(url) {
+            var form = document.createElement("form");
+            var token = document.createElement("input");
+            form.method = "post";
+            form.action = url;
+            token.type = "hidden";
+            token.name = "csrfmiddlewaretoken";
+            token.value = dialog.getAttribute("data-csrf");
+            form.appendChild(token);
+            document.body.appendChild(form);
+            form.submit();
+        }
+
+        dialog.addEventListener("shown.bs.modal", function () {
+            cancel.focus();
+        });
+
+        dialog.addEventListener("hidden.bs.modal", function () {
+            pending = null;
+            if (returnFocus) {
+                returnFocus.focus();
+                returnFocus = null;
+            }
+        });
+
+        go.addEventListener("click", function () {
+            var action = pending;
+            if (!action) {
+                return;
+            }
+            pending = null;
+            returnFocus = null;
+            go.disabled = true;
+            action();
+        });
+
+        document.addEventListener("submit", function (event) {
+            var form = event.target;
+            if (!form.hasAttribute || !form.hasAttribute("data-confirm-title")) {
+                return;
+            }
+            event.preventDefault();
+            open(form, function () {
+                form.submit();
+            }, form.querySelector('[type="submit"]'));
+        });
+
+        document.addEventListener("click", function (event) {
+            if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
+                return;
+            }
+            var link = event.target.closest ? event.target.closest("a[data-confirm-title]") : null;
+            if (!link) {
+                return;
+            }
+            event.preventDefault();
+            var menu = link.closest(".dropdown");
+            var toggle = menu ? menu.querySelector('[data-bs-toggle="dropdown"]') : null;
+            open(link, function () {
+                postTo(link.href);
+            }, toggle || link);
         });
     }
 
