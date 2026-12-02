@@ -231,5 +231,3 @@ Throttling limits abuse; it is not complete brute-force protection, because clie
 - Accounts suspended before the F-18 fix keep `is_active=true`; login is still refused by the service, but an already issued refresh token for such an account is not.
 - Swagger UI loads its JavaScript from a CDN, so `/api/v1/docs/` needs internet access.
 - An app build older than FR-17 Part B cannot open a survey that has a multiple-answer question.
-- The main Android manifest (`frontend/android/app/src/main/AndroidManifest.xml`) has no INTERNET permission; only
-  the debug and profile manifests have it, so a release build cannot reach the server.
