@@ -1,11 +1,11 @@
 # STATUS — 2026-12-02
-Branch: fix/app-review-and-server-day
-Task: TASK-77 — app review fixes, server day (Asia/Damascus) and answer order
-Done: account menu with log-out confirmation, no constant match badge, Closes today/tomorrow, rating hint, two-line review header, reset link copied;
-      TIME_ZONE Asia/Damascus + timezone.localdate() on the reports page; survey answers ordered by send time; D-346 and D-347 test updates.
-Changes: 15 modified, 4 new, 0 deleted — backend/config/settings.py, backend/repositories/response_repository.py, frontend/lib/features/surveys/eligible_surveys_screen.dart, frontend/lib/features/answer/survey_answer_screen.dart, frontend/lib/features/auth/login_screen.dart
-Tests: backend whole suite 1988 passed; flutter test 322 passed; flutter analyze no issues; full suites run in CI
+Branch: feat/builder-steps-analytics-tabs
+Task: TASK-78 — draft step bar on the four setup pages, analytics tabs, caption in Syria time
+Done: Details/Questions/Targeting/Submit bar on create, edit, questions, targeting and submit pages; Save and continue on details and targeting;
+      analytics in Overview, Quality, Sentiment, Questions tabs with one group/filter form and a Responses tab (also on the response list); "by day (Syria time)".
+Changes: 17 modified, 4 new, 0 deleted — backend/apps/surveys/views.py, backend/apps/surveys/templates/surveys/_draft_steps.html, backend/apps/analysis/templates/analysis/_analytics_tabs.html, backend/apps/analysis/templates/analysis/analytics_dashboard.html, backend/static/js/site.js
+Tests: backend whole suite 2006 passed (baseline 1988, +18 new); changed view test files 117 passed; full suites run in CI
 Check: OK (makemigrations --check: No changes detected)
-Committed: yes (TASK-77 commit on this branch)
+Committed: yes (TASK-78 commit on this branch)
 Open questions: none
-Next: review and merge the TASK-77 PR into develop
+Next: review and merge the TASK-78 PR into develop

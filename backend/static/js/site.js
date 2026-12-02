@@ -17,6 +17,7 @@
         initReachCard();
         initSurveyResponsesOverTimeChart();
         initShareCopy();
+        initAnalyticsTabs();
     });
 
     function useWesternDigitsInCharts() {
@@ -611,6 +612,46 @@
             field.select();
             failed.hidden = false;
         }
+    }
+
+    /*
+     * TASK-78: the analytics page's tabs. A hash names the tab to open (the response list
+     * links to #quality and so on), each shown tab writes its hash, and charts drawn while
+     * their pane was hidden get their size when it shows.
+     */
+    function initAnalyticsTabs() {
+        var tablist = document.querySelector('.analytics-tabs [role="tablist"]');
+        if (!tablist || !window.bootstrap) {
+            return;
+        }
+        var buttons = tablist.querySelectorAll("[data-tab-name]");
+
+        buttons.forEach(function (button) {
+            button.addEventListener("shown.bs.tab", function () {
+                var name = button.getAttribute("data-tab-name");
+                history.replaceState(null, "", "#" + name);
+                var pane = document.querySelector(button.getAttribute("data-bs-target"));
+                if (!pane || !window.Chart) {
+                    return;
+                }
+                pane.querySelectorAll("canvas").forEach(function (canvas) {
+                    var chart = window.Chart.getChart(canvas);
+                    if (chart) {
+                        chart.resize();
+                    }
+                });
+            });
+        });
+
+        var hashName = window.location.hash.slice(1);
+        if (!hashName) {
+            return;
+        }
+        buttons.forEach(function (button) {
+            if (button.getAttribute("data-tab-name") === hashName) {
+                window.bootstrap.Tab.getOrCreateInstance(button).show();
+            }
+        });
     }
 
     function initSystemReportChart() {

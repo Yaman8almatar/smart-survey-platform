@@ -123,10 +123,8 @@ def test_next_targeting_shows_on_a_draft_with_a_question(provider_client, survey
     html = provider_client.get(url(survey)).content.decode()
 
     targeting = reverse("surveys:targeting_criteria", args=[survey.survey_id])
-    assert "Next: targeting" in html
+    assert 'class="draft-steps"' in html
     assert f'href="{targeting}"' in html
-    assert "bi-bullseye" in html
-    assert html.index("Next: targeting") < html.index("Preview")
     assert "Done adding questions?" in html
     assert "Set the targeting" in html
 

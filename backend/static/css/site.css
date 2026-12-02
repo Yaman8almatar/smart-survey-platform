@@ -3176,3 +3176,213 @@ p, li, td, th, dt, dd, label, blockquote, h1, h2, h3, h4, h5, h6, .item-title, .
     font-weight: 600;
     text-decoration: none;
 }
+
+/* TASK-78: draft step bar (Details, Questions, Targeting, Submit), analytics tabs and the
+   Questions tab's one filter form. Tokens only; the tabs follow .survey-tab. */
+.draft-steps {
+    margin-bottom: var(--ss-space-8);
+}
+
+.draft-steps ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ss-space-8);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.draft-step {
+    display: flex;
+    align-items: center;
+    gap: var(--ss-space-8);
+}
+
+.draft-step + .draft-step::before {
+    content: "";
+    width: var(--ss-space-24);
+    height: 1px;
+    background: var(--ss-line-strong);
+}
+
+.draft-step__link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ss-space-8);
+    padding: var(--ss-space-4) var(--ss-space-12) var(--ss-space-4) var(--ss-space-4);
+    color: var(--ss-ink-muted);
+    font-size: var(--ss-label-size);
+    line-height: var(--ss-label-line);
+    font-weight: 500;
+    text-decoration: none;
+    background: var(--ss-surface-raised);
+    border: 1px solid var(--ss-line);
+    border-radius: var(--ss-radius-pill);
+}
+
+a.draft-step__link:hover {
+    color: var(--ss-brand);
+    border-color: var(--ss-brand);
+}
+
+a.draft-step__link:focus-visible {
+    outline: 2px solid var(--ss-brand);
+    outline-offset: 2px;
+}
+
+.draft-step__number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--ss-space-24);
+    height: var(--ss-space-24);
+    color: var(--ss-ink-muted);
+    font-size: var(--ss-caption-size);
+    line-height: var(--ss-caption-line);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    background: var(--ss-surface);
+    border: 1px solid var(--ss-line-strong);
+    border-radius: var(--ss-radius-pill);
+}
+
+.draft-step--current .draft-step__link {
+    color: var(--ss-brand);
+    font-weight: 600;
+    border-color: var(--ss-brand);
+}
+
+.draft-step--current .draft-step__number {
+    color: var(--ss-on-brand);
+    background: var(--ss-brand);
+    border-color: var(--ss-brand);
+}
+
+.draft-step--done .draft-step__link {
+    color: var(--ss-ink);
+}
+
+.draft-step--done .draft-step__number {
+    color: var(--ss-brand);
+    background: var(--ss-brand-tint);
+    border-color: var(--ss-brand-tint);
+}
+
+.draft-step--locked .draft-step__link {
+    color: var(--ss-ink-muted);
+    background: var(--ss-surface);
+    border-style: dashed;
+}
+
+.draft-steps-hint {
+    margin: 0 0 var(--ss-space-16);
+    color: var(--ss-ink-muted);
+    font-size: var(--ss-caption-size);
+    line-height: var(--ss-caption-line);
+}
+
+.draft-steps:not(:has(+ .draft-steps-hint)) {
+    margin-bottom: var(--ss-space-24);
+}
+
+/* Analytics tabs: the tablist (or the five links on the response list) and Responses. */
+.analytics-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ss-space-8);
+    margin-bottom: var(--ss-space-24);
+}
+
+.analytics-tabs ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ss-space-4);
+    margin: 0;
+    padding: var(--ss-space-4);
+    list-style: none;
+    background: var(--ss-brand-50);
+    border: 1px solid var(--ss-line);
+    border-radius: var(--ss-radius-pill);
+}
+
+.analytics-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ss-space-8);
+    padding: var(--ss-space-4) var(--ss-space-12);
+    color: var(--ss-ink-muted);
+    font-family: inherit;
+    font-size: var(--ss-label-size);
+    line-height: var(--ss-label-line);
+    font-weight: 500;
+    text-decoration: none;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--ss-radius-pill);
+}
+
+.analytics-tab:hover {
+    color: var(--ss-brand);
+}
+
+.analytics-tab[aria-selected="true"],
+.analytics-tab[aria-current="page"] {
+    color: var(--ss-brand);
+    font-weight: 600;
+    background: var(--ss-surface-raised);
+    border-color: var(--ss-brand);
+}
+
+.analytics-tab:focus-visible {
+    outline: 2px solid var(--ss-brand);
+    outline-offset: 2px;
+}
+
+.analytics-tab__count {
+    padding: 0 var(--ss-space-8);
+    color: var(--ss-danger);
+    font-size: var(--ss-caption-size);
+    line-height: var(--ss-caption-line);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    background: var(--ss-danger-tint);
+    border-radius: var(--ss-radius-pill);
+}
+
+.tab-pane:focus-visible {
+    outline: 2px solid var(--ss-brand);
+    outline-offset: 2px;
+}
+
+/* The Questions tab's one GET form: Group breakdown, Filter results, then Show. */
+.results-filter {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--ss-space-24);
+}
+
+.results-filter__half {
+    display: flex;
+    flex-direction: column;
+}
+
+/* The helper texts differ in length; the labels and selects line up at the bottom. */
+.results-filter__half .form-label {
+    margin-top: auto;
+}
+
+.results-filter__actions {
+    display: flex;
+    justify-content: flex-end;
+}
+
+@media (min-width: 992px) {
+    .results-filter {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .results-filter__actions {
+        grid-column: 1 / -1;
+    }
+}

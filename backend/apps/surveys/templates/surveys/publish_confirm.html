@@ -12,6 +12,8 @@
                 </div>
             </div>
 
+            {% if draft_steps %}{% include "surveys/_draft_steps.html" %}{% endif %}
+
             <!-- Submit confirmation (W-03, P-19, FR-12): the reach and the targeting before the POST -->
             <div class="card targeting-card">
                 <div class="card-body">

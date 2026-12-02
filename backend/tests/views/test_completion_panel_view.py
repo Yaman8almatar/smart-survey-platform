@@ -119,7 +119,7 @@ def dashboard(client, provider, survey, **params):
 
 def card(content):
     start = content.index(MARKER)
-    return content[start:content.index("<!-- Analytics charts -->")]
+    return content[start:content.index("<!-- Tab: Quality -->")]
 
 
 def text(html):
@@ -155,7 +155,7 @@ def test_the_card_shows_figures_rate_medians_and_rows(client, provider, open_sur
     content = dashboard(client, provider, open_survey)
     panel = card(content)
 
-    assert content.index("Response quality</h2>") < content.index(MARKER)
+    assert content.index(MARKER) < content.index("Response quality</h2>")
     assert TITLE in panel
     assert [figure(content, name) for name in ("Started", "Submitted", "In progress", "Stopped")] == [
         8,
