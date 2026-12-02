@@ -1,11 +1,11 @@
 # STATUS — 2026-12-02
-Branch: feat/web-polish
-Task: TASK-79 — website polish: one analytics tab group, IBM Plex Sans Arabic, no repeated back links, one confirm dialog
-Done: Responses inside the analytics tab group; IBM Plex Sans Arabic 400/500/600 vendored from @fontsource 5.3.0 (hashes match);
-      back links removed on analytics, responses, questions, share, templates; Bootstrap confirm dialog (providers only, D-356) for deleting a question or a survey.
-Changes: 17 modified, 4 new, 0 deleted — backend/templates/base.html, backend/static/js/site.js, backend/static/css/site.css, backend/static/vendor/fonts/fonts.css, backend/tests/views/test_web_polish.py
-Tests: backend whole suite 2016 passed (baseline 2006, +10 new); changed view test files 99 passed; full suites run in CI
-Check: OK (makemigrations --check: No changes detected)
-Committed: yes (TASK-79 commit on this branch)
-Open questions: browser check as the demo provider (tab groups, Arabic answers, both dialogs) not done — demo sign-in not available to the session
-Next: review and merge the TASK-79 PR into develop
+Branch: fix/web-check-1
+Task: TASK-80 — website fixes from the check after TASK-79 (static cache, table width, wrong-role redirect)
+Done: runserver serves static files through WhiteNoise (Cache-Control: max-age=0); .table-responsive positioned;
+  a signed-in user of the wrong role goes to the home page with one message (analysis, surveys loaders, admin panel).
+Changes: 10 modified, 1 new, 0 deleted — config/settings.py, static/css/site.css, apps/analysis/*views.py, tests/views/test_web_check_fixes.py
+Tests: 97 passed (changed and affected view test files); full backend suite 2025 passed (baseline 2016); full suites run in CI
+Check: OK (System check identified no issues); makemigrations --check: No changes detected
+Committed: yes (start 32264fd; fix commit on this branch)
+Open questions: the CSV export refusal says "Only service providers can view survey analytics." (QualityService), not the survey message
+Next: review and merge the TASK-80 PR into develop
