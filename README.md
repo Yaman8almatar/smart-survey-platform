@@ -553,7 +553,7 @@ This project was developed as a software engineering academic project. It applie
 
 Graduation 1, still open:
 
-- NFR-01 timing measurement (95% of API requests within 2 s): not measured since the analysis worker was introduced.
+- NFR-01 measured on 2026-12-03: 360 of 360 API requests (100.0%) answered within 2,000 ms; target 95%: MET (evaluation/results/nfr01/summary.md).
 
 Graduation 2:
 
