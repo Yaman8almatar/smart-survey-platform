@@ -1,0 +1,47 @@
+@startuml
+!include head.iuml
+mainframe **sd** UC-03 Find the eligible surveys (2 of 2)
+participant ":Survey\nService" as SS $SERVICE
+participant ":Profile\nRepository" as PR $REPO
+participant ":Survey\nRepository" as SR $REPO
+participant ":Quality\nRepository" as QR $REPO
+participant "Django ORM" as ORM $ORM
+database "PostgreSQL" as DB $DB
+[-> SS : get_eligible_survey_\nitems(user)
+activate SS
+SS -> SS : _ensure_respondent(user)
+break not a respondent
+  [<-- SS : UnauthorizedAction
+end
+SS -> PR : find_by_user_id(\nuser_id)
+activate PR
+PR -> ORM : filter(user_id)\n.first()
+activate ORM
+ORM -> DB : SELECT\nrespondent_\nprofiles
+deactivate ORM
+PR --> SS : profile
+deactivate PR
+break no profile, or\nnot is_complete()
+  [<-- SS : [] (no surveys)
+end
+SS -> SR : find_eligible_for_\nrespondent(profile,\nrespondent_user_id)
+activate SR
+SR -> ORM : filter(PUBLISHED,\ncriteria, dates)\n.filter(~Exists(\nhas_responded))\n.annotate(counts)
+activate ORM
+ORM -> DB : SELECT surveys\nJOIN criteria,\nquestions
+deactivate ORM
+SR --> SS : surveys
+deactivate SR
+SS -> QR : find_valid_active_ms_\nby_survey_ids(ids)
+activate QR
+QR -> ORM : filter(signals_ok)\n.values_list()
+activate ORM
+ORM -> DB : SELECT\nresponse_\nquality
+deactivate ORM
+QR --> SS : valid_active_ms
+deactivate QR
+SS -> SS : sort by shared\ninterests (FR-08),\nexpected_minutes()
+[<-- SS : items
+deactivate SS
+$legend()
+@enduml

@@ -1,0 +1,25 @@
+@startuml
+!include head.iuml
+mainframe **sd** UC-02 Read the profile (2 of 3)
+participant ":Profile\nService" as PS $SERVICE
+participant ":Profile\nRepository" as PR $REPO
+participant "Django ORM" as ORM $ORM
+database "PostgreSQL" as DB $DB
+[-> PS : get_profile(user)
+activate PS
+PS -> PS : _ensure_respondent(user)
+break not a respondent
+  [<-- PS : UnauthorizedAction
+end
+PS -> PR : find_by_user_id(user_id)
+activate PR
+PR -> ORM : filter(user_id)\n.first()
+activate ORM
+ORM -> DB : SELECT\nrespondent_\nprofiles
+deactivate ORM
+PR --> PS : profile or None
+deactivate PR
+[<-- PS : profile or None
+deactivate PS
+$legend()
+@enduml

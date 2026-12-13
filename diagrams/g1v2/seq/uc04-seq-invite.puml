@@ -1,0 +1,52 @@
+@startuml
+!include head.iuml
+mainframe **sd** UC-04 Enter by invitation link (FR-10) (1 of 2)
+actor Respondent as R
+participant ":FlutterApp" as A $CLIENT
+participant ":Invitation\nView" as IV $VIEW
+participant ":SurveyDetail\nView" as SV $VIEW
+participant ":Survey\nService" as SS $SERVICE
+R -> A : Open the link\n(?invite={token})
+activate A
+A -> A : capture(Uri.base);\nafter log-in\nInvitationFlow.run()
+A -> IV : GET /api/v1/\ninvitations/{token}/
+activate IV
+IV -> SS : resolve_invitation(\nuser, token)
+activate SS
+ref over SS : UC-04 Resolve the\ninvitation token (2 of 2)
+break token not valid
+  SS --> IV : InvitationNotFound
+  IV --> A : 404
+  A --> R : "Not valid"
+end
+SS --> IV : {survey_id,\nprofile_complete}
+deactivate SS
+IV --> A : 200 {survey_id,\nprofile_complete}
+deactivate IV
+opt profile_complete is false
+  ref over R, A : UC-02 Manage demographic\nprofile (1 of 3)
+  A -> IV : GET /api/v1/\ninvitations/{token}/
+  activate IV
+  IV -> SS : resolve_invitation(\nuser, token)
+  activate SS
+  SS --> IV : result
+  deactivate SS
+  IV --> A : 200
+  deactivate IV
+end
+A -> SV : GET /api/v1/\nsurveys/{survey_id}/
+activate SV
+ref over SV : UC-04 Build the\nresponse form (2 of 3)
+alt may answer
+  SV --> A : 200
+  A -> A : forget()
+  A --> R : SurveyStartScreen
+else not allowed
+  SV --> A : 403, 409 or 404
+  deactivate SV
+  A -> A : forget()
+  A --> R : InvitationMessage\nScreen (reason)
+end
+deactivate A
+$legend()
+@enduml

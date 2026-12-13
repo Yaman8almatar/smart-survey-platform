@@ -1,0 +1,40 @@
+@startuml
+!include head.iuml
+mainframe **sd** UC-04 Build the response form (2 of 3)
+participant ":Question\nService" as QS $SERVICE
+participant ":Response\nService" as RS $SERVICE
+participant ":Question\nRepository" as QR $REPO
+participant "Django ORM" as ORM $ORM
+database "PostgreSQL" as DB $DB
+[-> QS : get_response_form(\nuser, survey_id)
+activate QS
+QS -> RS : ensure_can_answer(\nuser, survey_id)
+activate RS
+ref over RS, DB : UC-04 May answer:\nensure_can_answer()
+RS --> QS : survey
+deactivate RS
+break may not answer
+  [<-- QS : SurveyNotFound,\nUnauthorizedAction,\nNotEditable or\nDuplicateResponse
+end
+QS -> QR : find_by_survey_id_\nwith_options(survey_id)
+activate QR
+QR -> ORM : filter(survey_id)\n.prefetch_related(\n"options")
+activate ORM
+ORM -> DB : SELECT questions;\nSELECT question_\noptions
+deactivate ORM
+QR --> QS : questions
+deactivate QR
+opt survey.shuffle_questions (FR-16)
+  QS -> QS : respondent_order(\nquestions, ...)
+end
+loop each question
+  QS -> QS : _get_options_for_\nquestion(question)
+  opt shuffle_options and a choice type
+    QS -> QS : respondent_order(\noptions, ...)
+  end
+  QS -> QS : _response_form_\nquestion(question,\noptions)
+end
+[<-- QS : {survey, questions}
+deactivate QS
+$legend()
+@enduml

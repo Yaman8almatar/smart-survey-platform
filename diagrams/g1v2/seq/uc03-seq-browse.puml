@@ -1,0 +1,27 @@
+@startuml
+!include head.iuml
+mainframe **sd** UC-03 Browse matching surveys (1 of 2)
+actor Respondent as R
+participant ":FlutterApp" as A $CLIENT
+participant ":EligibleSurveys\nView" as V $VIEW
+participant ":Survey\nService" as SS $SERVICE
+R -> A : Open the survey list\n(EligibleSurveysScreen)
+activate A
+A -> V : GET /api/v1/surveys/\neligible/
+activate V
+V -> V : IsRespondent\n.has_permission()
+break not an active respondent
+  V --> A : 403
+end
+V -> SS : get_eligible_survey_\nitems(user)
+activate SS
+ref over SS : UC-03 Find the eligible\nsurveys (2 of 2)
+SS --> V : items
+deactivate SS
+V -> V : EligibleSurveySerializer(\nitems, many=True)
+V --> A : 200 [surveys]
+deactivate V
+A --> R : Cards: title, questions,\nminutes, closes on
+deactivate A
+$legend()
+@enduml

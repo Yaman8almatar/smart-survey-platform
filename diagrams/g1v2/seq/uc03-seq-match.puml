@@ -1,0 +1,40 @@
+@startuml
+!include head.iuml
+mainframe **sd** UC-03 Match a respondent to a survey
+participant ":Targeting\nService" as TS $SERVICE
+participant ":Profile\nRepository" as PR $REPO
+participant ":Targeting\nRepository" as TR $REPO
+participant "Django ORM" as ORM $ORM
+database "PostgreSQL" as DB $DB
+[-> TS : match_respondent_to_\nsurvey(user, survey_id)
+activate TS
+break user_type is not\nRESPONDENT
+  [<-- TS : False
+end
+TS -> PR : find_by_user_id(user_id)
+activate PR
+PR -> ORM : filter(user_id)\n.first()
+activate ORM
+ORM -> DB : SELECT\nrespondent_\nprofiles
+deactivate ORM
+PR --> TS : profile or None
+deactivate PR
+break no profile, or\nnot is_complete()
+  [<-- TS : False
+end
+TS -> TR : find_by_survey_id(\nsurvey_id)
+activate TR
+TR -> ORM : filter(survey_id)\n.first()
+activate ORM
+ORM -> DB : SELECT survey_\ntargeting_criteria
+deactivate ORM
+TR --> TS : criteria or None
+deactivate TR
+break no criteria
+  [<-- TS : False
+end
+TS -> TS : profile_matches_\ncriteria(criteria,\nprofile)
+[<-- TS : matches
+deactivate TS
+$legend()
+@enduml
