@@ -9,3 +9,4 @@ Check: OK (System check identified no issues); makemigrations --check: No change
 Committed: yes (start 6157caa; feat commit on this branch)
 Open questions: none
 Next: review and merge the TASK-83 PR into develop
+TASK-84 (2026-12-13, docs/diagrams-v2-seq): design-level sequence diagrams to standard v2 — 84 diagrams (.puml + 300-dpi .png) in diagrams/g1v2/seq, listed in diagrams/g1v2/seq/INDEX.md; RULES PASS 84, ALL PASS 84.
