@@ -1,0 +1,48 @@
+@startuml
+!include head.iuml
+mainframe **sd** UC-15 Change the account status (2 of 2)
+participant ":Admin\nService" as AS $SERVICE
+participant ":User\nRepository" as UR $REPO
+participant "Django ORM" as ORM $ORM
+database "PostgreSQL" as DB $DB
+[-> AS : suspend_account(),\nactivate_account() or\ndelete_account()\n(admin, user_id)
+activate AS
+AS -> AS : _ensure_admin(admin)
+break not an admin
+  [<-- AS : UnauthorizedAction
+end
+opt suspend or delete
+  AS -> AS : _reject_self_\ndestructive_action()
+  break user_id is the admin
+    [<-- AS : UnauthorizedAction
+  end
+end
+AS -> UR : find_by_id(user_id)
+activate UR
+UR -> ORM : filter(user_id)\n.first()
+activate ORM
+ORM -> DB : SELECT\nusers
+deactivate ORM
+UR --> AS : user or None
+deactivate UR
+break no account
+  [<-- AS : AccountNotFound
+end
+alt activate
+  AS -> AS : user.activate():\nACTIVE, is_active
+else suspend
+  AS -> AS : user.suspend():\nSUSPENDED,\nnot is_active
+else delete (soft)
+  AS -> AS : user.mark_deleted():\nDELETED, not is_active
+end
+AS -> UR : update(user)
+activate UR
+UR -> ORM : save()
+activate ORM
+ORM -> DB : UPDATE\nusers
+deactivate ORM
+deactivate UR
+[<-- AS : user
+deactivate AS
+$legend()
+@enduml

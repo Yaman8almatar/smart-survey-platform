@@ -1,0 +1,61 @@
+@startuml
+!include head.iuml
+mainframe **sd** UC-14 Read the queue and the survey (2 of 4)
+participant ":SurveyReview\nService" as RS $SERVICE
+participant ":Targeting\nService" as TS $SERVICE
+participant ":Question\nService" as QS $SERVICE
+participant ":Survey\nRepository" as SR $REPO
+participant ":Targeting\nRepository" as TR $REPO
+participant "Django ORM" as ORM $ORM
+database "PostgreSQL" as DB $DB
+[-> RS : list_pending() or\nget_review(admin, id)
+activate RS
+RS -> RS : _ensure_admin()
+break not an admin
+  [<-- RS : UnauthorizedAction
+end
+alt list_pending
+  RS -> SR : find_pending_\nreview()
+  activate SR
+  SR -> ORM : filter(PENDING_\nREVIEW).annotate()
+  activate ORM
+  ORM -> DB : SELECT surveys\nJOIN users
+  deactivate ORM
+  SR --> RS : surveys
+  deactivate SR
+  [<-- RS : rows
+else get_review
+  RS -> SR : find_by_id(id)
+  activate SR
+  SR -> ORM : filter().first()
+  activate ORM
+  ORM -> DB : SELECT\nsurveys
+  deactivate ORM
+  SR --> RS : survey
+  deactivate SR
+  break not pending
+    [<-- RS : NotEditable
+  end
+  RS -> TR : find_by_survey_\nid(id)
+  activate TR
+  TR -> ORM : filter().first()
+  activate ORM
+  ORM -> DB : SELECT survey_\ntargeting_criteria
+  deactivate ORM
+  TR --> RS : criteria
+  deactivate TR
+  RS -> ORM : survey.provider
+  activate ORM
+  ORM -> DB : SELECT\nusers
+  deactivate ORM
+  RS -> TS : describe_reach()
+  ref over TS, DB : UC-10 Count the reach (3 of 4)
+  TS --> RS : reach
+  RS -> TS : criteria_\nvalues()
+  RS -> QS : get_review_\nquestion_rows()
+  QS --> RS : questions
+  [<-- RS : review
+end
+deactivate RS
+$legend()
+@enduml

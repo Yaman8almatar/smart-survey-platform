@@ -1,0 +1,34 @@
+@startuml
+!include head.iuml
+mainframe **sd** Analysis worker: claim the due results (2 of 3)
+participant ":Analysis\nService" as AS $SERVICE
+participant ":Analysis\nRepository" as AR $REPO
+participant "Django ORM" as ORM $ORM
+database "PostgreSQL" as DB $DB
+activate AS
+AS -> AR : claim_batch(limit, now,\nstale_before, max_attempts=3,\nexpired_error_code)
+activate AR
+critical transaction.atomic()
+  AR -> ORM : select_for_update(\nskip_locked=True)\n.filter(due or stale)\n[:limit]
+  activate ORM
+  ORM -> DB : SELECT ... FOR UPDATE\nSKIP LOCKED
+  deactivate ORM
+  loop each row
+    alt RUNNING and attempts >= 3
+      AR -> AR : row.mark_failed(\nunavailable): expired
+    else due PENDING or stale RUNNING
+      AR -> AR : RUNNING, locked_at = now,\nattempts += 1: claimed
+    end
+  end
+  opt rows
+    AR -> ORM : bulk_update(rows, status,\nlocked_at, attempts, ...)
+    activate ORM
+    ORM -> DB : UPDATE sentiment_\nanalysis_results
+    deactivate ORM
+  end
+end
+AR --> AS : claimed, expired
+deactivate AR
+deactivate AS
+$legend()
+@enduml

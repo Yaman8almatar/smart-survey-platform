@@ -1,0 +1,33 @@
+@startuml
+!include head.iuml
+mainframe **sd** UC-16 View system reports (1 of 3)
+actor "Admin" as A
+participant ":Browser" as B $CLIENT
+participant "admin_panel.views" as V $VIEW
+participant ":Admin\nService" as AS $SERVICE
+A -> B : Reports, date range
+activate B
+B -> V : GET or POST /admin-panel/\nreports/ {date_from, date_to}
+activate V
+V -> V : _redirect_if_not_admin()
+V -> V : _report_date_range():\nlast 30 days by default
+break a date is not ISO
+  V --> B : 200 "Enter a valid\ndate range."
+end
+V -> AS : generate_system_report(\nadmin, date_from, date_to)
+activate AS
+AS -> AS : _ensure_admin();\n_validate_date_range()
+break date_from after date_to
+  AS --> V : ValidationError
+  V --> B : 200 page + message
+end
+ref over V, AS : UC-16 Count users and surveys (2 of 3)
+ref over V, AS : UC-16 Count responses and active surveys (3 of 3)
+AS --> V : totals, by type, by status,\nover time, most active
+deactivate AS
+V --> B : 200 report: totals\nand charts
+deactivate V
+B --> A : System report
+deactivate B
+$legend()
+@enduml

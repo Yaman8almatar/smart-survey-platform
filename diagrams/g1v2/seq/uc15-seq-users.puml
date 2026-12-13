@@ -1,0 +1,44 @@
+@startuml
+!include head.iuml
+mainframe **sd** UC-15 Manage users (admin suspend, activate, soft delete) (1 of 2)
+actor "Admin" as A
+participant ":Browser" as B $CLIENT
+participant "admin_panel.views" as V $VIEW
+participant ":Admin\nService" as AS $SERVICE
+participant ":User\nRepository" as UR $REPO
+participant "Django ORM" as ORM $ORM
+database "PostgreSQL" as DB $DB
+A -> B : Users page
+activate B
+B -> V : GET .../users/\n?q=&type=&status=
+activate V
+V -> V : _redirect_if_\nnot_admin()
+V -> AS : list_user_\nmanagement_items()
+activate AS
+AS -> UR : search_\naccounts()
+activate UR
+UR -> ORM : all()\n.filter()
+activate ORM
+ORM -> DB : SELECT\nusers
+deactivate ORM
+UR --> AS : accounts
+deactivate UR
+AS --> V : items with\naction flags
+deactivate AS
+V --> B : 200 page of 25
+deactivate V
+A -> B : Suspend, Activate\nor Delete
+B -> V : POST .../users/\n{action, user_id}
+activate V
+V -> V : _run_account_\naction()
+V -> AS : suspend_, activate_\nor delete_account()
+ref over AS, DB : UC-15 Change the account status (2 of 2)
+break own account, or no account
+  AS --> V : UnauthorizedAction\nor AccountNotFound
+  V --> B : 302 users page\n+ message
+end
+V --> B : 302 users page\n+ message
+deactivate V
+deactivate B
+$legend()
+@enduml

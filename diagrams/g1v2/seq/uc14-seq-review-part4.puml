@@ -1,0 +1,38 @@
+@startuml
+!include head.iuml
+mainframe **sd** UC-14 Return the survey to the provider (4 of 4)
+participant ":SurveyReview\nService" as RS $SERVICE
+participant ":Survey\nRepository" as SR $REPO
+participant "Django ORM" as ORM $ORM
+database "PostgreSQL" as DB $DB
+[-> RS : reject(admin,\nsurvey_id, reason)
+activate RS
+RS -> RS : _ensure_admin(admin);\nreason.strip()
+break empty reason, or over\n1000 characters
+  [<-- RS : ValidationError
+end
+critical transaction.atomic()
+  RS -> SR : find_by_id_for_\nupdate(id)
+  activate SR
+  SR -> ORM : select_for_update()\n.filter().first()
+  activate ORM
+  ORM -> DB : SELECT surveys\nFOR UPDATE
+  deactivate ORM
+  SR --> RS : survey
+  deactivate SR
+  break not PENDING_REVIEW
+    [<-- RS : NotEditable or\nSurveyNotFound
+  end
+  RS -> RS : survey.reject(admin,\nreason): DRAFT,\nrejection_reason
+  RS -> SR : update(survey)
+  activate SR
+  SR -> ORM : save()
+  activate ORM
+  ORM -> DB : UPDATE\nsurveys
+  deactivate ORM
+  deactivate SR
+end
+[<-- RS : survey
+deactivate RS
+$legend()
+@enduml

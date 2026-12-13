@@ -1,0 +1,39 @@
+@startuml
+!include head.iuml
+mainframe **sd** Analysis worker: analyse one result (3 of 3)
+participant ":Analysis\nService" as AS $SERVICE
+participant ":LocalTransformers\nAnalyzer" as LA $REPO
+[-> AS : _analyse_claimed_\nresult(result)
+activate AS
+AS -> AS : detect_language(\nanswer_value)
+alt no language (no text)
+  AS -> AS : result.mark_skipped(\n"no_text")
+else Arabic or English
+  AS -> LA : analyze_sentiment(text)
+  activate LA
+  LA -> LA : _ensure_loaded():\nload the model once
+  LA -> LA : tokenizer; model\nlogits; softmax
+  alt labelled
+    LA --> AS : {label, score}
+    deactivate LA
+    AS -> AS : _map_external_label()
+    alt unknown label
+      AS -> AS : mark_failed(\nbad_output)
+    else POSITIVE, NEUTRAL\nor NEGATIVE
+      AS -> AS : mark_completed(label,\nscore, now, language,\nmodel_id)
+    end
+  else inference failed
+    LA --> AS : AnalysisUnavailable
+    alt attempts >= 3
+      AS -> AS : mark_failed(\nunavailable)
+    else retry
+      AS -> AS : schedule_retry(now +\n30 s or 120 s)
+    end
+  else config or bad input
+    LA --> AS : ExternalAnalysis\nServiceError
+    AS -> AS : mark_failed(\nerror_code)
+  end
+end
+deactivate AS
+$legend()
+@enduml
