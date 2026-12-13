@@ -1,0 +1,39 @@
+@startuml
+!include head.iuml
+mainframe **sd** UC-04 Check the answers (2 of 6)
+participant ":ResponseService" as RS $SERVICE
+participant ":QualityService" as QS $SERVICE
+participant ":QuestionRepository" as QR $REPO
+participant "Django ORM" as ORM $ORM
+database "PostgreSQL" as DB $DB
+[-> RS : submit_response(...)
+activate RS
+ref over RS, DB : UC-04 May answer: ensure_can_answer()\n(survey open, respondent eligible, not answered yet)
+break not allowed
+  [<-- RS : SurveyNotFound, UnauthorizedAction,\nNotEditable or DuplicateResponse
+end
+RS -> QR : find_by_survey_id(survey_id)
+activate QR
+QR -> ORM : filter(survey_id)
+activate ORM
+ORM -> DB : SELECT questions
+deactivate ORM
+QR --> RS : questions
+deactivate QR
+RS -> RS : _validate_required_answers()
+RS -> RS : _validate_all_answer_data()
+break a required answer is missing,\nor an answer does not fit its question
+  [<-- RS : ValidationError
+end
+RS -> QS : clean_timings(timings)
+activate QS
+QS --> RS : timings
+RS -> QS : clean_device_id(device_id)
+QS --> RS : device_id
+deactivate QS
+break malformed timings or device_id
+  [<-- RS : ValidationError
+end
+deactivate RS
+$legend()
+@enduml

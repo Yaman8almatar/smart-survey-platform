@@ -1,0 +1,38 @@
+@startuml
+!include head.iuml
+mainframe **sd** UC-04 Lock and check the survey (3 of 6)
+participant ":ResponseService" as RS $SERVICE
+participant ":SurveyRepository" as SR $REPO
+participant ":ResponseRepository" as RR $REPO
+participant "Django ORM" as ORM $ORM
+database "PostgreSQL" as DB $DB
+note over RS, DB : inside transaction.atomic() of part 1
+activate RS
+RS -> SR : find_by_id_for_update(survey_id)
+activate SR
+SR -> ORM : select_for_update()\n.filter(survey_id)
+activate ORM
+ORM -> DB : SELECT surveys\nFOR UPDATE
+deactivate ORM
+SR --> RS : survey (row locked)
+deactivate SR
+RS -> RS : _ensure_open(survey)
+break paused, closed or outside its dates
+  [<-- RS : NotEditable
+end
+opt target_responses is set (FR-11)
+  RS -> RR : count_submitted_for_survey(survey_id)
+  activate RR
+  RR -> ORM : filter(survey_id)\n.count()
+  activate ORM
+  ORM -> DB : SELECT COUNT(*)\nFROM responses
+  deactivate ORM
+  RR --> RS : submitted_count
+  deactivate RR
+  break submitted_count >= target_responses
+    [<-- RS : NotEditable
+  end
+end
+deactivate RS
+$legend()
+@enduml

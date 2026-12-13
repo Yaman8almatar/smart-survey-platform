@@ -1,0 +1,41 @@
+@startuml
+!include head.iuml
+mainframe **sd** UC-04 Submit answers (1 of 6)
+actor Respondent as R
+participant ":FlutterApp" as A $CLIENT
+participant ":SubmitResponseView" as V $VIEW
+participant ":ResponseService" as RS $SERVICE
+R -> A : Send (SurveyAnswerScreen)
+activate A
+A -> V : POST /api/v1/surveys/{id}/\nresponses/ {answers, timings,\ndevice_id}
+activate V
+V -> V : SubmitResponseSerializer\n.is_valid()
+break request body invalid
+  V --> A : 400 validation_error
+end
+V -> RS : submit_response(user,\nsurvey_id, answers,\ntimings, device_id)
+activate RS
+ref over RS : UC-04 Check the\nanswers (2 of 6)
+break not allowed or answers invalid
+  RS --> V : SurveyNotFound,\nUnauthorizedAction,\nNotEditable,\nDuplicateResponse,\nValidationError
+  V --> A : 404, 403, 409 or 400
+end
+critical transaction.atomic()
+  ref over RS : UC-04 Lock and check\nthe survey (3 of 6)
+  ref over RS : UC-04 Save the response\nand answers (4 of 6)
+  ref over RS : UC-04 Record evidence and\nqueue analysis (5 of 6)
+  ref over RS : UC-04 Clear the draft and\napply the limit (6 of 6)
+end
+break survey full, or a parallel submit won
+  RS --> V : NotEditable or\nDuplicateResponse
+  V --> A : 409
+end
+RS --> V : response
+deactivate RS
+V --> A : 201 Created
+deactivate V
+A --> R : SurveySentScreen
+deactivate A
+note over R, A : On a 4xx the app gets ApiException:\n400 marks answers in error; 403, 404 or 409\nshows the reason; a 409 after a lost reply\nshows the sent screen (8c); else Try again.
+$legend()
+@enduml
