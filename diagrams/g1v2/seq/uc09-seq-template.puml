@@ -1,0 +1,35 @@
+@startuml
+!include head.iuml
+mainframe **sd** UC-09 Create a survey from a template (FR-19) (1 of 2)
+actor "Service\nprovider" as P
+participant ":Browser" as B $CLIENT
+participant "surveys.views" as SV $VIEW
+participant ":Survey\nService" as SS $SERVICE
+P -> B : Templates\n(survey_templates page)
+activate B
+B -> SV : GET /surveys/\ntemplates/
+activate SV
+SV -> SS : list_templates()
+activate SS
+SS --> SV : key, title, description,\nquestion_count
+deactivate SS
+SV --> B : 200 template cards
+deactivate SV
+P -> B : Use this template
+B -> SV : POST /surveys/\ntemplates/{key}/use/
+activate SV
+SV -> SS : create_from_\ntemplate(user, key)
+activate SS
+ref over SS : UC-09 Build the draft\nfrom the template\n(2 of 2)
+break unknown key, or\nnot a provider
+  SS --> SV : SurveyNotFound or\nUnauthorizedAction
+  SV --> B : 302 /surveys/\n+ message
+end
+SS --> SV : survey
+deactivate SS
+SV --> B : 302 /surveys/{id}/\nquestions/
+deactivate SV
+B --> P : "Draft created from\nthe template."
+deactivate B
+$legend()
+@enduml

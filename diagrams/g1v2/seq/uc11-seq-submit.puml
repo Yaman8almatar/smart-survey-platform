@@ -1,0 +1,42 @@
+@startuml
+!include head.iuml
+mainframe **sd** UC-11 Submit for review (1 of 3)
+actor "Service\nprovider" as P
+participant ":Browser" as B $CLIENT
+participant "surveys.views" as SV $VIEW
+participant ":Survey\nService" as SS $SERVICE
+participant ":Targeting\nService" as TS $SERVICE
+P -> B : Submit step\n(publish_confirm page)
+activate B
+B -> SV : GET /surveys/{id}/\nsubmit/
+activate SV
+SV -> SS : get_publish_preview(\nuser, survey_id)
+activate SS
+ref over SS : UC-11 Run the publish\nchecks (2 of 3)
+break a check fails
+  SS --> SV : NotEditable,\nValidationError or\nTargetingCriteria\nNotFound
+  SV --> B : 302 /surveys/\n+ message
+end
+SS -> TS : describe_reach(\ncriteria)
+activate TS
+ref over TS : UC-10 Count the\nreach (3 of 4)
+TS --> SS : reach
+deactivate TS
+SS -> TS : criteria_values(\ncriteria)
+SS --> SV : reach, criteria,\nquestion_count
+deactivate SS
+SV --> B : 200 confirmation\n(reach, criteria)
+deactivate SV
+P -> B : Submit for review
+B -> SV : POST /surveys/{id}/\nsubmit/
+activate SV
+SV -> SS : submit_for_review(\nuser, survey_id)
+activate SS
+ref over SS : UC-11 Run the publish\nchecks (2 of 3)
+ref over SS : UC-11 Lock the survey\nfor review (3 of 3)
+deactivate SS
+SV --> B : 302 /surveys/ "Survey\nsubmitted for review."
+deactivate SV
+deactivate B
+$legend()
+@enduml

@@ -1,0 +1,51 @@
+@startuml
+!include head.iuml
+mainframe **sd** UC-10 Count the reach (3 of 4)
+participant ":Targeting\nService" as TS $SERVICE
+participant ":Survey\nRepository" as SR $REPO
+participant ":Profile\nRepository" as PR $REPO
+participant "Django ORM" as ORM $ORM
+database "PostgreSQL" as DB $DB
+[-> TS : reach(user, survey_id,\n**criteria_values)
+activate TS
+TS -> SR : find_by_id(survey_id)
+activate SR
+SR -> ORM : filter(survey_id)\n.first()
+activate ORM
+ORM -> DB : SELECT\nsurveys
+deactivate ORM
+SR --> TS : survey or None
+deactivate SR
+break not found, not the owner\nor not DRAFT
+  [<-- TS : SurveyNotFound,\nUnauthorizedAction\nor NotEditable
+end
+TS -> TS : build_criteria(\n**criteria_values)
+break minimum age above\nmaximum, bad value
+  [<-- TS : ValidationError
+end
+TS -> TS : describe_reach(\ncriteria)
+TS -> PR : count_pool()
+activate PR
+PR -> ORM : _pool().count()
+activate ORM
+ORM -> DB : SELECT COUNT(*)\nrespondent_profiles\nJOIN users
+deactivate ORM
+PR --> TS : total
+deactivate PR
+alt criteria.is_open_to_all()
+  TS -> TS : state "everyone",\ncount = total
+else narrowed
+  TS -> PR : count_matching(\ncriteria)
+  activate PR
+  PR -> ORM : _pool().filter(\ncriteria).count()
+  activate ORM
+  ORM -> DB : SELECT COUNT(*)\nrespondent_profiles
+  deactivate ORM
+  PR --> TS : count
+  deactivate PR
+  TS -> TS : disclosure.band(\ncount)
+end
+[<-- TS : {state, count,\ntotal, percent}
+deactivate TS
+$legend()
+@enduml

@@ -1,0 +1,56 @@
+@startuml
+!include head.iuml
+mainframe **sd** UC-08 Create a survey and its questions (1 of 5)
+actor "Service\nprovider" as P
+participant ":Browser" as B $CLIENT
+participant "surveys.views" as SV $VIEW
+participant ":Survey\nService" as SS $SERVICE
+participant ":Question\nService" as QS $SERVICE
+P -> B : New survey
+activate B
+B -> SV : POST /surveys/create/
+activate SV
+SV -> SV : SurveyForm.is_valid()
+SV -> SS : create_survey(...)
+activate SS
+ref over SS : UC-08 Store the draft\nsurvey (2 of 5)
+break a rule is broken
+  SS --> SV : ValidationError
+  SV --> B : 200 form + message
+end
+SS --> SV : survey
+deactivate SS
+SV --> B : 302 .../questions/
+deactivate SV
+opt edit the details
+  B -> SV : POST .../edit/
+  activate SV
+  SV -> SS : update_survey(...)
+  ref over SS : UC-08 Update the draft\ndetails (3 of 5)
+  SV --> B : 302 .../questions/
+  deactivate SV
+end
+loop each question
+  P -> B : Question form
+  B -> SV : POST .../questions/
+  activate SV
+  SV -> QS : get_survey_\nquestion_rows()
+  QS --> SV : next order_index
+  SV -> QS : add_question_\nwith_options(...)
+  activate QS
+  critical transaction.atomic()
+    ref over QS : UC-08 Add a question\n(4 of 5)
+    ref over QS : UC-08 Store the options and\nthe expected answer (5 of 5)
+  end
+  alt a rule is broken
+    QS --> SV : ValidationError\nor NotEditable
+    SV --> B : 200 + message
+  else stored
+    deactivate QS
+    SV --> B : 302 .../questions/
+    deactivate SV
+  end
+end
+deactivate B
+$legend()
+@enduml

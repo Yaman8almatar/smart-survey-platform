@@ -1,0 +1,37 @@
+@startuml
+!include head.iuml
+mainframe **sd** UC-10 Save the criteria (4 of 4)
+participant ":Targeting\nService" as TS $SERVICE
+participant ":Survey\nRepository" as SR $REPO
+participant ":Targeting\nRepository" as TR $REPO
+participant "Django ORM" as ORM $ORM
+database "PostgreSQL" as DB $DB
+[-> TS : save_criteria(user,\nsurvey_id, gender,\nage_min, age_max,\nregions, ...)
+activate TS
+TS -> SR : find_by_id(survey_id)
+activate SR
+SR -> ORM : filter(survey_id)\n.first()
+activate ORM
+ORM -> DB : SELECT\nsurveys
+deactivate ORM
+SR --> TS : survey or None
+deactivate SR
+break not found, not the owner\nor not DRAFT
+  [<-- TS : SurveyNotFound,\nUnauthorizedAction\nor NotEditable
+end
+TS -> TS : build_criteria(...)
+break minimum age above\nmaximum, bad value
+  [<-- TS : ValidationError
+end
+TS -> TR : create_or_update(\nsurvey, gender, ...)
+activate TR
+TR -> ORM : update_or_create(\nsurvey, defaults)
+activate ORM
+ORM -> DB : SELECT ... FOR UPDATE;\nUPDATE or INSERT\nsurvey_targeting_criteria
+deactivate ORM
+TR --> TS : criteria
+deactivate TR
+[<-- TS : criteria
+deactivate TS
+$legend()
+@enduml

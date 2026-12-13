@@ -1,0 +1,49 @@
+@startuml
+!include head.iuml
+mainframe **sd** UC-08 Add a question (4 of 5)
+participant ":Question\nService" as QS $SERVICE
+participant ":Survey\nRepository" as SR $REPO
+participant ":Question\nRepository" as QR $REPO
+participant "Django ORM" as ORM $ORM
+database "PostgreSQL" as DB $DB
+note over QS, DB : inside transaction.atomic() of part 1
+[-> QS : add_question_with_\noptions(...)
+activate QS
+QS -> QS : _normalize_options();\nan attention check\nis made required
+QS -> QS : add_question(user,\nsurvey_id, text, type,\nis_required, order_index)
+QS -> SR : find_by_id(survey_id)
+activate SR
+SR -> ORM : filter(survey_id)\n.first()
+activate ORM
+ORM -> DB : SELECT\nsurveys
+deactivate ORM
+SR --> QS : survey or None
+deactivate SR
+break no survey, not the\nowner, or not DRAFT
+  [<-- QS : SurveyNotFound,\nUnauthorizedAction\nor NotEditable
+end
+QS -> QS : _validate_question_\ndata(text, order_index)
+QS -> QR : save(question)
+activate QR
+QR -> ORM : save()
+activate ORM
+ORM -> DB : INSERT\nquestions
+deactivate ORM
+deactivate QR
+QS -> QS : _validate_attention_\ncheck(question, ...)
+opt is_attention_check
+  QS -> QR : count_attention_\nchecks(survey_id)
+  activate QR
+  QR -> ORM : filter(is_attention_\ncheck=True).count()
+  activate ORM
+  ORM -> DB : SELECT COUNT(*)\nFROM questions
+  deactivate ORM
+  QR --> QS : count
+  deactivate QR
+end
+break empty text, check not a\nchoice or rating, already 2,\nor expected answer missing
+  [<-- QS : ValidationError
+end
+deactivate QS
+$legend()
+@enduml

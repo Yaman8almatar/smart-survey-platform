@@ -1,0 +1,38 @@
+@startuml
+!include head.iuml
+mainframe **sd** UC-07 Register as provider (1 of 2)
+actor "Service\nprovider" as P
+participant ":Browser" as B $CLIENT
+participant "users.views" as UV $VIEW
+participant ":Authentication\nService" as AS $SERVICE
+participant ":AccountEmail\nService" as ES $SERVICE
+participant "Gmail SMTP" as G $EXT
+P -> B : Register\n(register_service_\nprovider page)
+activate B
+B -> UV : POST /users/register/\nservice-provider/\n{name, email, password}
+activate UV
+UV -> UV : ServiceProvider\nRegistrationForm\n.is_valid()
+break form invalid
+  UV --> B : 200 form\nwith errors
+end
+UV -> AS : register_service_\nprovider(name,\nemail, password)
+activate AS
+ref over AS : UC-07 Create the\nprovider account\n(2 of 2)
+break email registered or\npassword too weak
+  AS --> UV : ValidationError
+  UV --> B : 200 form\nwith the message
+end
+AS --> UV : user
+deactivate AS
+UV -> UV : _confirmation_\nsent(request, user)
+UV -> ES : send_confirmation(\nuser, base_url)
+activate ES
+ES -> ES : _link(base_url,\n"users:confirm_email",\nuser, token)
+ES -> G : send_mail(subject,\nbody, [user.email])
+deactivate ES
+UV --> B : 302 /users/login/
+deactivate UV
+B --> P : "Account created. We\nsent a confirmation link."
+deactivate B
+$legend()
+@enduml

@@ -1,0 +1,59 @@
+@startuml
+!include head.iuml
+mainframe **sd** UC-09 Write the new draft (3 of 3)
+participant ":Survey\nService" as SS $SERVICE
+participant ":Survey\nRepository" as SR $REPO
+participant ":Question\nRepository" as QR $REPO
+participant ":Targeting\nRepository" as TR $REPO
+participant "Django ORM" as ORM $ORM
+database "PostgreSQL" as DB $DB
+note over SS, DB : inside transaction.atomic() of part 1
+activate SS
+SS -> SS : create_survey(user,\n"Copy of " + title, ...)
+SS -> SR : save(copy)
+activate SR
+SR -> ORM : save()
+activate ORM
+ORM -> DB : INSERT\nsurveys
+deactivate ORM
+deactivate SR
+loop each question
+  SS -> SS : _copy_question(\nquestion, copy)
+  SS -> QR : save(question copy)
+  activate QR
+  QR -> ORM : save()
+  activate ORM
+  ORM -> DB : INSERT\nquestions
+  deactivate ORM
+  deactivate QR
+  loop each option
+    SS -> QR : save_option(\noption copy)
+    activate QR
+    QR -> ORM : save()
+    activate ORM
+    ORM -> DB : INSERT\nquestion_options
+    deactivate ORM
+    deactivate QR
+  end
+  opt the expected option was copied
+    SS -> QR : update(copy)
+    activate QR
+    QR -> ORM : save()
+    activate ORM
+    ORM -> DB : UPDATE\nquestions
+    deactivate ORM
+    deactivate QR
+  end
+end
+opt source has criteria
+  SS -> TR : create_or_update(\ncopy, gender, ...)
+  activate TR
+  TR -> ORM : update_or_create(\nsurvey, defaults)
+  activate ORM
+  ORM -> DB : INSERT survey_\ntargeting_criteria
+  deactivate ORM
+  deactivate TR
+end
+deactivate SS
+$legend()
+@enduml

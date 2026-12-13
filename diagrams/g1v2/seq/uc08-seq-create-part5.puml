@@ -1,0 +1,53 @@
+@startuml
+!include head.iuml
+mainframe **sd** UC-08 Store the options and the expected answer (5 of 5)
+participant ":Question\nService" as QS $SERVICE
+participant ":Question\nRepository" as QR $REPO
+participant "Django ORM" as ORM $ORM
+database "PostgreSQL" as DB $DB
+note over QS, DB : inside transaction.atomic() of part 1, after part 4
+activate QS
+alt MULTIPLE_CHOICE or\nMULTI_SELECT (FR-17)
+  QS -> QS : add_question_options(\nuser, question_id,\noptions)
+  QS -> QR : find_by_id(question_id)
+  activate QR
+  QR -> ORM : filter(question_id)\n.first()
+  activate ORM
+  ORM -> DB : SELECT\nquestions
+  deactivate ORM
+  QR --> QS : question
+  deactivate QR
+  QS -> ORM : question.survey
+  activate ORM
+  ORM -> DB : SELECT\nsurveys
+  deactivate ORM
+  QS -> QS : _validate_options(\noptions)
+  break no option, or a\nblank option
+    [<-- QS : ValidationError
+  end
+  loop each option (order_index 0..n-1)
+    QS -> QR : save_option(option)
+    activate QR
+    QR -> ORM : save()
+    activate ORM
+    ORM -> DB : INSERT\nquestion_options
+    deactivate ORM
+    deactivate QR
+  end
+else another type with options
+  [<-- QS : ValidationError\n(options not allowed)
+end
+opt is_attention_check
+  QS -> QS : set expected_option\nor expected_rating
+  QS -> QR : update(question)
+  activate QR
+  QR -> ORM : save()
+  activate ORM
+  ORM -> DB : UPDATE\nquestions
+  deactivate ORM
+  deactivate QR
+end
+[<-- QS : question
+deactivate QS
+$legend()
+@enduml

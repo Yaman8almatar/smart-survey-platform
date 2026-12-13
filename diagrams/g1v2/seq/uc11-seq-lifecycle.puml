@@ -1,0 +1,53 @@
+@startuml
+!include head.iuml
+mainframe **sd** UC-11 Pause, resume and close
+actor "Service\nprovider" as P
+participant ":Browser" as B $CLIENT
+participant "surveys.views" as SV $VIEW
+participant ":Survey\nService" as SS $SERVICE
+participant ":Survey\nRepository" as SR $REPO
+participant "Django ORM" as ORM $ORM
+database "PostgreSQL" as DB $DB
+P -> B : Pause, Resume\nor Close\n(survey list)
+activate B
+B -> SV : POST /surveys/{id}/\npause/, resume/\nor close/
+activate SV
+SV -> SS : pause_survey(),\nresume_survey() or\nclose_survey()
+activate SS
+SS -> SR : find_by_id(\nsurvey_id)
+activate SR
+SR -> ORM : filter(survey_id)\n.first()
+activate ORM
+ORM -> DB : SELECT\nsurveys
+deactivate ORM
+SR --> SS : survey\nor None
+deactivate SR
+break no survey, or not\nthe owner
+  SS --> SV : SurveyNotFound or\nUnauthorizedAction
+  SV --> B : 302 /surveys/\n+ message
+end
+break the status does not allow it
+  SS --> SV : NotEditable
+  SV --> B : 302 /surveys/\n+ message
+end
+alt pause (PUBLISHED)
+  SS -> SS : survey.pause()
+else resume (PAUSED)
+  SS -> SS : survey.resume()
+else close (PUBLISHED\nor PAUSED)
+  SS -> SS : survey.close()
+end
+SS -> SR : update(survey)
+activate SR
+SR -> ORM : save()
+activate ORM
+ORM -> DB : UPDATE\nsurveys
+deactivate ORM
+deactivate SR
+deactivate SS
+SV --> B : 302 /surveys/
+deactivate SV
+B --> P : "Survey paused.",\n"Survey resumed." or\n"Survey closed\nsuccessfully."
+deactivate B
+$legend()
+@enduml

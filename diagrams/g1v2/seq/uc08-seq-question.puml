@@ -1,0 +1,47 @@
+@startuml
+!include head.iuml
+mainframe **sd** UC-08 Edit or delete a question
+actor "Service\nprovider" as P
+participant ":Browser" as B $CLIENT
+participant "surveys.views" as SV $VIEW
+participant ":Question\nService" as QS $SERVICE
+participant ":Question\nRepository" as QR $REPO
+participant "Django ORM" as ORM $ORM
+database "PostgreSQL" as DB $DB
+note over P, QS : No web view calls QuestionService\n.update_question(): a question is\ndeleted and added again (4 of 5).
+P -> B : Delete
+activate B
+B -> SV : POST .../\ndelete/
+activate SV
+SV -> QS : delete_question(\nuser, question_id)
+activate QS
+QS -> QR : find_by_id(\nquestion_id)
+activate QR
+QR -> ORM : filter()\n.first()
+activate ORM
+ORM -> DB : SELECT\nquestions
+deactivate ORM
+QR --> QS : question\nor None
+deactivate QR
+QS -> ORM : question.survey
+activate ORM
+ORM -> DB : SELECT\nsurveys
+deactivate ORM
+break no question, not the\nowner, or not DRAFT
+  QS --> SV : QuestionNotFound,\nUnauthorizedAction\nor NotEditable
+  SV --> B : 302 + message
+end
+QS -> QR : delete(\nquestion_id)
+activate QR
+QR -> ORM : filter()\n.delete()
+activate ORM
+ORM -> DB : DELETE\n(cascade)
+deactivate ORM
+deactivate QR
+deactivate QS
+SV --> B : 302 .../questions/
+deactivate SV
+B --> P : "Question\ndeleted\nsuccessfully."
+deactivate B
+$legend()
+@enduml

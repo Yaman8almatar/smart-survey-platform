@@ -1,0 +1,39 @@
+@startuml
+!include head.iuml
+mainframe **sd** UC-10 Read the saved criteria (2 of 4)
+participant ":Targeting\nService" as TS $SERVICE
+participant ":Survey\nRepository" as SR $REPO
+participant ":Targeting\nRepository" as TR $REPO
+participant "Django ORM" as ORM $ORM
+database "PostgreSQL" as DB $DB
+[-> TS : get_criteria_initial(\nuser, survey_id)
+activate TS
+TS -> TS : _get_owned_survey(\nuser, survey_id)
+TS -> SR : find_by_id(survey_id)
+activate SR
+SR -> ORM : filter(survey_id)\n.first()
+activate ORM
+ORM -> DB : SELECT\nsurveys
+deactivate ORM
+SR --> TS : survey or None
+deactivate SR
+break no survey, not a provider\nor not the owner
+  [<-- TS : SurveyNotFound or\nUnauthorizedAction
+end
+TS -> TR : find_by_survey_id(\nsurvey_id)
+activate TR
+TR -> ORM : filter(survey_id)\n.first()
+activate ORM
+ORM -> DB : SELECT survey_\ntargeting_criteria
+deactivate ORM
+TR --> TS : criteria or None
+deactivate TR
+alt no criteria yet
+  [<-- TS : {}
+else saved criteria
+  TS -> TS : criteria_values(\ncriteria)
+  [<-- TS : values
+end
+deactivate TS
+$legend()
+@enduml
