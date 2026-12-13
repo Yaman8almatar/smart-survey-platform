@@ -1,0 +1,30 @@
+@startuml
+!include head.iuml
+mainframe **sd** UC-01 Email the reset link (2 of 3)
+participant ":AccountEmail\nService" as AES $SERVICE
+participant ":User\nRepository" as UR $REPO
+participant "Django ORM" as ORM $ORM
+database "PostgreSQL" as DB $DB
+participant "Gmail SMTP" as G $EXT
+[-> AES : send_password_reset(\nemail, base_url)
+activate AES
+AES -> UR : find_by_email(email)
+activate UR
+UR -> ORM : filter(email__iexact)\n.first()
+activate ORM
+ORM -> DB : SELECT\nusers
+deactivate ORM
+UR --> AES : user or None
+deactivate UR
+break no user, not active or\nno usable password
+  [<-- AES : return (no email)
+end
+AES -> AES : _claim_slot(\n"password_reset", email)
+break a link was sent in\nthe last 300 s
+  [<-- AES : return (no email)
+end
+AES -> AES : _link(base_url,\n"users:password_reset_\nconfirm", user,\ndefault_token_generator)
+AES -> G : send_mail(subject,\nbody, [user.email])
+deactivate AES
+$legend()
+@enduml

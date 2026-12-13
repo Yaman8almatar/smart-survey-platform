@@ -1,0 +1,32 @@
+@startuml
+!include head.iuml
+mainframe **sd** UC-01 Check the credentials (2 of 2)
+participant ":Authentication\nService" as AS $SERVICE
+participant ":User\nRepository" as UR $REPO
+participant "Django ORM" as ORM $ORM
+database "PostgreSQL" as DB $DB
+[-> AS : authenticate_user(\nemail, password)
+activate AS
+AS -> AS : _normalize_email(email)
+AS -> UR : find_by_email(email)
+activate UR
+UR -> ORM : filter(email__iexact)\n.first()
+activate ORM
+ORM -> DB : SELECT\nusers
+deactivate ORM
+UR --> AS : user or None
+deactivate UR
+AS -> AS : user.check_password(\npassword)
+break no user or wrong password
+  [<-- AS : InvalidCredentials
+end
+break SUSPENDED or DELETED
+  [<-- AS : InvalidCredentials
+end
+break email_verified is false
+  [<-- AS : EmailNotConfirmed
+end
+[<-- AS : user
+deactivate AS
+$legend()
+@enduml

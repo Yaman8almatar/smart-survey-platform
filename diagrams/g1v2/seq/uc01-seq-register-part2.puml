@@ -1,0 +1,57 @@
+@startuml
+!include head.iuml
+mainframe **sd** UC-01 Create the account and profile (2 of 2)
+participant ":Authentication\nService" as AS $SERVICE
+participant ":Profile\nService" as PS $SERVICE
+participant ":User\nRepository" as UR $REPO
+participant ":Profile\nRepository" as PR $REPO
+participant "Django ORM" as ORM $ORM
+database "PostgreSQL" as DB $DB
+[-> AS : register_respondent()
+activate AS
+AS -> PS : validate_profile_data(\nage, gender, region,\ninterests)
+activate PS
+deactivate PS
+break a profile rule is broken
+  [<-- AS : ValidationError
+end
+AS -> UR : email_exists(email)
+activate UR
+UR -> ORM : filter(email__iexact)\n.exists()
+activate ORM
+ORM -> DB : SELECT\nusers
+deactivate ORM
+UR --> AS : exists
+deactivate UR
+break email registered
+  [<-- AS : ValidationError
+end
+AS -> AS : _validate_user_\npassword(password)
+break password too weak
+  [<-- AS : ValidationError
+end
+AS -> AS : user.set_password(\npassword)
+critical transaction.atomic()
+  AS -> UR : save(user)
+  activate UR
+  UR -> ORM : save()
+  activate ORM
+  ORM -> DB : INSERT\nusers
+  deactivate ORM
+  UR --> AS : saved_user
+  deactivate UR
+  AS -> PR : save(profile)
+  activate PR
+  PR -> ORM : save()
+  activate ORM
+  ORM -> DB : INSERT\nrespondent_\nprofiles
+  deactivate ORM
+  deactivate PR
+end
+break IntegrityError\non users_email
+  [<-- AS : ValidationError
+end
+[<-- AS : saved_user
+deactivate AS
+$legend()
+@enduml

@@ -1,0 +1,48 @@
+@startuml
+!include head.iuml
+mainframe **sd** UC-01 Set the new password (3 of 3)
+participant ":AccountEmail\nService" as AES $SERVICE
+participant ":User\nRepository" as UR $REPO
+participant "Django ORM" as ORM $ORM
+database "PostgreSQL" as DB $DB
+[-> AES : reset_password(uidb64,\ntoken, password1,\npassword2)
+activate AES
+AES -> AES : check_password_\nreset_link(uidb64,\ntoken)
+AES -> UR : find_by_id(user_id)
+activate UR
+UR -> ORM : filter(user_id)\n.first()
+activate ORM
+ORM -> DB : SELECT\nusers
+deactivate ORM
+UR --> AES : user or None
+deactivate UR
+break no user, or token used,\nexpired or changed
+  [<-- AES : ValidationError
+end
+break passwords differ or\nvalidate_password fails
+  [<-- AES : ValidationError
+end
+critical transaction.atomic()
+  AES -> AES : user.set_password(\npassword1);\nemail_verified = True
+  AES -> UR : update(user)
+  activate UR
+  UR -> ORM : save()
+  activate ORM
+  ORM -> DB : UPDATE\nusers
+  deactivate ORM
+  deactivate UR
+  AES -> UR : blacklist_refresh_\ntokens(user)
+  activate UR
+  UR -> ORM : OutstandingToken\n.objects.filter(user)
+  activate ORM
+  ORM -> DB : SELECT token_\nblacklist_\noutstandingtoken
+  deactivate ORM
+  UR -> ORM : BlacklistedToken\n.objects.bulk_create(\nignore_conflicts=True)
+  activate ORM
+  ORM -> DB : INSERT token_\nblacklist_\nblacklistedtoken
+  deactivate ORM
+  deactivate UR
+end
+deactivate AES
+$legend()
+@enduml
