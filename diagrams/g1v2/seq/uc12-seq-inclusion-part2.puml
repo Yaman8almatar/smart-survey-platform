@@ -1,0 +1,58 @@
+@startuml
+!include head.iuml
+mainframe **sd** UC-12 Check the owner, the lock and the ids (2 of 3)
+participant ":Quality\nService" as QS $SERVICE
+participant ":Survey\nRepository" as SR $REPO
+participant ":Response\nRepository" as RR $REPO
+participant "Django ORM" as ORM $ORM
+database "PostgreSQL" as DB $DB
+[-> QS : set_response_inclusion()\nor include_all()
+activate QS
+QS -> SR : find_by_id(survey_id)
+activate SR
+SR -> ORM : filter(survey_id)\n.first()
+activate ORM
+ORM -> DB : SELECT\nsurveys
+deactivate ORM
+SR --> QS : survey or None
+deactivate SR
+break not the owner
+  [<-- QS : UnauthorizedAction\nor SurveyNotFound
+end
+QS -> QS : _ensure_results_open(id)
+QS -> RR : find_by_survey_id(\nid).count()
+activate RR
+RR -> ORM : filter().count()
+activate ORM
+ORM -> DB : SELECT\nCOUNT(*)
+deactivate ORM
+RR --> QS : count
+deactivate RR
+break fewer than 5 responses
+  [<-- QS : ValidationError
+end
+alt one response
+  QS -> RR : find_by_number(\nid, n)
+  activate RR
+  RR -> ORM : filter().order_by()\n.values()[n-1:n]
+  activate ORM
+  ORM -> DB : SELECT responses\nOFFSET n-1 LIMIT 1
+  deactivate ORM
+  RR --> QS : {response_id,\nhas_evidence}
+  deactivate RR
+  break no response at n, or exclude\nwithout quality evidence
+    [<-- QS : ResponseNotFound\nor ValidationError
+  end
+else include all
+  QS -> RR : find_excluded_ids_\nby_survey_id(id)
+  activate RR
+  RR -> ORM : filter(is_excluded\n=True).values_list()
+  activate ORM
+  ORM -> DB : SELECT\nresponses
+  deactivate ORM
+  RR --> QS : ids
+  deactivate RR
+end
+deactivate QS
+$legend()
+@enduml

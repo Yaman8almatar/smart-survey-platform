@@ -1,0 +1,52 @@
+@startuml
+!include head.iuml
+mainframe **sd** UC-12 Review response quality (1 of 3)
+actor "Service\nprovider" as P
+participant ":Browser" as B $CLIENT
+participant "analysis.\nresponse_views" as RV $VIEW
+participant ":Survey\nService" as SS $SERVICE
+participant ":ResponseReview\nService" as RS $SERVICE
+participant ":Quality\nService" as QS $SERVICE
+P -> B : Responses
+activate B
+B -> RV : GET .../responses/?show=\n&order=&page=
+activate RV
+RV -> SS : get_provider_survey()
+SS --> RV : survey
+RV -> RS : list_responses(\n..., show, order)
+activate RS
+RS -> QS : evaluate_survey()
+ref over QS : UC-12 Evaluate the\nresponses (2 of 3)
+QS --> RS : evaluation
+alt locked (P-20)
+  RS --> RV : {locked}
+  RV --> B : 200 locked card
+else open
+  ref over RS : UC-12 Read the rows and\nthe answers (3 of 3)
+  RS --> RV : rows, counts
+  deactivate RS
+  RV -> RV : Paginator(rows, 25)
+  RV --> B : 200 page of 25 rows
+end
+deactivate RV
+P -> B : Open response {n}
+B -> RV : GET .../responses/{n}/
+activate RV
+RV -> SS : get_provider_survey()
+RV -> RS : get_response(..., n)
+activate RS
+RS -> QS : evaluate_survey()
+ref over QS : UC-12 Evaluate the\nresponses (2 of 3)
+QS --> RS : evaluation
+ref over RS : UC-12 Read the rows and\nthe answers (3 of 3)
+break n outside 1..total
+  RS --> RV : ResponseNotFound
+  RV --> B : 302 .../responses/
+end
+RS --> RV : verdict, answers
+deactivate RS
+RV --> B : 200 response detail
+deactivate RV
+deactivate B
+$legend()
+@enduml

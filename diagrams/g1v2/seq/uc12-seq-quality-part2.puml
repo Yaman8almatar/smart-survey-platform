@@ -1,0 +1,53 @@
+@startuml
+!include head.iuml
+mainframe **sd** UC-12 Evaluate the responses (2 of 3)
+participant ":Quality\nService" as QS $SERVICE
+participant ":Survey\nRepository" as SR $REPO
+participant ":Response\nRepository" as RR $REPO
+participant ":Quality\nRepository" as QR $REPO
+participant "Django ORM" as ORM $ORM
+database "PostgreSQL" as DB $DB
+[-> QS : evaluate_survey(\nuser, survey_id)
+activate QS
+QS -> SR : find_by_id(survey_id)
+activate SR
+SR -> ORM : filter(survey_id)\n.first()
+activate ORM
+ORM -> DB : SELECT\nsurveys
+deactivate ORM
+SR --> QS : survey or None
+deactivate SR
+break not the owner
+  [<-- QS : UnauthorizedAction\nor SurveyNotFound
+end
+QS -> RR : find_by_survey_id(\nid).count()
+activate RR
+RR -> ORM : filter().count()
+activate ORM
+ORM -> DB : SELECT\nCOUNT(*)
+deactivate ORM
+RR --> QS : count
+deactivate RR
+opt fewer than 5 (P-20)
+  [<-- QS : {locked: True}
+end
+QS -> QR : find_evidence_by_\nsurvey_id(id)
+activate QR
+QR -> ORM : filter(survey_id)\n.values(EVIDENCE_\nFIELDS)
+activate ORM
+ORM -> DB : SELECT responses\nLEFT JOIN\nresponse_quality
+deactivate ORM
+QR --> QS : evidence rows
+QS -> QR : find_answered_\nquestions_by_\nsurvey_id(id)
+QR -> ORM : values_list(\nresponse_id,\nquestion_id, type)
+activate ORM
+ORM -> DB : SELECT answers\nJOIN questions
+deactivate ORM
+QR --> QS : answered
+deactivate QR
+QS -> QS : quality_rules.evaluate(\nrows): status, flags,\nscore, band
+QS -> QS : sort by score; count\nflags and bands
+[<-- QS : evaluation
+deactivate QS
+$legend()
+@enduml

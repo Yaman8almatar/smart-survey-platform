@@ -1,0 +1,39 @@
+@startuml
+!include head.iuml
+mainframe **sd** UC-12 Apply the inclusion (3 of 3)
+participant ":Quality\nService" as QS $SERVICE
+participant ":Response\nRepository" as RR $REPO
+participant "Django ORM" as ORM $ORM
+database "PostgreSQL" as DB $DB
+[-> QS : _apply_inclusion(\nsurvey_id,\nresponse_ids,\nexcluded)
+activate QS
+opt no ids
+  [<-- QS : 0
+end
+critical transaction.atomic()
+  QS -> RR : lock_exclusion_\nstates(id, ids)
+  activate RR
+  RR -> ORM : select_for_update()\n.filter().values_list()
+  activate ORM
+  ORM -> DB : SELECT responses\nFOR UPDATE
+  deactivate ORM
+  RR --> QS : {response_id:\nis_excluded}
+  deactivate RR
+  break an id is not in the survey
+    [<-- QS : ResponseNotFound
+  end
+  QS -> QS : changed = ids whose\nstate differs
+  opt changed
+    QS -> RR : set_excluded(changed,\nexcluded, now or None)
+    activate RR
+    RR -> ORM : filter(response_id__in)\n.update()
+    activate ORM
+    ORM -> DB : UPDATE\nresponses
+    deactivate ORM
+    deactivate RR
+  end
+end
+[<-- QS : len(changed)
+deactivate QS
+$legend()
+@enduml

@@ -1,0 +1,51 @@
+@startuml
+!include head.iuml
+mainframe **sd** UC-12 Read the included answers (3 of 5)
+participant ":Analysis\nService" as AS $SERVICE
+participant ":Analysis\nRepository" as AR $REPO
+participant ":Question\nRepository" as QR $REPO
+participant ":Response\nRepository" as RR $REPO
+participant "Django ORM" as ORM $ORM
+database "PostgreSQL" as DB $DB
+note over AS, DB : after part 2, results open
+activate AS
+AS -> AR : find_included_by_\nsurvey_id(id)
+activate AR
+AR -> ORM : filter(is_excluded\n=False)\n.select_related()
+activate ORM
+ORM -> DB : SELECT sentiment_\nanalysis_results\nJOIN answers
+deactivate ORM
+AR --> AS : sentiment results
+deactivate AR
+AS -> QR : find_by_survey_\nid(id)
+activate QR
+QR -> ORM : filter(survey_id)
+activate ORM
+ORM -> DB : SELECT\nquestions
+deactivate ORM
+QR --> AS : questions (attention\nchecks left out)
+deactivate QR
+AS -> RR : find_included_\nanswers_by_\nsurvey_id(id)
+activate RR
+RR -> ORM : filter(response__\nis_excluded=False)
+activate ORM
+ORM -> DB : SELECT\nanswers
+deactivate ORM
+RR --> AS : answers
+AS -> RR : find_by_survey_\nid(id)
+RR -> ORM : filter(survey_id)
+activate ORM
+ORM -> DB : SELECT\nresponses
+deactivate ORM
+RR --> AS : responses (not\nexcluded kept)
+deactivate RR
+AS -> AS : _filter_groups(\nresponses)
+alt filter_key is a known group (FR-13)
+  AS -> AS : group_filter;\ngroup_by = None
+else group_by given (FR-05)
+  AS -> AS : grouping by gender,\nage or governorate
+end
+AS -> AS : count positive, neutral,\nnegative, failed,\nwaiting, skipped
+deactivate AS
+$legend()
+@enduml
