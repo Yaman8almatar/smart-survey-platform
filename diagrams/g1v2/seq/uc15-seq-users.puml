@@ -1,6 +1,6 @@
 @startuml
 !include head.iuml
-mainframe **sd** UC-15 Manage users (admin suspend, activate, soft delete) (1 of 2)
+mainframe **sd** UC-15 Manage users (1 of 2)
 actor "Admin" as A
 participant ":Browser" as B $CLIENT
 participant "admin_panel.views" as V $VIEW

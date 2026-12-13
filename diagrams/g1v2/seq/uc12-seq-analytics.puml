@@ -1,6 +1,6 @@
 @startuml
 !include head.iuml
-mainframe **sd** UC-12 View analytics (filters, group_by, disclosure) (1 of 5)
+mainframe **sd** UC-12 View analytics (1 of 5)
 actor "Service\nprovider" as P
 participant ":Browser" as B $CLIENT
 participant "analysis.views" as AV $VIEW

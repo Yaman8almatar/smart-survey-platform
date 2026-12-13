@@ -1,6 +1,6 @@
 @startuml
 !include head.iuml
-mainframe **sd** UC-14 Review a survey (admin review queue and approve or reject) (1 of 4)
+mainframe **sd** UC-14 Review a survey (1 of 4)
 actor "Admin" as A
 participant ":Browser" as B $CLIENT
 participant "admin_panel.views" as V $VIEW
