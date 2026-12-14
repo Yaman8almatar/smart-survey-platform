@@ -1,9 +1,12 @@
+import 'package:animations/animations.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/api/api_exception.dart';
 import '../../core/notification_seen_store.dart';
 import '../../theme/tokens.dart';
+import '../../widgets/card_skeleton.dart';
 import '../../widgets/refreshable_list.dart';
+import '../../widgets/state_cross_fade.dart';
 import '../../widgets/state_message.dart';
 import '../answer/answer_repository.dart';
 import '../answer/survey_start_screen.dart';
@@ -283,18 +286,18 @@ class _EligibleSurveysScreenState extends State<EligibleSurveysScreen> {
     );
   }
 
-  /// An answered survey leaves the list, so it reloads on return.
-  Future<void> _openSurvey(EligibleSurvey survey) async {
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => SurveyStartScreen(
-          answerRepository: widget.answerRepository,
-          surveyId: survey.id,
-          onSessionExpired: () =>
-              _openLogin(notice: 'Your session ended. Please log in again.'),
-        ),
-      ),
+  /// M2: the start screen the tapped card grows into.
+  Widget _startScreen(EligibleSurvey survey) {
+    return SurveyStartScreen(
+      answerRepository: widget.answerRepository,
+      surveyId: survey.id,
+      onSessionExpired: () =>
+          _openLogin(notice: 'Your session ended. Please log in again.'),
     );
+  }
+
+  /// An answered survey leaves the list, so it reloads on return.
+  void _onSurveyClosed() {
     if (mounted && (ModalRoute.of(context)?.isCurrent ?? false)) _retry();
   }
 
@@ -328,10 +331,7 @@ class _EligibleSurveysScreenState extends State<EligibleSurveysScreen> {
               final seen = _seen;
               final unseen = loaded == null || seen == null
                   ? 0
-                  : unseenCount(
-                      notificationsFor(loaded, dayOf(_now())),
-                      seen,
-                    );
+                  : unseenCount(notificationsFor(loaded, dayOf(_now())), seen);
               return _NotificationBell(
                 unseen: unseen,
                 onPressed: _loggingOut
@@ -399,109 +399,140 @@ class _EligibleSurveysScreenState extends State<EligibleSurveysScreen> {
           constraints: const BoxConstraints(maxWidth: SsLayout.contentMaxWidth),
           child: FutureBuilder<List<EligibleSurvey>>(
             future: _surveys,
-            builder: (context, snapshot) {
-              if (snapshot.connectionState != ConnectionState.done) {
-                return const Center(child: CircularProgressIndicator());
-              }
-              if (snapshot.hasError) {
-                return RefreshableList(
-                  onRefresh: _refresh,
-                  children: [
-                    StateMessage(
-                      icon: Icons.cloud_off_outlined,
-                      title: 'Could not load surveys',
-                      body: loadErrorText(snapshot.error),
-                      action: FilledButton(
-                        onPressed: _retry,
-                        child: const Text('Try again'),
-                      ),
-                    ),
-                  ],
-                );
-              }
-              final surveys = snapshot.data ?? const <EligibleSurvey>[];
-              if (surveys.isEmpty) {
-                return RefreshableList(
-                  onRefresh: _refresh,
-                  children: [
-                    StateMessage(
-                      title: 'No surveys match your profile yet.',
-                      body:
-                          'New surveys appear here when a provider targets '
-                          'your age, gender and governorate. A complete '
-                          'profile matches more surveys.',
-                      action: Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: OutlinedButton.icon(
-                          onPressed: _openProfile,
-                          icon: const Icon(Icons.account_circle_outlined),
-                          label: const Text('Complete your profile'),
-                        ),
-                      ),
-                    ),
-                  ],
-                );
-              }
-              final visible = _visible(surveys);
-              return RefreshableList(
-                onRefresh: _refresh,
-                children: [
-                  Text(
-                    'Surveys that match you',
-                    style: Theme.of(context).textTheme.displaySmall,
-                  ),
-                  const SizedBox(height: SsSpace.s6),
-                  TextField(
-                    controller: _search,
-                    onChanged: (_) => setState(() {}),
-                    textInputAction: TextInputAction.search,
-                    decoration: const InputDecoration(
-                      hintText: 'Search surveys',
-                      prefixIcon: Icon(Icons.search),
-                    ),
-                  ),
-                  const SizedBox(height: SsSpace.s3),
-                  Wrap(
-                    spacing: SsSpace.s2,
-                    runSpacing: SsSpace.s2,
-                    children: [
-                      for (final filter in _ListFilter.values)
-                        ChoiceChip(
-                          label: Text(filter.label),
-                          selected: _filter == filter,
-                          onSelected: (_) => setState(() => _filter = filter),
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: SsSpace.s6),
-                  if (visible.isEmpty)
-                    StateMessage(
-                      title: 'No surveys match your search.',
-                      action: Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: OutlinedButton(
-                          onPressed: _clearSearch,
-                          child: const Text('Clear search'),
-                        ),
-                      ),
-                    ),
-                  for (final survey in visible) ...[
-                    _SurveyCard(
-                      survey: survey,
-                      today: dayOf(_now()),
-                      onTap: () => _openSurvey(survey),
-                    ),
-                    const SizedBox(height: SsSpace.s4),
-                  ],
-                ],
-              );
-            },
+            builder: (context, snapshot) =>
+                StateCrossFade(child: _body(context, snapshot)),
           ),
         ),
       ),
     );
   }
 
+  /// One keyed child per state, so [StateCrossFade] fades between them.
+  Widget _body(
+    BuildContext context,
+    AsyncSnapshot<List<EligibleSurvey>> snapshot,
+  ) {
+    if (snapshot.connectionState != ConnectionState.done) {
+      return const CardListSkeleton(key: Key('surveys-skeleton'));
+    }
+    if (snapshot.hasError) {
+      return RefreshableList(
+        key: const ValueKey('error'),
+        onRefresh: _refresh,
+        children: [
+          StateMessage(
+            icon: Icons.cloud_off_outlined,
+            title: 'Could not load surveys',
+            body: loadErrorText(snapshot.error),
+            action: FilledButton(
+              onPressed: _retry,
+              child: const Text('Try again'),
+            ),
+          ),
+        ],
+      );
+    }
+    final surveys = snapshot.data ?? const <EligibleSurvey>[];
+    if (surveys.isEmpty) {
+      return RefreshableList(
+        key: const ValueKey('empty'),
+        onRefresh: _refresh,
+        children: [
+          StateMessage(
+            title: 'No surveys match your profile yet.',
+            body:
+                'New surveys appear here when a provider targets '
+                'your age, gender and governorate. A complete '
+                'profile matches more surveys.',
+            action: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: OutlinedButton.icon(
+                onPressed: _openProfile,
+                icon: const Icon(Icons.account_circle_outlined),
+                label: const Text('Complete your profile'),
+              ),
+            ),
+          ),
+        ],
+      );
+    }
+    final visible = _visible(surveys);
+    final duration = SsMotion.of(context, SsMotion.standard);
+    return RefreshableList(
+      key: const ValueKey('content'),
+      onRefresh: _refresh,
+      children: [
+        Text(
+          'Surveys that match you',
+          style: Theme.of(context).textTheme.displaySmall,
+        ),
+        const SizedBox(height: SsSpace.s6),
+        TextField(
+          controller: _search,
+          onChanged: (_) => setState(() {}),
+          textInputAction: TextInputAction.search,
+          decoration: const InputDecoration(
+            hintText: 'Search surveys',
+            prefixIcon: Icon(Icons.search),
+          ),
+        ),
+        const SizedBox(height: SsSpace.s3),
+        Wrap(
+          spacing: SsSpace.s2,
+          runSpacing: SsSpace.s2,
+          children: [
+            for (final filter in _ListFilter.values)
+              ChoiceChip(
+                label: Text(filter.label),
+                selected: _filter == filter,
+                onSelected: (_) => setState(() => _filter = filter),
+              ),
+          ],
+        ),
+        const SizedBox(height: SsSpace.s6),
+        // M3: the results cross-fade and resize when the chip or the search
+        // changes which surveys show; the field and chips stay put.
+        AnimatedSize(
+          duration: duration,
+          curve: SsMotion.standardCurve,
+          alignment: AlignmentDirectional.topCenter,
+          child: AnimatedSwitcher(
+            duration: duration,
+            switchInCurve: SsMotion.standardCurve,
+            switchOutCurve: SsMotion.standardCurve,
+            layoutBuilder: topCenterLayout,
+            child: Column(
+              key: ValueKey(visible.map((survey) => survey.id).join(',')),
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (visible.isEmpty)
+                  StateMessage(
+                    title: 'No surveys match your search.',
+                    action: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: OutlinedButton(
+                        onPressed: _clearSearch,
+                        child: const Text('Clear search'),
+                      ),
+                    ),
+                  ),
+                for (final survey in visible) ...[
+                  _SurveyCard(
+                    key: ValueKey(survey.id),
+                    survey: survey,
+                    today: dayOf(_now()),
+                    openBuilder: () => _startScreen(survey),
+                    onClosed: _onSurveyClosed,
+                  ),
+                  const SizedBox(height: SsSpace.s4),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 /// The body of the "Could not load surveys" state.
@@ -534,11 +565,16 @@ class _NotificationBell extends StatelessWidget {
       child: IconButton(
         tooltip: 'Notifications',
         onPressed: onPressed,
+        // M4: the badge draws its own pill so the whole pill can pop.
         icon: Badge(
           isLabelVisible: unseen > 0,
-          backgroundColor: SsColors.accent,
+          backgroundColor: Colors.transparent,
+          padding: EdgeInsets.zero,
           textColor: SsColors.ink,
-          label: Text(unseen > _maxShown ? '$_maxShown+' : '$unseen'),
+          label: _BadgePop(
+            count: unseen,
+            child: Text(unseen > _maxShown ? '$_maxShown+' : '$unseen'),
+          ),
           child: const Icon(Icons.notifications_outlined),
         ),
       ),
@@ -546,11 +582,47 @@ class _NotificationBell extends StatelessWidget {
   }
 }
 
+/// M4: the unseen badge scales in once each time its count changes.
+class _BadgePop extends StatelessWidget {
+  const _BadgePop({required this.count, required this.child});
+
+  static const double _height = 16;
+
+  final int count;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return TweenAnimationBuilder<double>(
+      key: ValueKey(count),
+      tween: Tween(begin: 0, end: 1),
+      duration: SsMotion.of(context, SsMotion.standard),
+      curve: SsMotion.emphasizedCurve,
+      builder: (context, scale, child) =>
+          Transform.scale(scale: scale, child: child),
+      child: Container(
+        height: _height,
+        constraints: const BoxConstraints(minWidth: _height),
+        padding: const EdgeInsetsDirectional.symmetric(horizontal: SsSpace.s1),
+        alignment: Alignment.center,
+        decoration: const ShapeDecoration(
+          color: SsColors.accent,
+          shape: StadiumBorder(),
+        ),
+        child: child,
+      ),
+    );
+  }
+}
+
+/// M2: the card grows into its start screen and shrinks back on return.
 class _SurveyCard extends StatelessWidget {
   const _SurveyCard({
+    super.key,
     required this.survey,
     required this.today,
-    required this.onTap,
+    required this.openBuilder,
+    required this.onClosed,
   });
 
   static const _months = [
@@ -562,7 +634,12 @@ class _SurveyCard extends StatelessWidget {
 
   /// The phone's day, at midnight.
   final DateTime today;
-  final VoidCallback onTap;
+
+  /// The screen the card opens into.
+  final Widget Function() openBuilder;
+
+  /// Called once the opened screen is popped.
+  final VoidCallback onClosed;
 
   /// " · Closes today", " · Closes tomorrow" or " · Closes 30 Nov" when the
   /// survey has a closing date (FR-11), else ''.
@@ -580,12 +657,26 @@ class _SurveyCard extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final count = survey.questionCount;
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: Semantics(
+    // Not tappable itself: the one InkWell below opens it, so the card stays
+    // one button for screen readers.
+    return OpenContainer<void>(
+      tappable: false,
+      transitionDuration: SsMotion.of(context, SsMotion.standard),
+      closedElevation: 0,
+      openElevation: 0,
+      closedColor: SsColors.surfaceRaised,
+      middleColor: SsColors.surfaceRaised,
+      openColor: SsColors.surface,
+      closedShape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(SsRadius.md)),
+        side: BorderSide(color: SsColors.line),
+      ),
+      onClosed: (_) => onClosed(),
+      openBuilder: (context, _) => openBuilder(),
+      closedBuilder: (context, open) => Semantics(
         button: true,
         child: InkWell(
-          onTap: onTap,
+          onTap: open,
           child: Padding(
             padding: const EdgeInsetsDirectional.all(SsSpace.s4),
             child: Row(

@@ -1,8 +1,41 @@
+import 'package:animations/animations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'tokens.dart';
+
+/// M1: every pushed screen slides on one horizontal shared axis; under
+/// reduced motion the screen appears as it is.
+class SsPageTransitionsBuilder extends PageTransitionsBuilder {
+  const SsPageTransitionsBuilder();
+
+  static const PageTransitionsBuilder _sharedAxis =
+      SharedAxisPageTransitionsBuilder(
+        transitionType: SharedAxisTransitionType.horizontal,
+      );
+
+  @override
+  Duration get transitionDuration => SsMotion.standard;
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) return child;
+    return _sharedAxis.buildTransitions<T>(
+      route,
+      context,
+      animation,
+      secondaryAnimation,
+      child,
+    );
+  }
+}
 
 /// Smart Survey type scale: Readex Pro for display text, IBM Plex Sans for reading text.
 abstract final class SsType {
@@ -102,6 +135,12 @@ abstract final class AppTheme {
       colorScheme: colorScheme,
       scaffoldBackgroundColor: SsColors.surface,
       textTheme: textTheme,
+      pageTransitionsTheme: PageTransitionsTheme(
+        builders: {
+          for (final platform in TargetPlatform.values)
+            platform: const SsPageTransitionsBuilder(),
+        },
+      ),
       appBarTheme: AppBarTheme(
         backgroundColor: SsColors.brandDeep,
         foregroundColor: SsColors.surfaceRaised,
