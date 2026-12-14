@@ -1,3 +1,4 @@
+import 'package:animations/animations.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/api/api_exception.dart';
@@ -283,18 +284,18 @@ class _EligibleSurveysScreenState extends State<EligibleSurveysScreen> {
     );
   }
 
-  /// An answered survey leaves the list, so it reloads on return.
-  Future<void> _openSurvey(EligibleSurvey survey) async {
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => SurveyStartScreen(
-          answerRepository: widget.answerRepository,
-          surveyId: survey.id,
-          onSessionExpired: () =>
-              _openLogin(notice: 'Your session ended. Please log in again.'),
-        ),
-      ),
+  /// M2: the start screen the tapped card grows into.
+  Widget _startScreen(EligibleSurvey survey) {
+    return SurveyStartScreen(
+      answerRepository: widget.answerRepository,
+      surveyId: survey.id,
+      onSessionExpired: () =>
+          _openLogin(notice: 'Your session ended. Please log in again.'),
     );
+  }
+
+  /// An answered survey leaves the list, so it reloads on return.
+  void _onSurveyClosed() {
     if (mounted && (ModalRoute.of(context)?.isCurrent ?? false)) _retry();
   }
 
@@ -328,10 +329,7 @@ class _EligibleSurveysScreenState extends State<EligibleSurveysScreen> {
               final seen = _seen;
               final unseen = loaded == null || seen == null
                   ? 0
-                  : unseenCount(
-                      notificationsFor(loaded, dayOf(_now())),
-                      seen,
-                    );
+                  : unseenCount(notificationsFor(loaded, dayOf(_now())), seen);
               return _NotificationBell(
                 unseen: unseen,
                 onPressed: _loggingOut
@@ -487,9 +485,11 @@ class _EligibleSurveysScreenState extends State<EligibleSurveysScreen> {
                     ),
                   for (final survey in visible) ...[
                     _SurveyCard(
+                      key: ValueKey(survey.id),
                       survey: survey,
                       today: dayOf(_now()),
-                      onTap: () => _openSurvey(survey),
+                      openBuilder: () => _startScreen(survey),
+                      onClosed: _onSurveyClosed,
                     ),
                     const SizedBox(height: SsSpace.s4),
                   ],
@@ -501,7 +501,6 @@ class _EligibleSurveysScreenState extends State<EligibleSurveysScreen> {
       ),
     );
   }
-
 }
 
 /// The body of the "Could not load surveys" state.
@@ -546,11 +545,14 @@ class _NotificationBell extends StatelessWidget {
   }
 }
 
+/// M2: the card grows into its start screen and shrinks back on return.
 class _SurveyCard extends StatelessWidget {
   const _SurveyCard({
+    super.key,
     required this.survey,
     required this.today,
-    required this.onTap,
+    required this.openBuilder,
+    required this.onClosed,
   });
 
   static const _months = [
@@ -562,7 +564,12 @@ class _SurveyCard extends StatelessWidget {
 
   /// The phone's day, at midnight.
   final DateTime today;
-  final VoidCallback onTap;
+
+  /// The screen the card opens into.
+  final Widget Function() openBuilder;
+
+  /// Called once the opened screen is popped.
+  final VoidCallback onClosed;
 
   /// " · Closes today", " · Closes tomorrow" or " · Closes 30 Nov" when the
   /// survey has a closing date (FR-11), else ''.
@@ -580,12 +587,26 @@ class _SurveyCard extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final count = survey.questionCount;
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: Semantics(
+    // Not tappable itself: the one InkWell below opens it, so the card stays
+    // one button for screen readers.
+    return OpenContainer<void>(
+      tappable: false,
+      transitionDuration: SsMotion.of(context, SsMotion.standard),
+      closedElevation: 0,
+      openElevation: 0,
+      closedColor: SsColors.surfaceRaised,
+      middleColor: SsColors.surfaceRaised,
+      openColor: SsColors.surface,
+      closedShape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(SsRadius.md)),
+        side: BorderSide(color: SsColors.line),
+      ),
+      onClosed: (_) => onClosed(),
+      openBuilder: (context, _) => openBuilder(),
+      closedBuilder: (context, open) => Semantics(
         button: true,
         child: InkWell(
-          onTap: onTap,
+          onTap: open,
           child: Padding(
             padding: const EdgeInsetsDirectional.all(SsSpace.s4),
             child: Row(
