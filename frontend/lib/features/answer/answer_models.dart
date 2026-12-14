@@ -1,6 +1,8 @@
-enum QuestionType { choice, rating, text }
+import 'package:flutter/foundation.dart' show setEquals;
 
-/// One choice of a multiple-choice question.
+enum QuestionType { choice, multi, rating, text }
+
+/// One choice of a multiple-choice or multiple-answer question.
 class QuestionOption {
   const QuestionOption({required this.id, required this.text});
 
@@ -29,6 +31,7 @@ class SurveyQuestion {
       text: json['text'] as String,
       type: switch (json['type']) {
         'MULTIPLE_CHOICE' => QuestionType.choice,
+        'MULTI_SELECT' => QuestionType.multi,
         'RATING_SCALE' => QuestionType.rating,
         'OPEN_TEXT' => QuestionType.text,
         final other => throw FormatException('Unknown question type $other'),
@@ -85,13 +88,29 @@ class SurveyDetail {
 
 /// The respondent's answer to one question: exactly one field is set.
 class Answer {
-  const Answer.option(int this.optionId) : rating = null, text = null;
+  const Answer.option(int this.optionId)
+    : optionIds = null,
+      rating = null,
+      text = null;
 
-  const Answer.rating(int this.rating) : optionId = null, text = null;
+  /// FR-17: the ticked options of a multiple-answer question; never empty.
+  const Answer.options(Set<int> this.optionIds)
+    : optionId = null,
+      rating = null,
+      text = null;
 
-  const Answer.text(String this.text) : optionId = null, rating = null;
+  const Answer.rating(int this.rating)
+    : optionId = null,
+      optionIds = null,
+      text = null;
+
+  const Answer.text(String this.text)
+    : optionId = null,
+      optionIds = null,
+      rating = null;
 
   final int? optionId;
+  final Set<int>? optionIds;
   final int? rating;
   final String? text;
 
@@ -99,11 +118,17 @@ class Answer {
   bool operator ==(Object other) =>
       other is Answer &&
       other.optionId == optionId &&
+      setEquals(other.optionIds, optionIds) &&
       other.rating == rating &&
       other.text == text;
 
   @override
-  int get hashCode => Object.hash(optionId, rating, text);
+  int get hashCode => Object.hash(
+    optionId,
+    optionIds == null ? null : Object.hashAll(optionIds!.toList()..sort()),
+    rating,
+    text,
+  );
 }
 
 /// The 200 body of `GET /surveys/{id}/draft/`: answers saved but not sent.
@@ -135,6 +160,10 @@ class SurveyDraft {
   static Answer? _answerFrom(Map<String, dynamic> row) {
     final optionId = row['selected_option_id'] as int?;
     if (optionId != null) return Answer.option(optionId);
+    final optionIds = row['selected_option_ids'] as List?;
+    if (optionIds != null && optionIds.isNotEmpty) {
+      return Answer.options({for (final id in optionIds) id as int});
+    }
     final rating = row['rating_value'] as int?;
     if (rating != null) return Answer.rating(rating);
     final text = row['answer_value'] as String?;
@@ -157,6 +186,15 @@ class SurveyDraft {
       if (answer == null) continue;
       final optionId = answer.optionId;
       if (optionId != null && !question.options.any((o) => o.id == optionId)) {
+        continue;
+      }
+      final optionIds = answer.optionIds;
+      if (optionIds != null) {
+        final still = {
+          for (final id in optionIds)
+            if (question.options.any((o) => o.id == id)) id,
+        };
+        if (still.isNotEmpty) kept[question.id] = Answer.options(still);
         continue;
       }
       kept[question.id] = answer;

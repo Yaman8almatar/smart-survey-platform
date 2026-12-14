@@ -29,6 +29,7 @@ from core.enums import AccountStatus, Gender, QuestionType, SurveyStatus, UserTy
 from core.exceptions import UnauthorizedAction
 from services.admin_service import AdminService
 from services.analysis_service import AnalysisService
+from services.completion_service import CompletionService
 from services.profile_service import ProfileService
 from services.quality_service import QualityService
 from services.question_service import QuestionService
@@ -52,6 +53,7 @@ SERVICES = {
     for service in (
         AdminService,
         AnalysisService,
+        CompletionService,
         ProfileService,
         QualityService,
         QuestionService,
@@ -72,12 +74,14 @@ MATRIX = {
     "AdminService.delete_account": (ADMIN, lambda w: (w.respondent.user_id,)),
     "AdminService.list_users": (ADMIN, lambda w: ()),
     "AdminService.list_user_management_items": (ADMIN, lambda w: ()),
+    "AdminService.get_overview_counts": (ADMIN, lambda w: ()),
     "AdminService.generate_system_report": (
         ADMIN,
         lambda w: (date(2026, 1, 1), date(2026, 12, 31)),
     ),
     "AnalysisService.retry_failed": (PROVIDER, lambda w: (w.published,)),
     "AnalysisService.get_survey_results": (PROVIDER, lambda w: (w.published,)),
+    "CompletionService.get_completion": (PROVIDER, lambda w: (w.published,)),
     "ProfileService.get_profile": (RESPONDENT, lambda w: ()),
     "ProfileService.update_profile": (
         RESPONDENT,
@@ -102,6 +106,7 @@ MATRIX = {
         lambda w: (w.draft_question, "Renamed", False, 0),
     ),
     "QuestionService.delete_question": (PROVIDER, lambda w: (w.draft_question,)),
+    "QuestionService.move_question": (PROVIDER, lambda w: (w.draft_question, "down")),
     "QuestionService.get_response_form_questions": (RESPONDENT, lambda w: (w.published,)),
     "QuestionService.get_response_form": (RESPONDENT, lambda w: (w.published,)),
     "QuestionService.get_survey_question_rows": (PROVIDER, lambda w: (w.draft,)),
@@ -131,7 +136,12 @@ MATRIX = {
     "SurveyService.list_provider_surveys": (PROVIDER, lambda w: ()),
     "SurveyService.get_provider_survey": (PROVIDER, lambda w: (w.published,)),
     "SurveyService.list_provider_survey_items": (PROVIDER, lambda w: ()),
+    "SurveyService.count_provider_surveys_by_status": (PROVIDER, lambda w: ()),
     "SurveyService.get_eligible_survey_items": (RESPONDENT, lambda w: ()),
+    "SurveyService.get_invitation": (PROVIDER, lambda w: (w.published,)),
+    "SurveyService.resolve_invitation": (RESPONDENT, lambda w: ("no-such-token",)),
+    "SurveyService.copy_survey": (PROVIDER, lambda w: (w.published,)),
+    "SurveyService.create_from_template": (PROVIDER, lambda w: ("course-feedback",)),
     "TargetingService.save_criteria": (PROVIDER, lambda w: (w.draft,)),
     "TargetingService.reach": (PROVIDER, lambda w: (w.draft,)),
     "TargetingService.get_criteria_initial": (PROVIDER, lambda w: (w.draft,)),

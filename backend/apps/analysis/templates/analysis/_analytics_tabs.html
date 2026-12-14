@@ -1,0 +1,33 @@
+{# TASK-78: the analytics sections. On the analytics page (in_page) the first four are Bootstrap tabs; elsewhere every tab is a link, with active current. #}
+<nav class="analytics-tabs" aria-label="Analytics sections">
+    {% if in_page %}
+        <ul role="tablist">
+            <li role="presentation">
+                <button type="button" role="tab" data-bs-toggle="tab" class="analytics-tab{% if active == 'overview' %} active{% endif %}" data-bs-target="#tab-pane-overview" id="tab-overview" aria-controls="tab-pane-overview" aria-selected="{% if active == 'overview' %}true{% else %}false{% endif %}" data-tab-name="overview">Overview</button>
+            </li>
+            {% if quality %}
+                <li role="presentation">
+                    <button type="button" role="tab" data-bs-toggle="tab" class="analytics-tab{% if active == 'quality' %} active{% endif %}" data-bs-target="#tab-pane-quality" id="tab-quality" aria-controls="tab-pane-quality" aria-selected="{% if active == 'quality' %}true{% else %}false{% endif %}" data-tab-name="quality">Quality{% if quality.flagged_included > 0 %} <span class="analytics-tab__count">{{ quality.flagged_included }}</span><span class="visually-hidden"> flagged responses still included</span>{% endif %}</button>
+                </li>
+            {% endif %}
+            <li role="presentation">
+                <button type="button" role="tab" data-bs-toggle="tab" class="analytics-tab{% if active == 'sentiment' %} active{% endif %}" data-bs-target="#tab-pane-sentiment" id="tab-sentiment" aria-controls="tab-pane-sentiment" aria-selected="{% if active == 'sentiment' %}true{% else %}false{% endif %}" data-tab-name="sentiment">Sentiment</button>
+            </li>
+            {% if has_responses %}
+                <li role="presentation">
+                    <button type="button" role="tab" data-bs-toggle="tab" class="analytics-tab{% if active == 'questions' %} active{% endif %}" data-bs-target="#tab-pane-questions" id="tab-questions" aria-controls="tab-pane-questions" aria-selected="{% if active == 'questions' %}true{% else %}false{% endif %}" data-tab-name="questions">Questions</button>
+                </li>
+            {% endif %}
+        </ul>
+        <a class="analytics-tab" href="{% url 'analysis:response_list' survey.id %}">Responses</a>
+    {% else %}
+        {% url 'analysis:analytics_dashboard' survey.id as analytics_url %}
+        <ul>
+            <li><a class="analytics-tab" href="{{ analytics_url }}#overview">Overview</a></li>
+            <li><a class="analytics-tab" href="{{ analytics_url }}#quality">Quality</a></li>
+            <li><a class="analytics-tab" href="{{ analytics_url }}#sentiment">Sentiment</a></li>
+            <li><a class="analytics-tab" href="{{ analytics_url }}#questions">Questions</a></li>
+            <li><a class="analytics-tab" href="{% url 'analysis:response_list' survey.id %}"{% if active == "responses" %} aria-current="page"{% endif %}>Responses</a></li>
+        </ul>
+    {% endif %}
+</nav>

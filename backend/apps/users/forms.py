@@ -46,7 +46,7 @@ class RespondentRegistrationForm(BootstrapFormMixin, forms.Form):
     email = forms.EmailField()
     password = forms.CharField(widget=forms.PasswordInput)
     confirm_password = forms.CharField(widget=forms.PasswordInput)
-    age = forms.IntegerField(min_value=1, max_value=120)
+    age = forms.IntegerField(min_value=1, max_value=120, widget=forms.TextInput(attrs={"inputmode": "numeric", "pattern": "[0-9]*"}))
     gender = forms.ChoiceField(
         choices=[
             (Gender.MALE, Gender.MALE.label),

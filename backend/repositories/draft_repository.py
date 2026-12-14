@@ -22,3 +22,11 @@ class DraftRepository:
             survey_id=survey_id,
             respondent_id=respondent_id,
         ).delete()
+
+    def find_completion_rows_by_survey_id(self, survey_id):
+        """Return respondent_id, answers, timings and updated_at of every draft of a survey, in one query."""
+        return list(
+            ResponseDraft.objects.filter(survey_id=survey_id).values(
+                "respondent_id", "answers", "timings", "updated_at"
+            )
+        )

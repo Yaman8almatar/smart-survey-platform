@@ -43,6 +43,7 @@ class QuestionType(models.TextChoices):
     MULTIPLE_CHOICE = "MULTIPLE_CHOICE", "Multiple Choice"
     RATING_SCALE = "RATING_SCALE", "Rating Scale"
     OPEN_TEXT = "OPEN_TEXT", "Open Text"
+    MULTI_SELECT = "MULTI_SELECT", "Multi Select"
 
 
 # Sentence-case display labels for web pages. QuestionType's own labels stay
@@ -52,6 +53,7 @@ QUESTION_TYPE_LABELS = {
     QuestionType.MULTIPLE_CHOICE: "Multiple choice",
     QuestionType.RATING_SCALE: "Rating scale",
     QuestionType.OPEN_TEXT: "Open text",
+    QuestionType.MULTI_SELECT: "Multiple answers",
 }
 
 

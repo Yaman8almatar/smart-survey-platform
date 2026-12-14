@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'features/answer/answer_repository.dart';
 import 'features/auth/auth_repository.dart';
 import 'features/auth/login_screen.dart';
+import 'features/invitations/invitation_repository.dart';
 import 'features/profile/profile_repository.dart';
 import 'features/surveys/eligible_surveys_screen.dart';
 import 'features/surveys/surveys_repository.dart';
@@ -16,12 +17,16 @@ class SmartSurveyApp extends StatelessWidget {
     required this.surveysRepository,
     required this.profileRepository,
     required this.answerRepository,
+    this.invitationRepository,
   });
 
   final AuthRepository authRepository;
   final SurveysRepository surveysRepository;
   final ProfileRepository profileRepository;
   final AnswerRepository answerRepository;
+
+  /// FR-10: null means no invitation behaviour.
+  final InvitationRepository? invitationRepository;
 
   @override
   Widget build(BuildContext context) {
@@ -34,6 +39,7 @@ class SmartSurveyApp extends StatelessWidget {
         surveysRepository: surveysRepository,
         profileRepository: profileRepository,
         answerRepository: answerRepository,
+        invitationRepository: invitationRepository,
       ),
     );
   }
@@ -47,12 +53,16 @@ class AuthGate extends StatefulWidget {
     required this.surveysRepository,
     required this.profileRepository,
     required this.answerRepository,
+    this.invitationRepository,
   });
 
   final AuthRepository authRepository;
   final SurveysRepository surveysRepository;
   final ProfileRepository profileRepository;
   final AnswerRepository answerRepository;
+
+  /// FR-10: null means no invitation behaviour.
+  final InvitationRepository? invitationRepository;
 
   @override
   State<AuthGate> createState() => _AuthGateState();
@@ -71,6 +81,7 @@ class _AuthGateState extends State<AuthGate> {
           surveysRepository: widget.surveysRepository,
           profileRepository: widget.profileRepository,
           answerRepository: widget.answerRepository,
+          invitationRepository: widget.invitationRepository,
           user: user,
         );
       } on Exception {
@@ -82,6 +93,7 @@ class _AuthGateState extends State<AuthGate> {
       surveysRepository: widget.surveysRepository,
       profileRepository: widget.profileRepository,
       answerRepository: widget.answerRepository,
+      invitationRepository: widget.invitationRepository,
     );
   }
 

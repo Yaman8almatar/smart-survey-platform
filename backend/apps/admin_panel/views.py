@@ -1,7 +1,11 @@
 from datetime import date, timedelta
+from urllib.parse import urlencode
 
 from django.contrib import messages
+from django.core.paginator import Paginator
 from django.shortcuts import redirect, render
+from django.urls import reverse
+from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from apps.surveys.views import publish_summary_context
@@ -12,17 +16,25 @@ from services.survey_review_service import SurveyReviewService
 
 
 def admin_dashboard(request):
-    """Render administrator quick actions after role validation."""
+    """Render the admin overview: linked figures and the oldest surveys waiting for review."""
     response = _redirect_if_not_admin(request)
     if response:
         return response
 
-    pending_count = SurveyReviewService().count_pending(request.user)
+    review_service = SurveyReviewService()
     return render(
         request,
         "admin_panel/admin_dashboard.html",
-        {"pending_count": pending_count},
+        {
+            "pending_count": review_service.count_pending(request.user),
+            "pending_rows": review_service.list_pending(request.user)[:OVERVIEW_PENDING_ROWS],
+            "counts": AdminService().get_overview_counts(request.user),
+        },
     )
+
+
+# The admin overview lists this many of the oldest surveys waiting for review.
+OVERVIEW_PENDING_ROWS = 5
 
 
 def review_queue(request):
@@ -104,23 +116,57 @@ def user_management(request):
     if response:
         return response
 
-    admin_service = AdminService()
-
     if request.method == "POST":
         _process_account_action(request)
-        return redirect("admin_panel:user_management")
+        return _redirect_to_user_page(request.POST)
+
+    query = request.GET.get("q", "").strip()
+    user_type = _choice_or_none(request.GET.get("type"), UserType)
+    account_status = _choice_or_none(request.GET.get("status"), AccountStatus)
 
     try:
-        users = _user_rows(admin_service.list_user_management_items(request.user))
+        items = AdminService().list_user_management_items(
+            request.user, query=query, user_type=user_type, account_status=account_status
+        )
     except SmartSurveyException as error:
         messages.error(request, str(error), extra_tags="danger")
-        users = []
+        items = []
+
+    page_obj = Paginator(items, USERS_PER_PAGE).get_page(request.GET.get("page"))
+    filters = {"q": query, "type": user_type or "", "status": account_status or ""}
+    filter_query = urlencode({key: value for key, value in filters.items() if value})
 
     return render(
         request,
         "admin_panel/user_management.html",
-        {"users": users},
+        {
+            "users": _user_rows(page_obj.object_list),
+            "page_obj": page_obj,
+            "total_count": page_obj.paginator.count,
+            "filters": filters,
+            "filter_query": filter_query,
+            "role_choices": [(value, USER_TYPE_LABELS[value]) for value in UserType],
+            "status_choices": AccountStatus.choices,
+        },
     )
+
+
+USERS_PER_PAGE = 25
+# The only names an account action carries back to the filtered list.
+USER_PAGE_PARAMS = ("q", "type", "status", "page")
+
+
+def _choice_or_none(value, choices):
+    """Return the value when it is one of the enum's values, otherwise None."""
+    return value if value in choices.values else None
+
+
+def _redirect_to_user_page(data):
+    """Rebuild the filtered user page URL from the four known parameters only."""
+    url = reverse("admin_panel:user_management")
+    params = {name: data.get(name, "") for name in USER_PAGE_PARAMS}
+    query = urlencode({name: value for name, value in params.items() if value})
+    return redirect(f"{url}?{query}" if query else url)
 
 
 def _process_account_action(request):
@@ -181,7 +227,7 @@ def _redirect_if_not_admin(request):
 
     if request.user.user_type != UserType.ADMIN:
         messages.error(request, "Access denied.", extra_tags="danger")
-        return redirect("users:login")
+        return redirect("home")
 
     return None
 
@@ -248,7 +294,7 @@ def _parse_date(value):
 def _report_date_range(date_from, date_to):
     """Return the requested or default system report date range."""
     if not date_from and not date_to:
-        date_to_value = date.today()
+        date_to_value = timezone.localdate()
         return date_to_value - timedelta(days=30), date_to_value
 
     return _parse_date(date_from), _parse_date(date_to)

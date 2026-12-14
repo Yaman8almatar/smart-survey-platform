@@ -147,7 +147,7 @@ def _no_criteria(provider):
         (
             _one_option,
             ValidationError,
-            "^Multiple-choice questions need at least two options before publishing.$",
+            "^Multiple-choice and multiple-answer questions need at least two options before publishing.$",
         ),
         (_no_criteria, TargetingCriteriaNotFound, "^Survey targeting criteria is required.$"),
     ],

@@ -19,6 +19,16 @@ class QuestionRepository:
         """Return questions belonging to a survey."""
         return Question.objects.filter(survey_id=survey_id)
 
+    def lock_by_survey_id(self, survey_id):
+        """Return a survey's questions locked for update (call inside a transaction)."""
+        return list(Question.objects.select_for_update().filter(survey_id=survey_id))
+
+    def renumber(self, questions):
+        """Save order_index 0, 1, 2... in the given order of questions."""
+        for index, question in enumerate(questions):
+            question.order_index = index
+        Question.objects.bulk_update(questions, ["order_index"])
+
     def find_by_survey_id_with_options(self, survey_id):
         """Return questions belonging to a survey with options prefetched."""
         return Question.objects.filter(survey_id=survey_id).prefetch_related(

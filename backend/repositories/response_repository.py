@@ -1,11 +1,21 @@
-from django.db.models import Count
+from django.db.models import Count, Prefetch
 from django.db.models.functions import TruncDate
 
-from apps.core.models import Answer, Response
+from apps.core.models import Answer, AnswerSelection, Response
 from repositories.date_ranges import aware_day_range
 
 # FR-09: a response's number is its position in this order; "Response 1" came first.
 RESPONSE_NUMBER_ORDER = ("submitted_at", "response_id")
+
+
+def _selections_prefetch():
+    """Prefetch an answer's ticked options (FR-17) in the options' stored order, in one query."""
+    return Prefetch(
+        "selections",
+        queryset=AnswerSelection.objects.select_related("option").order_by(
+            "option__order_index", "option_id"
+        ),
+    )
 
 
 class ResponseRepository:
@@ -30,6 +40,30 @@ class ResponseRepository:
     def count_submitted_for_survey(self, survey_id):
         """Return how many responses were submitted for a survey, excluded ones too (P-08)."""
         return Response.objects.filter(survey_id=survey_id).count()
+
+    def count_by_survey_ids(self, survey_ids):
+        """Return {survey_id: count} of all responses, excluded ones too, in one grouped query.
+
+        Counts as count_submitted_for_survey does; a survey without responses is absent.
+        """
+        survey_ids = list(survey_ids)
+        if not survey_ids:
+            return {}
+        rows = (
+            Response.objects.filter(survey_id__in=survey_ids)
+            .values("survey_id")
+            .annotate(count=Count("response_id"))
+            .order_by()
+        )
+        return {row["survey_id"]: row["count"] for row in rows}
+
+    def find_completion_rows_by_survey_id(self, survey_id):
+        """Return started_at, submitted_at and is_excluded of every response of a survey, in one query."""
+        return list(
+            Response.objects.filter(survey_id=survey_id).values(
+                "started_at", "submitted_at", "is_excluded"
+            )
+        )
 
     def count_included_by_survey_id(self, survey_id):
         """Return how many responses of a survey the provider has not excluded."""
@@ -106,21 +140,32 @@ class ResponseRepository:
         answer.save()
         return answer
 
+    def save_selections(self, answer, options):
+        """Persist the ticked options of a saved multiple-answer answer (FR-17), in one insert."""
+        return AnswerSelection.objects.bulk_create(
+            AnswerSelection(answer=answer, option=option) for option in options
+        )
+
     def find_answers_by_response_id(self, response_id):
         """Return answers belonging to one response."""
         return Answer.objects.filter(response_id=response_id)
 
     def find_answers_with_options_by_response_id(self, response_id):
-        """Return the answers of one response with their selected option, in one query."""
+        """Return the answers of one response with their selected option and ticked options."""
         return list(
-            Answer.objects.filter(response_id=response_id).select_related("selected_option")
+            Answer.objects.filter(response_id=response_id)
+            .select_related("selected_option")
+            .prefetch_related(_selections_prefetch())
         )
 
     def find_answers_by_survey_id(self, survey_id):
         """Return answers submitted for a survey."""
-        return Answer.objects.filter(
-            response__survey_id=survey_id,
-        ).select_related("question", "selected_option")
+        return (
+            Answer.objects.filter(response__survey_id=survey_id)
+            .select_related("question", "selected_option")
+            .prefetch_related(_selections_prefetch())
+            .order_by("response__submitted_at", "response_id", "answer_id")
+        )
 
     def find_included_answers_by_survey_id(self, survey_id):
         """Return the answers of a survey's responses that the provider has not excluded."""

@@ -1,11 +1,11 @@
-# STATUS — 2026-11-28
-Branch: docs/g1-plantuml-diagrams
-Task: TASK-61 — commit the Graduation 1 report diagrams (47 PlantUML sources, PNGs, three charts) under diagrams/g1/ (issue #107)
-Done: diagrams/g1/ added exactly as extracted; SHA-256 check 101 files, no mismatch, missing or unlisted file;
-  diagrams/README.md gains the "Graduation 1 report figures" section pointing to g1/.
-Changes: 2 modified, 102 new, 0 deleted — diagrams/g1/, diagrams/README.md, planning/STATUS.md
-Tests: skipped (no code changes); full suites run in CI
-Check: System check identified no issues (0 silenced).
-Committed: yes, in the TASK-61 change commit (start commit 923e03c)
+# STATUS — 2026-12-03
+Branch: feat/t3-nfr01-timing
+Task: TASK-83 — T-3: measure NFR-01 (API response time) on the demo machine (issue #37)
+Done: new command measure_api_timing times the 12 respondent API rows (+4 informational web pages) inside one rolled-back
+  transaction; laptop run (30 runs): NFR-01: 360 of 360 API requests (100.0%) answered within 2,000 ms; target 95%: MET.
+Changes: 2 modified, 4 new, 0 deleted — backend/apps/core/management/commands/measure_api_timing.py, backend/tests/commands/test_measure_api_timing.py, evaluation/results/nfr01/, README.md, planning/STATUS.md
+Tests: test_measure_api_timing.py 7 passed; whole suite once 2032 passed (2025 before + 7 new); full suites run in CI
+Check: OK (System check identified no issues); makemigrations --check: No changes detected
+Committed: yes (start 6157caa; feat commit on this branch)
 Open questions: none
-Next: advisor checks the diff against his package; Yaman approves and squash-merges into develop
+Next: review and merge the TASK-83 PR into develop

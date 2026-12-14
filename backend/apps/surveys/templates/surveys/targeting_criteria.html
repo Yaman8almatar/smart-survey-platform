@@ -15,6 +15,8 @@
             </div>
         </div>
 
+        {% if draft_steps %}{% include "surveys/_draft_steps.html" %}{% endif %}
+
         <div class="row g-4 align-items-start">
             <!-- Reach card (W-03): first in the DOM so it sits above the form below 992 px -->
             <div class="col-lg-4 order-lg-2 reach-column">
@@ -183,7 +185,7 @@
                                     </a>
                                     <button class="btn btn-primary" type="submit">
                                         <i class="bi bi-check2 me-1" aria-hidden="true"></i>
-                                        Save targeting
+                                        Save and continue
                                     </button>
                                 </div>
                             </div>

@@ -10,7 +10,12 @@ from statistics import median
 from services import quality_rules
 
 # Basis: team convention (DESIGN-FR08 choice 2): seconds a respondent needs per question type.
-SECONDS_PER_QUESTION = {"MULTIPLE_CHOICE": 10, "RATING_SCALE": 8, "OPEN_TEXT": 40}
+SECONDS_PER_QUESTION = {
+    "MULTIPLE_CHOICE": 10,
+    "RATING_SCALE": 8,
+    "OPEN_TEXT": 40,
+    "MULTI_SELECT": 12,
+}
 
 # The same bar as the relative speed index: a median of fewer responses is too unstable.
 MIN_VALID_RESPONSES = quality_rules.RSI_MIN_RESPONSES

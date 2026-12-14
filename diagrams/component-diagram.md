@@ -15,7 +15,7 @@ The deployed parts of the platform and the interfaces between them. Two processe
 process answers HTTP requests, and the analysis worker (T-9) labels open-text answers outside any request, so a
 submit no longer waits for the model (K-02). The sentiment model runs on the laptop's CPU (FR-05, P-11); the
 Hugging Face route is an optional fallback that is off by default. This diagram replaces the architecture slide of
-Seminar 1 (Iteration 0), which shows Django 4.2 and the sentiment model as an external API behind `HuggingFaceClient`.
+Seminar 1 (Inception phase), which shows Django 4.2 and the sentiment model as an external API behind `HuggingFaceClient`.
 
 ```mermaid
 flowchart TB

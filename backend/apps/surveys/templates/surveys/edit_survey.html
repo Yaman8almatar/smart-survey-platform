@@ -13,6 +13,8 @@
             </div>
         </div>
 
+        {% if draft_steps %}{% include "surveys/_draft_steps.html" %}{% endif %}
+
         <div class="row justify-content-center">
             <div class="col-lg-7">
                 <!-- Survey form -->
@@ -126,7 +128,7 @@
                                 </a>
                                 <button class="btn btn-primary" type="submit">
                                     <i class="bi bi-check2-circle me-1"></i>
-                                    Save changes
+                                    Save and continue
                                 </button>
                             </div>
                         </form>

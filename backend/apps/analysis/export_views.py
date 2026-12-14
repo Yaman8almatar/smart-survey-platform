@@ -17,7 +17,7 @@ from services import quality_rules
 from services.response_review_service import ResponseReviewService
 
 from .response_views import BAND_NAMES, FLAG_NAMES, SENTIMENT_NAMES
-from .views import QUALITY_FLAG_ORDER, _redirect_if_unauthenticated
+from .views import QUALITY_FLAG_ORDER, _provider_home, _redirect_if_unauthenticated
 
 # A spreadsheet runs a cell that starts with one of these as a formula (CSV injection).
 FORMULA_STARTS = ("=", "+", "-", "@", "\t", "\r")
@@ -71,7 +71,7 @@ def _export_table_or_redirect(request, survey_id):
         result = ResponseReviewService().export_responses(request.user, survey_id)
     except SmartSurveyException as error:
         messages.error(request, str(error), extra_tags="danger")
-        return None, redirect("surveys:provider_dashboard")
+        return None, _provider_home(request)
     if result["locked"]:
         # The list page shows the locked card.
         return None, redirect("analysis:response_list", survey_id)

@@ -5,139 +5,101 @@
     <div class="container">
         <div class="page-header">
             <div>
-                <div class="page-kicker">Provider workspace</div>
-                <h1>Survey dashboard</h1>
-                <p class="section-subtitle mb-0">
-                    Review survey activity and continue building your drafts.
-                </p>
+                <h1>Overview</h1>
+                <p class="section-subtitle mb-0">Your surveys at a glance.</p>
             </div>
             <div class="page-actions">
-                <a
-                    class="btn btn-outline-secondary"
-                    href="{% url 'surveys:survey_list' %}"
-                >
-                    <i class="bi bi-list-check me-1"></i>
-                    My surveys
-                </a>
                 <a class="btn btn-primary" href="{% url 'surveys:create_survey' %}">
-                    <i class="bi bi-plus-circle me-1"></i>
-                    Create survey
+                    <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>
+                    New survey
                 </a>
             </div>
         </div>
 
-        <!-- Dashboard cards -->
+        <!-- Figures: each opens the survey list filtered by its status -->
+        {% url 'surveys:survey_list' as list_url %}
         <div class="row g-3 mb-4">
             <div class="col-sm-6 col-lg-4">
-                <div class="metric-card">
+                <a class="metric-card metric-link" href="{{ list_url }}">
                     <span>Total surveys</span>
                     <strong>{{ metrics.total }}</strong>
-                </div>
+                </a>
             </div>
             <div class="col-sm-6 col-lg-4">
-                <div class="metric-card">
+                <a class="metric-card metric-link" href="{{ list_url }}?status=DRAFT">
                     <span>Draft</span>
                     <strong>{{ metrics.draft }}</strong>
-                </div>
+                </a>
             </div>
             <div class="col-sm-6 col-lg-4">
-                <div class="metric-card">
+                <a class="metric-card metric-link" href="{{ list_url }}?status=PENDING_REVIEW">
                     <span>Pending review</span>
                     <strong>{{ metrics.pending }}</strong>
-                </div>
+                </a>
             </div>
             <div class="col-sm-6 col-lg-4">
-                <div class="metric-card">
+                <a class="metric-card metric-link" href="{{ list_url }}?status=PUBLISHED">
                     <span>Published</span>
                     <strong>{{ metrics.published }}</strong>
-                </div>
+                </a>
             </div>
             <div class="col-sm-6 col-lg-4">
-                <div class="metric-card">
+                <a class="metric-card metric-link" href="{{ list_url }}?status=PAUSED">
                     <span>Paused</span>
                     <strong>{{ metrics.paused }}</strong>
-                </div>
+                </a>
             </div>
             <div class="col-sm-6 col-lg-4">
-                <div class="metric-card">
+                <a class="metric-card metric-link" href="{{ list_url }}?status=CLOSED">
                     <span>Closed</span>
                     <strong>{{ metrics.closed }}</strong>
-                </div>
+                </a>
             </div>
         </div>
 
-        <!-- Recent surveys -->
-        <div class="card table-card">
-            <div class="card-body">
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h2 class="section-title mb-0">Recent surveys</h2>
-                    <a
-                        href="{% url 'surveys:create_survey' %}"
-                        class="btn btn-sm btn-primary"
-                    >
-                        <i class="bi bi-plus-circle me-1"></i>
-                        New survey
-                    </a>
-                </div>
+        <div class="overview-grid">
+            <section class="overview-panel" aria-labelledby="attention-title">
+                <h2 class="section-title" id="attention-title">Needs attention</h2>
+                {% if attention %}
+                    <ul class="overview-list">
+                        {% for item in attention %}
+                            <li class="overview-row">
+                                <a class="overview-row__title" href="{{ item.survey.open_url }}" dir="auto">{{ item.survey.title }}</a>
+                                {% if item.kind == "returned" %}
+                                    <span class="item-subtitle overview-row__note" dir="auto">Changes requested: {{ item.survey.rejection_reason }}</span>
+                                {% else %}
+                                    <span class="item-subtitle overview-row__note">Closes on {{ item.survey.closes_on|date:"j M Y" }}</span>
+                                {% endif %}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="overview-empty">Nothing needs your attention.</p>
+                {% endif %}
+            </section>
 
+            <section class="overview-panel" aria-labelledby="recent-title">
+                <h2 class="section-title" id="recent-title">Recent surveys</h2>
                 {% if recent_surveys %}
-                    <div class="list-group list-group-flush">
+                    <ul class="survey-rows survey-rows--compact">
                         {% for survey in recent_surveys %}
-                            {% url 'surveys:manage_questions' survey.id as questions_url %}
-                            {% url 'surveys:targeting_criteria' survey.id as targeting_url %}
-                            {% url 'analysis:analytics_dashboard' survey.id as analytics_url %}
-                            <div class="list-group-item px-0">
-                                <div
-                                    class="d-flex flex-column flex-lg-row justify-content-between gap-3"
-                                >
-                                    <div>
-                                        <h3 class="item-title">{{ survey.title }}</h3>
-                                        <p class="item-subtitle mb-0">
-                                            {{ survey.description|default:"No description" }}
-                                        </p>
-                                    </div>
-                                    <div class="text-lg-end">
-                                        <span class="badge {{ survey.status_badge }} mb-2">
-                                            {{ survey.status_label }}
-                                        </span>
-                                        <div class="action-group justify-content-lg-end">
-                                            {% if survey.can_manage_questions %}
-                                                <a
-                                                    class="btn btn-sm btn-outline-secondary"
-                                                    href="{{ questions_url }}"
-                                                >
-                                                    <i class="bi bi-ui-checks-grid me-1"></i>
-                                                    Manage questions
-                                                </a>
-                                            {% endif %}
-                                            {% if survey.can_manage_targeting %}
-                                                <a
-                                                    class="btn btn-sm btn-outline-secondary"
-                                                    href="{{ targeting_url }}"
-                                                >
-                                                    <i class="bi bi-bullseye me-1"></i>
-                                                    Targeting criteria
-                                                </a>
-                                            {% endif %}
-                                            {% if survey.can_view_analytics %}
-                                                <a
-                                                    class="btn btn-sm btn-outline-primary"
-                                                    href="{{ analytics_url }}"
-                                                >
-                                                    <i class="bi bi-bar-chart-line me-1"></i>
-                                                    Analytics
-                                                </a>
-                                            {% endif %}
-                                        </div>
+                            <li class="survey-row survey-row--compact">
+                                {% include "surveys/_survey_ring_cell.html" %}
+                                <div class="survey-row__main">
+                                    <div class="survey-row__heading">
+                                        <a class="survey-row__title" href="{{ survey.open_url }}" dir="auto">{{ survey.title }}</a>
+                                        <span class="badge {{ survey.status_badge }}">{{ survey.status_label }}</span>
                                     </div>
                                 </div>
-                            </div>
+                                <div class="survey-row__date">Created {{ survey.created_at|date:"j M Y" }}</div>
+                            </li>
                         {% endfor %}
-                    </div>
+                    </ul>
+                    <p class="overview-more"><a href="{{ list_url }}">See all surveys</a></p>
                 {% else %}
-                    <div class="empty-state">No surveys created yet.</div>
+                    <p class="overview-empty">No surveys yet.</p>
                 {% endif %}
-            </div>
+            </section>
         </div>
     </div>
 </section>

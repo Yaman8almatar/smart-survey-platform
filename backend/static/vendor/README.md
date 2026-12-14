@@ -6,7 +6,7 @@
 | bootstrap-icons/fonts/bootstrap-icons.woff2 | https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/fonts/bootstrap-icons.woff2 | 1.11.3 | MIT | 476adf42b40325098fcfa8b36ab3e769186bb4f6ce6a249753e2e1a9c22bf99e | 130396 |
 | bootstrap-icons/fonts/bootstrap-icons.woff | https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/fonts/bootstrap-icons.woff | 1.11.3 | MIT | bb1de989b83970f6f4e54de1cd974c5cba55b73582da5e1b225a6d0edf029483 | 176032 |
 | chartjs/chart.umd.js | https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js | 4.4.1 | MIT | 74401d738dd3e03ee5dfb3b6841210fe2c4ead8a960c4011ca4ba0b78a9fd8f3 | 205125 |
-| fonts/fonts.css | https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Readex+Pro:wght@600&display=swap | Google Fonts, 2026-11-28 | SIL Open Font License 1.1 | 7f519cf578b6d74666f9822d3d903e7e14f7e3079964d44db553370fd0de1f74 | 8342 |
+| fonts/fonts.css | https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Readex+Pro:wght@600&display=swap | Google Fonts, 2026-11-28 | SIL Open Font License 1.1 | e89e1f20b4bee1cf23abaedacf24a8334d5183c34ed84ac4101412665ee86c43 | 9216 |
 | fonts/files/ibm-plex-sans-400-cyrillic-ext.woff2 | https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxTKYbABA.woff2 | Google Fonts, 2026-11-28 | SIL Open Font License 1.1 | 7d0037a170882a49e65a45c38ef195237bb07b1cc791d078379f0ac0d7ae1935 | 23568 |
 | fonts/files/ibm-plex-sans-400-cyrillic.woff2 | https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxaKYbABA.woff2 | Google Fonts, 2026-11-28 | SIL Open Font License 1.1 | 9409ee21811f0f5272b7e1d828fe8838005b0573481ef906e7e55b63f6610ab0 | 29512 |
 | fonts/files/ibm-plex-sans-400-greek.woff2 | https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxdKYbABA.woff2 | Google Fonts, 2026-11-28 | SIL Open Font License 1.1 | f598dd0700f155e2facfaa8ecfacace397d4c2c153e9ce37ab7ad310e8505bc2 | 19500 |
@@ -29,6 +29,11 @@
 | fonts/files/readex-pro-600-vietnamese.woff2 | https://fonts.gstatic.com/s/readexpro/v27/SLXnc1bJ7HE5YDoGPuzj_dh8uc7wUy8ZQQyX2KY8TL0kGZN6blTCP0OWimEhpvg.woff2 | Google Fonts, 2026-11-28 | SIL Open Font License 1.1 | aef04f9f4b7de60b7fe78a8dd9dba692245a7546651f5cbab1b14e87ab79c2e2 | 5708 |
 | fonts/files/readex-pro-600-latin-ext.woff2 | https://fonts.gstatic.com/s/readexpro/v27/SLXnc1bJ7HE5YDoGPuzj_dh8uc7wUy8ZQQyX2KY8TL0kGZN6blTCP0OWi2Ehpvg.woff2 | Google Fonts, 2026-11-28 | SIL Open Font License 1.1 | 20278dd6de4177e6ebf375e0f07954914d7942654c8ad117c38aea43207b14ce | 13872 |
 | fonts/files/readex-pro-600-latin.woff2 | https://fonts.gstatic.com/s/readexpro/v27/SLXnc1bJ7HE5YDoGPuzj_dh8uc7wUy8ZQQyX2KY8TL0kGZN6blTCP0OWhWEh.woff2 | Google Fonts, 2026-11-28 | SIL Open Font License 1.1 | d6318c6fc4b259ecad6c62f16b8ece2ed62e7e3a12da66920a67b2994be4260e | 15084 |
+| fonts/files/ibm-plex-sans-arabic-400-arabic.woff2 | https://registry.npmjs.org/@fontsource/ibm-plex-sans-arabic/-/ibm-plex-sans-arabic-5.3.0.tgz (package/files/ibm-plex-sans-arabic-arabic-400-normal.woff2) | 5.3.0 | SIL Open Font License 1.1 | 6010e7fd0dce5d527583951750728cbe3c895efbd16aa0f809ab8c824878c9d8 | 42848 |
+| fonts/files/ibm-plex-sans-arabic-500-arabic.woff2 | https://registry.npmjs.org/@fontsource/ibm-plex-sans-arabic/-/ibm-plex-sans-arabic-5.3.0.tgz (package/files/ibm-plex-sans-arabic-arabic-500-normal.woff2) | 5.3.0 | SIL Open Font License 1.1 | 90aef64fea9794f232332e907d45810ab268d1a11721340025eba2a2cdb36d5c | 45296 |
+| fonts/files/ibm-plex-sans-arabic-600-arabic.woff2 | https://registry.npmjs.org/@fontsource/ibm-plex-sans-arabic/-/ibm-plex-sans-arabic-5.3.0.tgz (package/files/ibm-plex-sans-arabic-arabic-600-normal.woff2) | 5.3.0 | SIL Open Font License 1.1 | 16734a5adb27b0f363e566cbbeacec480da0dc0baa19c8f0053251c2e2bc0eac | 45688 |
+
+The three IBM Plex Sans Arabic files come from the npm package @fontsource/ibm-plex-sans-arabic 5.3.0, renamed; all other font files come from Google Fonts.
 
 Every file is copied unchanged from its source URL except fonts/fonts.css, whose font URLs point to the local files in fonts/files/.
 

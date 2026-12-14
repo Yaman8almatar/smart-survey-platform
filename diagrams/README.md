@@ -6,7 +6,7 @@ The figures of the Graduation 1 report are in [g1/](g1/README.md): 47 PlantUML s
 charts, drawn from develop d127aa7. The Mermaid files below are the earlier drafts of TASK-46, TASK-59 and TASK-60;
 where the two differ, the report follows g1/.
 
-Iteration 0 outputs (Agile Modeling: initial requirements and architecture envisioning), 2026-10-30, are PNG exports.
+Inception phase outputs (initial requirements and architecture envisioning), 2026-10-30, are PNG exports.
 Increment 1 diagrams (2026-11-13, TASK-25) are Mermaid sources in Markdown files, which GitHub renders (D-141).
 Each source file starts with a Basis block and ends with a legend table.
 
@@ -28,7 +28,7 @@ Each source file starts with a Basis block and ends with a legend table.
 | Sequence diagram UC-14 Review survey, with the provider's submit (FR-12) (Increment 2) | `sequence-uc14-review.md` | `exports/sequence-uc14-review.png` | Mermaid `sequenceDiagram` |
 | Activity diagram: FR-04 quality rules, version 1 (Increment 2) | `activity-fr04-quality-rules.md` | `exports/activity-fr04-quality-rules.png` | Mermaid `flowchart` |
 | Sequence diagram UC-06 View answered surveys (FR-01) | `sequence-uc06-answered.md` | `exports/sequence-uc06-answered.png` | Mermaid `sequenceDiagram` |
-| Initial class diagram: 9 domain classes (Iteration 0, 2026-10-30; kept as a record, superseded by `class-diagram.md`) | - | `class-diagram.png` | Mermaid |
+| Initial class diagram: 9 domain classes (Inception phase, 2026-10-30; kept as a record, superseded by `class-diagram.md`) | - | `class-diagram.png` | Mermaid |
 | Use case diagrams: Respondent, Provider, Admin | - | `use-case-respondent.png`, `use-case-provider.png`, `use-case-admin.png` | UML 2.5 notation (preliminary) |
 
 PNG exports for the report and the deck are in `exports/`, rendered with mermaid-cli 12.2.0 (scale 2, white
@@ -38,7 +38,7 @@ two state machine, component and data-flow diagrams from the sources at develop 
 UC-03, UC-04, UC-10, UC-12, UC-13 and UC-14 sequence diagrams from the sources at develop 59f1957 (D-250). Export
 again when a source changes.
 
-The architecture diagram is on slide 9 of the Seminar 1 deck in documentation/graduation-1/ (Iteration 0: it shows
+The architecture diagram is on slide 9 of the Seminar 1 deck in documentation/graduation-1/ (Inception phase: it shows
 Django 4.2 and the sentiment model as an external API; `component-diagram.md` is the current architecture).
 
 ## Rules

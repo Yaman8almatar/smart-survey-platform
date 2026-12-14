@@ -1,4 +1,5 @@
 from .answer import Answer
+from .answer_selection import AnswerSelection
 from .question import Question
 from .question_option import QuestionOption
 from .respondent_profile import RespondentProfile
@@ -12,6 +13,7 @@ from .user import User
 
 __all__ = [
     "Answer",
+    "AnswerSelection",
     "Question",
     "QuestionOption",
     "RespondentProfile",

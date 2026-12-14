@@ -5,78 +5,57 @@
     <div class="container">
         <div class="page-header">
             <div>
-                <div class="page-kicker">Admin panel</div>
-                <h1>Administration dashboard</h1>
-                <p class="section-subtitle mb-0">
-                    Manage platform accounts and review aggregate system reports.
-                </p>
+                <h1>Overview</h1>
+                <p class="section-subtitle mb-0">Platform activity at a glance.</p>
             </div>
         </div>
 
-        <!-- Admin dashboard cards -->
-        <div class="row g-4">
-            <div class="col-lg-4">
-                <div class="card table-card h-100">
-                    <div class="card-body">
-                        <div class="admin-card-icon">
-                            <i class="bi bi-people"></i>
-                        </div>
-                        <h2 class="section-title">User management</h2>
-                        <p class="item-subtitle">
-                            Activate, suspend, or soft delete platform user accounts.
-                        </p>
-                        <a
-                            class="btn btn-primary"
-                            href="{% url 'admin_panel:user_management' %}"
-                        >
-                            <i class="bi bi-people me-1"></i>
-                            User management
-                        </a>
-                    </div>
-                </div>
+        <!-- Figures: each opens the page that lists what it counts -->
+        {% url 'admin_panel:review_queue' as queue_url %}
+        {% url 'admin_panel:user_management' as users_url %}
+        <div class="row g-3 mb-4">
+            <div class="col-sm-6 col-lg-3">
+                <a class="metric-card metric-link" href="{{ queue_url }}">
+                    <span>Waiting for review</span>
+                    <strong>{{ pending_count }}</strong>
+                </a>
             </div>
-            <div class="col-lg-4">
-                <div class="card table-card h-100">
-                    <div class="card-body">
-                        <div class="admin-card-icon">
-                            <i class="bi bi-clipboard-data"></i>
-                        </div>
-                        <h2 class="section-title">System reports</h2>
-                        <p class="item-subtitle">
-                            Generate totals for users, surveys, responses, and active surveys.
-                        </p>
-                        <a
-                            class="btn btn-primary"
-                            href="{% url 'admin_panel:system_reports' %}"
-                        >
-                            <i class="bi bi-clipboard-data me-1"></i>
-                            System reports
-                        </a>
-                    </div>
-                </div>
+            <div class="col-sm-6 col-lg-3">
+                <a class="metric-card metric-link" href="{{ users_url }}?type=SERVICE_PROVIDER">
+                    <span>Service providers</span>
+                    <strong>{{ counts.providers }}</strong>
+                </a>
             </div>
-            <div class="col-lg-4">
-                <div class="card table-card h-100">
-                    <div class="card-body">
-                        <div class="admin-card-icon">
-                            <i class="bi bi-clipboard-check"></i>
-                        </div>
-                        <h2 class="section-title">Survey review</h2>
-                        <p class="item-subtitle">
-                            Approve or reject surveys before they are published.
-                        </p>
-                        <a
-                            class="btn btn-primary"
-                            href="{% url 'admin_panel:review_queue' %}"
-                        >
-                            <i class="bi bi-clipboard-check me-1"></i>
-                            Review surveys
-                            <span class="badge text-bg-light ms-1">{{ pending_count }}</span>
-                        </a>
-                    </div>
-                </div>
+            <div class="col-sm-6 col-lg-3">
+                <a class="metric-card metric-link" href="{{ users_url }}?type=RESPONDENT">
+                    <span>Respondents</span>
+                    <strong>{{ counts.respondents }}</strong>
+                </a>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <a class="metric-card metric-link" href="{{ users_url }}?status=SUSPENDED">
+                    <span>Suspended accounts</span>
+                    <strong>{{ counts.suspended }}</strong>
+                </a>
             </div>
         </div>
+
+        <section class="overview-panel" aria-labelledby="waiting-title">
+            <h2 class="section-title" id="waiting-title">Waiting for review</h2>
+            {% if pending_rows %}
+                <ul class="overview-list">
+                    {% for row in pending_rows %}
+                        <li class="overview-row">
+                            <a class="overview-row__title" href="{% url 'admin_panel:review_survey' row.survey.survey_id %}" dir="auto">{{ row.survey.title }}</a>
+                            <span class="item-subtitle overview-row__note"><span dir="auto">{{ row.provider_name }}</span> · Sent {{ row.submitted_at|date:"j M Y" }}</span>
+                        </li>
+                    {% endfor %}
+                </ul>
+                <p class="overview-more"><a href="{{ queue_url }}">Open the review queue</a></p>
+            {% else %}
+                <p class="overview-empty">No survey is waiting for review.</p>
+            {% endif %}
+        </section>
     </div>
 </section>
 {% endblock %}

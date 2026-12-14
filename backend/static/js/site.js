@@ -5,13 +5,41 @@
     window.ssToken = ssToken;
     window.ssWithAlpha = withAlpha;
 
+    /* Chart.js formats numbers with the browser's language; Arabic would give Arabic-Indic
+       digits. Set before the first chart (page scripts run after this file). */
+    useWesternDigitsInCharts();
+
     runWhenReady(function () {
+        initTextDirection();
         initOptionBuilders();
         initAttentionCheck();
         initSystemReportChart();
         initReachCard();
         initSurveyResponsesOverTimeChart();
+        initShareCopy();
+        initAnalyticsTabs();
+        initConfirmDialog();
     });
+
+    function useWesternDigitsInCharts() {
+        if (typeof Chart !== "undefined") {
+            Chart.defaults.locale = "en-US";
+        }
+    }
+
+    /* Arabic typed or shown in a field runs right to left; English stays left to right. */
+    function initTextDirection() {
+        document
+            .querySelectorAll(
+                "textarea, input[type='text'], input[type='search'], input:not([type])"
+            )
+            .forEach(function (field) {
+                field.setAttribute("dir", "auto");
+            });
+    }
+
+    // The question types with answer options (QuestionForm.clean keeps options only for these).
+    var OPTION_TYPES = ["MULTIPLE_CHOICE", "MULTI_SELECT"];
 
     function runWhenReady(callback) {
         if (document.readyState === "loading") {
@@ -67,6 +95,14 @@
                 form.addEventListener("submit", syncOptions);
             }
 
+            // The options box shows only for the types with options.
+            var typeSelect = form && form.querySelector("select[name='question_type']");
+            if (typeSelect) {
+                typeSelect.addEventListener("change", function () {
+                    builder.hidden = OPTION_TYPES.indexOf(typeSelect.value) === -1;
+                });
+            }
+
             syncOptions();
 
             function syncOptions() {
@@ -91,6 +127,7 @@
         var input = document.createElement("input");
         input.type = "text";
         input.className = "form-control";
+        input.dir = "auto";
         input.placeholder = "Option text";
         input.value = value;
         input.setAttribute("data-option-input", "");
@@ -122,6 +159,9 @@
      * The radio list is rebuilt from the hidden options field, so its positions are the ones
      * the server reads (non-blank lines, in order).
      */
+    // QuestionService.ATTENTION_TYPES; the option builder serves both choice types.
+    var ATTENTION_TYPES = ["MULTIPLE_CHOICE", "RATING_SCALE"];
+
     function initAttentionCheck() {
         var section = document.querySelector("[data-attention-check]");
         if (!section) {
@@ -244,7 +284,8 @@
             var caption = "help";
             if (limitReached) {
                 caption = "limit";
-            } else if (type === "OPEN_TEXT") {
+            } else if (ATTENTION_TYPES.indexOf(type) === -1) {
+                // Open text and multiple answers (FR-17) cannot be attention checks.
                 caption = "open";
             }
             if (caption !== "help") {
@@ -533,6 +574,180 @@
         }
     }
 
+    /*
+     * FR-10 share page (W-10). The page holds both button labels (data attributes); the
+     * "copied" label shows only after the clipboard accepted the link.
+     */
+    function initShareCopy() {
+        var root = document.querySelector("[data-share-copy]");
+        if (!root) {
+            return;
+        }
+        var field = root.querySelector("[data-share-link]");
+        var button = root.querySelector("[data-share-copy-button]");
+        var label = root.querySelector("[data-share-copy-label]");
+        var failed = root.querySelector("[data-share-copy-failed]");
+        if (!field || !button || !label || !failed) {
+            return;
+        }
+        var RESET_MS = 3000;
+        var timer = null;
+
+        button.addEventListener("click", function () {
+            failed.hidden = true;
+            if (!navigator.clipboard || typeof navigator.clipboard.writeText !== "function") {
+                showFailed();
+                return;
+            }
+            navigator.clipboard.writeText(field.value).then(function () {
+                label.textContent = button.getAttribute("data-label-copied");
+                window.clearTimeout(timer);
+                timer = window.setTimeout(function () {
+                    label.textContent = button.getAttribute("data-label-copy");
+                }, RESET_MS);
+            }, showFailed);
+        });
+
+        function showFailed() {
+            field.focus();
+            field.select();
+            failed.hidden = false;
+        }
+    }
+
+    /*
+     * TASK-78: the analytics page's tabs. A hash names the tab to open (the response list
+     * links to #quality and so on), each shown tab writes its hash, and charts drawn while
+     * their pane was hidden get their size when it shows.
+     */
+    function initAnalyticsTabs() {
+        var tablist = document.querySelector('.analytics-tabs [role="tablist"]');
+        if (!tablist || !window.bootstrap) {
+            return;
+        }
+        var buttons = tablist.querySelectorAll("[data-tab-name]");
+
+        buttons.forEach(function (button) {
+            button.addEventListener("shown.bs.tab", function () {
+                var name = button.getAttribute("data-tab-name");
+                history.replaceState(null, "", "#" + name);
+                var pane = document.querySelector(button.getAttribute("data-bs-target"));
+                if (!pane || !window.Chart) {
+                    return;
+                }
+                pane.querySelectorAll("canvas").forEach(function (canvas) {
+                    var chart = window.Chart.getChart(canvas);
+                    if (chart) {
+                        chart.resize();
+                    }
+                });
+            });
+        });
+
+        var hashName = window.location.hash.slice(1);
+        if (!hashName) {
+            return;
+        }
+        buttons.forEach(function (button) {
+            if (button.getAttribute("data-tab-name") === hashName) {
+                window.bootstrap.Tab.getOrCreateInstance(button).show();
+            }
+        });
+    }
+
+    /*
+     * TASK-79: one confirm dialog (#confirmDialog in base.html) for destructive actions.
+     * A <form data-confirm-title> submits after "go"; an <a data-confirm-title> is sent as a
+     * POST to its href with the CSRF token from data-csrf. Without the dialog or Bootstrap,
+     * forms submit and links open their confirmation page as before.
+     */
+    function initConfirmDialog() {
+        var dialog = document.getElementById("confirmDialog");
+        if (!dialog || !window.bootstrap) {
+            return;
+        }
+        var modal = window.bootstrap.Modal.getOrCreateInstance(dialog);
+        var title = dialog.querySelector(".modal-title");
+        var body = dialog.querySelector(".confirm-dialog__body");
+        var go = dialog.querySelector("[data-confirm-go]");
+        var cancel = dialog.querySelector('[data-bs-dismiss="modal"]');
+        var pending = null;
+        var returnFocus = null;
+
+        function open(trigger, action, focusTarget) {
+            title.textContent = trigger.getAttribute("data-confirm-title");
+            body.textContent = trigger.getAttribute("data-confirm-body") || "";
+            go.textContent = trigger.getAttribute("data-confirm-action") || "Delete";
+            go.disabled = false;
+            pending = action;
+            returnFocus = focusTarget;
+            modal.show();
+        }
+
+        function postTo(url) {
+            var form = document.createElement("form");
+            var token = document.createElement("input");
+            form.method = "post";
+            form.action = url;
+            token.type = "hidden";
+            token.name = "csrfmiddlewaretoken";
+            token.value = dialog.getAttribute("data-csrf");
+            form.appendChild(token);
+            document.body.appendChild(form);
+            form.submit();
+        }
+
+        dialog.addEventListener("shown.bs.modal", function () {
+            cancel.focus();
+        });
+
+        dialog.addEventListener("hidden.bs.modal", function () {
+            pending = null;
+            if (returnFocus) {
+                returnFocus.focus();
+                returnFocus = null;
+            }
+        });
+
+        go.addEventListener("click", function () {
+            var action = pending;
+            if (!action) {
+                return;
+            }
+            pending = null;
+            returnFocus = null;
+            go.disabled = true;
+            action();
+        });
+
+        document.addEventListener("submit", function (event) {
+            var form = event.target;
+            if (!form.hasAttribute || !form.hasAttribute("data-confirm-title")) {
+                return;
+            }
+            event.preventDefault();
+            open(form, function () {
+                form.submit();
+            }, form.querySelector('[type="submit"]'));
+        });
+
+        document.addEventListener("click", function (event) {
+            if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
+                return;
+            }
+            var link = event.target.closest ? event.target.closest("a[data-confirm-title]") : null;
+            if (!link) {
+                return;
+            }
+            event.preventDefault();
+            var menu = link.closest(".dropdown");
+            var toggle = menu ? menu.querySelector('[data-bs-toggle="dropdown"]') : null;
+            open(link, function () {
+                postTo(link.href);
+            }, toggle || link);
+        });
+    }
+
     function initSystemReportChart() {
         var root = document.querySelector("[data-system-report]");
         if (!root) {
@@ -547,6 +762,7 @@
                     return;
                 }
 
+                useWesternDigitsInCharts();
                 initSystemReportChart();
             }, 150);
             return;

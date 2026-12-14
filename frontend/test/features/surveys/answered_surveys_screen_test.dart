@@ -146,7 +146,9 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Answered surveys'));
+    await tester.tap(find.byTooltip('Account'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Answered surveys'));
     await tester.pumpAndSettle();
 
     expect(find.text('No answered surveys yet.'), findsOneWidget);

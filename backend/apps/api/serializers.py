@@ -158,6 +158,13 @@ class SurveyDetailSerializer(serializers.Serializer):
     questions = QuestionSerializer(many=True)
 
 
+class InvitationSerializer(serializers.Serializer):
+    """The survey an invitation token names (FR-10); the app opens it next."""
+
+    survey_id = serializers.IntegerField()
+    profile_complete = serializers.BooleanField()
+
+
 class AnswerSerializer(serializers.Serializer):
     """One submitted answer; type rules per question are checked by ResponseService."""
 
@@ -171,6 +178,13 @@ class AnswerSerializer(serializers.Serializer):
     )
     rating_value = serializers.IntegerField(required=False, allow_null=True)
     selected_option_id = serializers.IntegerField(required=False, allow_null=True)
+    # FR-17: the ticked options of a multiple-answer question.
+    selected_option_ids = serializers.ListField(
+        child=serializers.IntegerField(),
+        required=False,
+        allow_null=True,
+        allow_empty=True,
+    )
 
 
 class LogoutSerializer(serializers.Serializer):

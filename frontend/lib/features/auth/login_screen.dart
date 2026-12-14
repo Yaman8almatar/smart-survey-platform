@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../core/api/api_config.dart';
 import '../../core/api/api_exception.dart';
 import '../../theme/tokens.dart';
 import '../answer/answer_repository.dart';
+import '../invitations/invitation_repository.dart';
+import '../invitations/invitation_widgets.dart';
 import '../profile/profile_repository.dart';
 import '../surveys/eligible_surveys_screen.dart';
 import '../surveys/surveys_repository.dart';
@@ -21,6 +24,7 @@ class LoginScreen extends StatefulWidget {
     required this.surveysRepository,
     required this.profileRepository,
     required this.answerRepository,
+    this.invitationRepository,
     this.notice,
   });
 
@@ -28,6 +32,9 @@ class LoginScreen extends StatefulWidget {
   final SurveysRepository surveysRepository;
   final ProfileRepository profileRepository;
   final AnswerRepository answerRepository;
+
+  /// FR-10: null means no invitation behaviour.
+  final InvitationRepository? invitationRepository;
 
   /// Shown above the form, e.g. after the session ended.
   final String? notice;
@@ -45,6 +52,17 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _passwordHidden = true;
   String? _error;
   Map<String, List<String>> _fieldErrors = const {};
+
+  /// FR-10: an invitation link waits for log-in or registration.
+  bool _invited = false;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.invitationRepository?.pending().then((token) {
+      if (token != null && mounted) setState(() => _invited = true);
+    });
+  }
 
   @override
   void dispose() {
@@ -77,6 +95,7 @@ class _LoginScreenState extends State<LoginScreen> {
             surveysRepository: widget.surveysRepository,
             profileRepository: widget.profileRepository,
             answerRepository: widget.answerRepository,
+            invitationRepository: widget.invitationRepository,
             user: user,
           ),
         ),
@@ -121,6 +140,24 @@ class _LoginScreenState extends State<LoginScreen> {
           surveysRepository: widget.surveysRepository,
           profileRepository: widget.profileRepository,
           answerRepository: widget.answerRepository,
+          invitationRepository: widget.invitationRepository,
+        ),
+      ),
+    );
+  }
+
+  /// The reset page is on the website; the app copies its address.
+  Future<void> _copyResetLink() async {
+    final messenger = ScaffoldMessenger.of(context);
+    await Clipboard.setData(
+      ClipboardData(
+        text: ApiConfig.baseUrl.resolve('/users/password-reset/').toString(),
+      ),
+    );
+    messenger.showSnackBar(
+      const SnackBar(
+        content: Text(
+          'Reset link copied. Paste it in your browser to set a new password.',
         ),
       ),
     );
@@ -159,6 +196,14 @@ class _LoginScreenState extends State<LoginScreen> {
                   const SizedBox(height: SsSpace.s6),
                   if (notice != null) ...[
                     FormMessage(text: notice, color: SsColors.inkMuted),
+                    const SizedBox(height: SsSpace.s4),
+                  ],
+                  if (_invited) ...[
+                    const InvitationBanner(
+                      text:
+                          'You were invited to a survey. Log in or register '
+                          'to open it.',
+                    ),
                     const SizedBox(height: SsSpace.s4),
                   ],
                   TextFormField(
@@ -231,13 +276,9 @@ class _LoginScreenState extends State<LoginScreen> {
                     child: const Text('Create account'),
                   ),
                   const SizedBox(height: SsSpace.s4),
-                  SelectableText(
-                    'Forgot your password? Reset it on the website: '
-                    '${ApiConfig.baseUrl.resolve('/users/password-reset/')}',
-                    textAlign: TextAlign.center,
-                    style: textTheme.bodySmall?.copyWith(
-                      color: SsColors.inkMuted,
-                    ),
+                  TextButton(
+                    onPressed: _copyResetLink,
+                    child: const Text('Forgot your password?'),
                   ),
                 ],
               ),

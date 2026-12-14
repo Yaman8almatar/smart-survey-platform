@@ -41,7 +41,11 @@ class SurveyForm(BootstrapFormMixin, forms.Form):
     # FR-11: the limit has no min or max here, so the service's messages are the ones shown.
     opens_on = forms.DateField(required=False, widget=forms.DateInput(attrs={"type": "date"}))
     closes_on = forms.DateField(required=False, widget=forms.DateInput(attrs={"type": "date"}))
-    target_responses = forms.IntegerField(required=False)
+    # TASK-75: a digits-only text field, so a browser in Arabic still shows Western digits.
+    target_responses = forms.IntegerField(
+        required=False,
+        widget=forms.TextInput(attrs={"inputmode": "numeric", "pattern": "[0-9]*"}),
+    )
 
 
 class QuestionForm(BootstrapFormMixin, forms.Form):
@@ -50,11 +54,10 @@ class QuestionForm(BootstrapFormMixin, forms.Form):
         choices=[(value, QUESTION_TYPE_LABELS[value]) for value in QuestionType.values],
     )
     is_required = forms.BooleanField(required=False, initial=True)
-    order_index = forms.IntegerField()
     options = forms.CharField(
         required=False,
         widget=forms.Textarea(attrs={"rows": 4}),
-        help_text="For multiple-choice questions, enter one option per line.",
+        help_text="For multiple-choice and multiple-answer questions, enter one option per line.",
     )
     # FR-04 (W-04): the attention option and its expected answer.
     is_attention_check = forms.BooleanField(required=False)
@@ -76,7 +79,10 @@ class QuestionForm(BootstrapFormMixin, forms.Form):
 
     def clean(self):
         cleaned_data = super().clean()
-        if cleaned_data.get("question_type") != QuestionType.MULTIPLE_CHOICE:
+        if cleaned_data.get("question_type") not in (
+            QuestionType.MULTIPLE_CHOICE,
+            QuestionType.MULTI_SELECT,
+        ):
             # The option builder keeps lines typed under another type; only choices have options.
             cleaned_data["options"] = ""
         if not cleaned_data.get("is_attention_check"):
@@ -88,7 +94,7 @@ class QuestionForm(BootstrapFormMixin, forms.Form):
         # The disabled checkbox is not posted.
         cleaned_data["is_required"] = True
         question_type = cleaned_data.get("question_type")
-        if question_type == QuestionType.OPEN_TEXT:
+        if question_type in (QuestionType.OPEN_TEXT, QuestionType.MULTI_SELECT):
             self.add_error(
                 "is_attention_check",
                 "Attention checks work on multiple-choice and rating questions.",
@@ -140,7 +146,9 @@ def _age_field():
         required=False,
         min_value=0,
         max_value=TargetingService.MAX_AGE,
-        widget=forms.NumberInput(attrs={"placeholder": "Any"}),
+        widget=forms.TextInput(
+            attrs={"inputmode": "numeric", "pattern": "[0-9]*", "placeholder": "Any"}
+        ),
     )
 
 

@@ -1,8 +1,13 @@
+import secrets
+
+from django.conf import settings
+from django.db import transaction
 from django.utils import timezone
 
-from apps.core.models import Survey
+from apps.core.models import Question, QuestionOption, Survey
 from core.enums import QuestionType, SurveyStatus, UserType
 from core.exceptions import (
+    InvitationNotFound,
     NotEditable,
     SurveyNotFound,
     TargetingCriteriaNotFound,
@@ -16,6 +21,8 @@ from repositories.response_repository import ResponseRepository
 from repositories.survey_repository import SurveyRepository
 from repositories.targeting_repository import TargetingRepository
 from services.expected_time import expected_minutes
+from services.question_service import QuestionService
+from services.survey_templates import TEMPLATES
 from services.targeting_service import TargetingService
 
 
@@ -26,6 +33,12 @@ class SurveyService:
     # FR-11: results open at 5 responses, so a smaller limit would never show any.
     MIN_TARGET_RESPONSES = 5
     MAX_TARGET_RESPONSES = 10000
+    # FR-19: the length of Survey.title; "Copy of " + a long title is cut to it.
+    TITLE_MAX_LENGTH = 255
+    # FR-10: states in which a survey has an invitation link.
+    SHAREABLE_STATUSES = frozenset(
+        {SurveyStatus.PUBLISHED, SurveyStatus.PAUSED, SurveyStatus.CLOSED}
+    )
 
     def __init__(
         self,
@@ -106,6 +119,111 @@ class SurveyService:
         survey.target_responses = target_responses
         return self.survey_repository.update(survey)
 
+    def copy_survey(self, provider_user, survey_id):
+        """Copy an owned survey of any status into a new draft (FR-19).
+
+        The copy keeps the content: title (as "Copy of ..."), description, order settings,
+        questions, options, attention checks and targeting. It starts a new life, so the
+        schedule, limit, invitation, review and publication fields and responses are not copied.
+        """
+        source = self._get_owned_survey(provider_user, survey_id)
+        questions = sorted(
+            self.question_repository.find_by_survey_id_with_options(source.survey_id),
+            key=lambda question: (question.order_index, question.question_id),
+        )
+        criteria = self.targeting_repository.find_by_survey_id(source.survey_id)
+
+        with transaction.atomic():
+            copy = self.create_survey(
+                provider_user,
+                f"Copy of {source.title}"[: self.TITLE_MAX_LENGTH],
+                source.description,
+                shuffle_questions=source.shuffle_questions,
+                shuffle_options=source.shuffle_options,
+            )
+            for question in questions:
+                self._copy_question(question, copy)
+            if criteria is not None:
+                self.targeting_repository.create_or_update(
+                    copy,
+                    gender=criteria.gender,
+                    age_min=criteria.age_min,
+                    age_max=criteria.age_max,
+                    regions=criteria.regions,
+                    education_levels=criteria.education_levels,
+                    occupations=criteria.occupations,
+                    marital_statuses=criteria.marital_statuses,
+                    interests=criteria.interests,
+                )
+        return copy
+
+    def _copy_question(self, question, survey):
+        """Save a copy of question and its options in survey; keep the expected option's position."""
+        options = sorted(
+            question.options.all(), key=lambda option: (option.order_index, option.option_id)
+        )
+        copy = self.question_repository.save(
+            Question(
+                survey=survey,
+                question_text=question.question_text,
+                question_type=question.question_type,
+                is_required=question.is_required,
+                order_index=question.order_index,
+                is_attention_check=question.is_attention_check,
+                expected_rating=question.expected_rating,
+            )
+        )
+        for option in options:
+            option_copy = self.question_repository.save_option(
+                QuestionOption(
+                    question=copy,
+                    option_text=option.option_text,
+                    order_index=option.order_index,
+                )
+            )
+            if option.option_id == question.expected_option_id:
+                copy.expected_option = option_copy
+        if copy.expected_option_id is not None:
+            self.question_repository.update(copy)
+        return copy
+
+    @staticmethod
+    def list_templates():
+        """Return the key, title, description and question count of each template (FR-19)."""
+        return [
+            {
+                "key": template["key"],
+                "title": template["title"],
+                "description": template["description"],
+                "question_count": len(template["questions"]),
+            }
+            for template in TEMPLATES
+        ]
+
+    def create_from_template(self, provider_user, key):
+        """Create a new draft holding the questions of a built-in template (FR-19)."""
+        self._ensure_service_provider(provider_user)
+        template = next((item for item in TEMPLATES if item["key"] == key), None)
+        if template is None:
+            raise SurveyNotFound("Template not found.")
+
+        question_service = QuestionService()
+        with transaction.atomic():
+            survey = self.create_survey(
+                provider_user, template["title"], template["description"]
+            )
+            for index, question in enumerate(template["questions"]):
+                question_service.add_question_with_options(
+                    provider_user,
+                    survey.survey_id,
+                    question["text"],
+                    question["type"],
+                    question["required"],
+                    index,
+                    list(question.get("options", ())),
+                )
+        return survey
+
     def _validate_survey_data(
         self,
         title,
@@ -184,17 +302,19 @@ class SurveyService:
         if not questions:
             raise ValidationError("A survey must have at least one question.")
 
-        # Every multiple-choice question must offer a real choice to be answerable.
+        # Every choice question must offer a real choice to be answerable (FR-17 too).
         for question in questions:
             if (
-                question.question_type == QuestionType.MULTIPLE_CHOICE
+                question.question_type
+                in (QuestionType.MULTIPLE_CHOICE, QuestionType.MULTI_SELECT)
                 and self.question_repository.find_options_by_question_id(
                     question.question_id
                 ).count()
                 < self.MIN_CHOICE_OPTIONS
             ):
                 raise ValidationError(
-                    "Multiple-choice questions need at least two options before publishing."
+                    "Multiple-choice and multiple-answer questions need at least two options "
+                    "before publishing."
                 )
             # The expected option may have been deleted since (SET_NULL).
             if question.is_attention_check and (
@@ -235,6 +355,43 @@ class SurveyService:
         survey.resume()
         return self.survey_repository.update(survey)
 
+    def get_invitation(self, provider_user, survey_id):
+        """Return the owned survey and its stable invitation link (FR-10).
+
+        The token is made the first time the link is asked for, and only for a survey that
+        is published, paused or closed.
+        """
+        survey = self._get_owned_survey(provider_user, survey_id)
+        if survey.status not in self.SHAREABLE_STATUSES:
+            raise NotEditable("The invitation link is available once the survey is published.")
+
+        if not survey.invite_token:
+            survey.invite_token = self.survey_repository.set_invite_token_if_empty(
+                survey.survey_id, secrets.token_urlsafe(16)
+            )
+        return {
+            "survey": survey,
+            "link": f"{settings.APP_PUBLIC_URL}/?invite={survey.invite_token}",
+        }
+
+    def resolve_invitation(self, respondent_user, token):
+        """Turn an invitation token into a survey id (FR-10).
+
+        Checks only that the token names a shareable survey; every rule about who may answer
+        stays in ResponseService.ensure_can_answer.
+        """
+        self._ensure_respondent(respondent_user)
+
+        survey = self.survey_repository.find_by_invite_token(token)
+        if survey is None or survey.status not in self.SHAREABLE_STATUSES:
+            raise InvitationNotFound("This invitation link is not valid.")
+
+        profile = self.profile_repository.find_by_user_id(respondent_user.user_id)
+        return {
+            "survey_id": survey.survey_id,
+            "profile_complete": profile is not None and profile.is_complete(),
+        }
+
     def list_provider_surveys(self, provider_user):
         """List surveys owned by a service provider."""
         self._ensure_service_provider(provider_user)
@@ -246,17 +403,37 @@ class SurveyService:
         """Validate provider ownership before allowing access to survey analytics."""
         return self._get_owned_survey(provider_user, survey_id)
 
-    def list_provider_survey_items(self, provider_user):
-        """Return provider surveys with allowed action flags based on survey status."""
+    def list_provider_survey_items(self, provider_user, status=None, query=""):
+        """Return provider surveys, newest first, with action flags and response counts.
+
+        TASK-76: status and query (title, any letter case) narrow the list when given.
+        """
         self._ensure_service_provider(provider_user)
         self.survey_repository.close_past_end(timezone.localdate())
+        surveys = list(
+            self.survey_repository.find_by_provider(
+                provider_user.user_id, status=status, query=query
+            )
+        )
+        response_counts = self.response_repository.count_by_survey_ids(
+            [survey.survey_id for survey in surveys]
+        )
         return [
             {
                 "survey": survey,
+                "response_count": response_counts.get(survey.survey_id, 0),
                 **self._survey_action_flags(survey),
             }
-            for survey in self.survey_repository.find_by_provider_id(provider_user.user_id)
+            for survey in surveys
         ]
+
+    def count_provider_surveys_by_status(self, provider_user):
+        """Return the provider's survey count of every status, 0 when none, and "ALL" (TASK-76)."""
+        self._ensure_service_provider(provider_user)
+        stored = self.survey_repository.count_by_status_for_provider(provider_user.user_id)
+        counts = {status.value: stored.get(status.value, 0) for status in SurveyStatus}
+        counts["ALL"] = sum(counts.values())
+        return counts
 
     def get_eligible_survey_items(self, respondent_user):
         """Return eligible surveys, most shared interests first, with counts, minutes and date."""
@@ -293,6 +470,7 @@ class SurveyService:
                         QuestionType.MULTIPLE_CHOICE.value: survey.choice_count,
                         QuestionType.RATING_SCALE.value: survey.rating_count,
                         QuestionType.OPEN_TEXT.value: survey.open_count,
+                        QuestionType.MULTI_SELECT.value: survey.multi_count,
                     },
                     valid_active_ms.get(survey.survey_id, []),
                 ),
@@ -352,4 +530,5 @@ class SurveyService:
             "can_manage_questions": is_draft,
             "can_manage_targeting": is_draft,
             "can_view_analytics": is_published or is_paused or is_closed,
+            "can_share": survey.status in self.SHAREABLE_STATUSES,
         }

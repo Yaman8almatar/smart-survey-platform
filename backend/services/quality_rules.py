@@ -46,7 +46,7 @@ EVALUATED = "evaluated"
 BEFORE_CHECKS = "before_checks"
 
 # Question types answered by a click; the plain strings of core.enums.QuestionType.
-CLOSED_QUESTION_TYPES = frozenset({"MULTIPLE_CHOICE", "RATING_SCALE"})
+CLOSED_QUESTION_TYPES = frozenset({"MULTIPLE_CHOICE", "RATING_SCALE", "MULTI_SELECT"})
 
 # SPEEDING rule (a), the floor. Basis: Huang et al. (2012), "Detecting and deterring
 # insufficient effort responding to surveys", about 2 seconds per item.

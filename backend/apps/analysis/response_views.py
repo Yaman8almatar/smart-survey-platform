@@ -23,7 +23,7 @@ from services.response_review_service import ResponseReviewService
 from services.response_service import ResponseService
 from services.survey_service import SurveyService
 
-from .views import QUALITY_FLAG_ORDER, _redirect_if_unauthenticated, _survey_row
+from .views import QUALITY_FLAG_ORDER, _provider_home, _redirect_if_unauthenticated, _survey_row
 
 PAGE_SIZE = 25
 MAX_RATING = ResponseService.MAX_RATING
@@ -100,7 +100,7 @@ def response_list(request, survey_id):
         )
     except SmartSurveyException as error:
         messages.error(request, str(error), extra_tags="danger")
-        return redirect("surveys:provider_dashboard")
+        return _provider_home(request)
 
     context = {"survey": _survey_row(survey), "locked": result["locked"]}
     if result["locked"]:
@@ -148,7 +148,7 @@ def response_detail(request, survey_id, number):
         return redirect("analysis:response_list", survey_id)
     except SmartSurveyException as error:
         messages.error(request, str(error), extra_tags="danger")
-        return redirect("surveys:provider_dashboard")
+        return _provider_home(request)
 
     context = {"survey": _survey_row(survey), "locked": result["locked"]}
     if result["locked"]:
@@ -206,7 +206,7 @@ def response_inclusion(request, survey_id, number):
         return redirect("analysis:response_list", survey_id)
     except (UnauthorizedAction, SurveyNotFound) as error:
         messages.error(request, str(error), extra_tags="danger")
-        return redirect("surveys:provider_dashboard")
+        return _provider_home(request)
     except SmartSurveyException as error:
         messages.error(request, str(error), extra_tags="danger")
     else:

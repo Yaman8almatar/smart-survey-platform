@@ -21,6 +21,26 @@ class SurveyRepository:
         """Return a survey with its row locked; call only inside transaction.atomic()."""
         return Survey.objects.select_for_update().filter(survey_id=survey_id).first()
 
+    def find_by_invite_token(self, token):
+        """Return the survey whose invitation token is token (FR-10), or None."""
+        if not token or len(token) > 32:
+            return None
+        return Survey.objects.filter(invite_token=token).first()
+
+    def set_invite_token_if_empty(self, survey_id, token):
+        """Store token only when the survey has none; return the token stored on the row.
+
+        One conditional UPDATE, so two first opens at the same moment end with one token.
+        """
+        Survey.objects.filter(survey_id=survey_id, invite_token__isnull=True).update(
+            invite_token=token
+        )
+        return (
+            Survey.objects.filter(survey_id=survey_id)
+            .values_list("invite_token", flat=True)
+            .first()
+        )
+
     def find_pending_review(self):
         """Return surveys waiting for review, oldest submission first, with question counts."""
         return (
@@ -48,11 +68,34 @@ class SurveyRepository:
         """Return surveys owned by the selected service provider."""
         return Survey.objects.filter(provider_id=provider_id)
 
+    def find_by_provider(self, provider_id, status=None, query=""):
+        """Return the provider's surveys, newest first, by status and title when given (TASK-76).
+
+        The title matches when it contains the query in any letter case.
+        """
+        surveys = Survey.objects.filter(provider_id=provider_id)
+        if status:
+            surveys = surveys.filter(status=status)
+        query = (query or "").strip()
+        if query:
+            surveys = surveys.filter(title__icontains=query)
+        return surveys.order_by("-created_at", "-survey_id")
+
+    def count_by_status_for_provider(self, provider_id):
+        """Return {status: count} of the provider's surveys; a status with none is absent."""
+        rows = (
+            Survey.objects.filter(provider_id=provider_id)
+            .values("status")
+            .annotate(count=Count("survey_id"))
+            .order_by()
+        )
+        return {row["status"]: row["count"] for row in rows}
+
     def find_eligible_for_respondent(self, profile, respondent_user_id):
         """Return published unanswered surveys matching respondent demographics with question counts.
 
         Each survey carries question_count and the count of each type: choice_count,
-        rating_count and open_count.
+        rating_count, open_count and multi_count.
         """
         has_responded = Response.objects.filter(
             survey=OuterRef("pk"),
@@ -115,6 +158,11 @@ class SurveyRepository:
                 rating_count=Count(
                     "questions",
                     filter=Q(questions__question_type=QuestionType.RATING_SCALE),
+                    distinct=True,
+                ),
+                multi_count=Count(
+                    "questions",
+                    filter=Q(questions__question_type=QuestionType.MULTI_SELECT),
                     distinct=True,
                 ),
                 open_count=Count(

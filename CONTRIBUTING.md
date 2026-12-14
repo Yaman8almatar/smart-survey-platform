@@ -109,7 +109,7 @@ by a second pull request, also with a merge commit (never a squash, so `develop`
 |---|---|
 | `V1.0` | Original junior project submission |
 | `v1.0-junior-final` | Junior project final state, including the report and CI |
-| `v1.1-iteration0` | End of Iteration 0 (Seminar 1) |
+| `v1.1-iteration0` | End of the Inception phase (Seminar 1; the tag keeps the phase's earlier name) |
 | `v1.1.1`, `v1.1.2`, ... | Patch releases (repository housekeeping, hotfixes) |
 | `v1.2-increment1` .. `v1.5-increment4` | One release per Graduation 1 Increment |
 | `v2.0` | Graduation 1 final submission |

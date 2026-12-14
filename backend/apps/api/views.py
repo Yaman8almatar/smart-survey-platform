@@ -20,6 +20,7 @@ from .serializers import (
     DraftSerializer,
     EligibleSurveySerializer,
     ErrorSerializer,
+    InvitationSerializer,
     LogoutSerializer,
     ProfileOptionsSerializer,
     ProfileSerializer,
@@ -224,13 +225,33 @@ class SurveyDetailView(APIView):
         return Response(SurveyDetailSerializer(form).data)
 
 
+class InvitationView(APIView):
+    # No throttle_scope: the token is 128 random bits.
+
+    @extend_schema(
+        tags=SURVEY_TAG,
+        responses={
+            200: InvitationSerializer,
+            401: ErrorSerializer,
+            403: ErrorSerializer,
+            404: ErrorSerializer,
+        },
+        summary="Turn an invitation token into a survey id",
+    )
+    def get(self, request, token):
+        """Resolve the invitation token through SurveyService (FR-10)."""
+        invitation = SurveyService().resolve_invitation(request.user, token)
+        return Response(InvitationSerializer(invitation).data)
+
+
 SUBMIT_REQUEST_EXAMPLE = OpenApiExample(
-    "Answer a choice, a rating and an open-text question",
+    "Answer a choice, a rating, an open-text and a multiple-answer question",
     value={
         "answers": [
             {"question_id": 1, "selected_option_id": 2},
             {"question_id": 2, "rating_value": 4},
             {"question_id": 3, "answer_value": "Clear and quick."},
+            {"question_id": 4, "selected_option_ids": [7, 9]},
         ],
         "timings": [
             {"question_id": 1, "active_ms": 4200},
@@ -305,6 +326,7 @@ DRAFT_REQUEST_EXAMPLE = OpenApiExample(
         "answers": [
             {"question_id": 1, "selected_option_id": 2},
             {"question_id": 3, "answer_value": "Clear so far."},
+            {"question_id": 4, "selected_option_ids": [7, 9]},
         ],
         "timings": [
             {"question_id": 1, "active_ms": 4200},
@@ -320,6 +342,7 @@ DRAFT_RESPONSE_EXAMPLE = OpenApiExample(
         "answers": [
             {"question_id": 1, "selected_option_id": 2},
             {"question_id": 3, "answer_value": "Clear so far."},
+            {"question_id": 4, "selected_option_ids": [7, 9]},
         ],
         "timings": [
             {"question_id": 1, "active_ms": 4200},

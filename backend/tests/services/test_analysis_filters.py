@@ -8,6 +8,7 @@ from itertools import count
 
 import pytest
 from django.db import connection
+from django.utils import timezone
 from django.test.utils import CaptureQueriesContext
 
 from apps.core.models import (
@@ -366,7 +367,7 @@ def test_responses_over_time_counts_excluded_responses_and_fills_zero_days():
         response = add_response(survey, excluded=excluded)
         Response.objects.filter(pk=response.pk).update(
             submitted_at=datetime.datetime.combine(
-                day, datetime.time(23, 30), tzinfo=datetime.timezone.utc
+                day, datetime.time(23, 30), tzinfo=timezone.get_current_timezone()
             )
         )
 

@@ -176,7 +176,7 @@ def test_post_saves_gender_ages_and_all_five_lists(owner_client, survey):
     )
 
     assert response.status_code == 302
-    assert response.url == reverse("surveys:survey_list")
+    assert response.url == reverse("surveys:manage_questions", args=[survey.survey_id])
     assert messages_of(response) == ["Targeting criteria saved successfully."]
     criteria = TargetingCriteria.objects.get(survey=survey)
     assert (criteria.gender, criteria.age_min, criteria.age_max) == (Gender.FEMALE, 18, 34)

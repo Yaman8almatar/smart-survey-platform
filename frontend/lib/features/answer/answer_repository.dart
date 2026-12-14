@@ -92,6 +92,13 @@ class AnswerRepository {
   static Map<String, Object>? _answerBody(int questionId, Answer answer) {
     final text = answer.text?.trim();
     if (text != null && text.isEmpty) return null;
+    final optionIds = answer.optionIds;
+    if (optionIds != null) {
+      return {
+        'question_id': questionId,
+        'selected_option_ids': optionIds.toList()..sort(),
+      };
+    }
     return {
       'question_id': questionId,
       'selected_option_id': ?answer.optionId,

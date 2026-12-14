@@ -44,7 +44,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(EligibleSurveysScreen), findsOneWidget);
-    expect(find.text('Sara'), findsOneWidget);
+    expect(find.text('Surveys'), findsOneWidget);
   });
 
   testWidgets('a stored session the server rejects opens login', (

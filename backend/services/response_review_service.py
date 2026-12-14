@@ -262,11 +262,18 @@ class ResponseReviewService:
         }
 
     def _answer_value(self, question, answer):
-        """Return the option text, the rating or the text of an answer, or None."""
+        """Return the option text, the rating or the text of an answer, or None.
+
+        A multiple-answer answer (FR-17) gives its ticked options' texts in the options'
+        stored order, joined with "; " (the repository prefetches them in that order).
+        """
         if answer is None:
             return None
         if question.question_type == QuestionType.MULTIPLE_CHOICE:
             return answer.selected_option.option_text if answer.selected_option else None
+        if question.question_type == QuestionType.MULTI_SELECT:
+            texts = [selection.option.option_text for selection in answer.selections.all()]
+            return "; ".join(texts) if texts else None
         if question.question_type == QuestionType.RATING_SCALE:
             return answer.rating_value
         return answer.answer_value

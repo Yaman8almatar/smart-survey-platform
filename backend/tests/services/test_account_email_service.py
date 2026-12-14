@@ -36,6 +36,12 @@ def _clear_cache():
     cache.clear()
 
 
+@pytest.fixture(autouse=True)
+def _default_sender(settings):
+    """Pin the sender so a local backend/.env cannot change it."""
+    settings.DEFAULT_FROM_EMAIL = "Smart Survey <no-reply@smartsurvey.local>"
+
+
 @pytest.fixture
 def service():
     return AccountEmailService()

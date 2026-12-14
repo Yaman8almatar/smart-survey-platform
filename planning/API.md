@@ -1,6 +1,6 @@
 # Respondent REST API (v1)
 
-Everything a respondent can do on the web today, for the Flutter client. JSON only. No pagination yet (lists are small; later item).
+The respondent API of the Flutter app: everything a respondent does, the app does through these endpoints. JSON only. No pagination yet (lists are small; later item).
 
 ## Base URL
 | Client | Base URL |
@@ -43,13 +43,21 @@ Only respondents may use the API. Other roles can obtain a token but get 403 `pe
 | GET | `/me/profile/` | respondent | 200 `{age,gender,region,interests,education,occupation,marital_status,completion_percent}` | 401, 403, 404 |
 | PUT | `/me/profile/` | respondent | 200 profile | 400, 401, 403 |
 | GET | `/profile/options/` | none | 200 `{governorates,education,occupation,marital_status,interests}` | — |
-| GET | `/surveys/eligible/` | respondent | 200 `[{id,title,description,question_count}]` | 401, 403 |
+| GET | `/surveys/eligible/` | respondent | 200 `[{id,title,description,question_count,expected_minutes,published_on,closes_on}]` | 401, 403 |
 | GET | `/surveys/{id}/` | respondent | 200 `{id,title,description,questions[]}` | 401, 403, 404, 409 |
+| GET | `/invitations/{token}/` | respondent | 200 `{survey_id,profile_complete}` | 401, 403, 404 |
 | POST | `/surveys/{id}/responses/` | respondent | 201 `{id,survey_id,submitted_at}` | 400, 401, 403, 404, 409, 429 |
 | GET | `/surveys/{id}/draft/` | respondent | 200 `{survey_id,answers,timings,started_at,updated_at}` | 401, 403, 404, 409 |
 | PUT | `/surveys/{id}/draft/` | respondent | 200 draft | 400, 401, 403, 404, 409 |
 | DELETE | `/surveys/{id}/draft/` | respondent | 204 | 401, 403, 404, 409 |
 | GET | `/me/responses/` | respondent | 200 `[{survey_id,title,description,submitted_at}]` | 401, 403 |
+
+In the eligible list (FR-08), `expected_minutes` is a whole number of minutes, at least 1: the median active time of
+the survey's valid responses once there are 20 of them, else an estimate from its question types; `published_on` is
+the later of the publish day and the opening date (`null` when neither is set); `closes_on` is the closing date
+(`null` when the survey has none).
+
+An invitation link (FR-10) carries a token; the app turns it into a survey id with `GET /invitations/{token}/`, then opens `GET /surveys/{id}/`, which makes every eligibility check.
 
 Register and profile bodies (FR-02, D-108): `age` 1 to 120, `gender` `MALE` or `FEMALE`, `region` one governorate code,
 `interests` a list of 1 to 12 distinct interest codes. Register also takes `name`, `email`, `password`; it does not take
@@ -80,17 +88,19 @@ the optional fields (they start as `""`).
 
 Labels come from the API (`backend/core/enums.py`); clients show the label and send the code.
 
-Question fields: `id`, `text`, `type` (`MULTIPLE_CHOICE`, `RATING_SCALE`, `OPEN_TEXT`), `is_required`, `order_index`, `options[{id,text}]`, `rating_values` (`[1,2,3,4,5]` for rating questions, else `[]`).
+Question fields: `id`, `text`, `type` (`MULTIPLE_CHOICE`, `MULTI_SELECT`, `RATING_SCALE`, `OPEN_TEXT`), `is_required`, `order_index`, `options[{id,text}]` (multiple choice and multiple answers), `rating_values` (`[1,2,3,4,5]` for rating questions, else `[]`).
 
 Submit body:
 ```json
 {"answers": [
   {"question_id": 1, "selected_option_id": 2},
   {"question_id": 2, "rating_value": 4},
-  {"question_id": 3, "answer_value": "Clear and quick."}
+  {"question_id": 3, "answer_value": "Clear and quick."},
+  {"question_id": 4, "selected_option_ids": [7, 9]}
 ]}
 ```
-Use `selected_option_id` for multiple choice, `rating_value` (1 to 5) for rating, `answer_value` for open text. Optional questions may be left out.
+Use `selected_option_id` for multiple choice, `selected_option_ids` (a list) for multiple answers, `rating_value` (1 to 5) for rating, `answer_value` for open text. Optional questions may be left out.
+For multiple answers (FR-17), every id must be an option of the question and appear once; a required question needs at least one id, and an optional one sent with `[]` or `null` counts as skipped. Other types refuse `selected_option_ids`.
 
 A successful submit deletes the draft; the response keeps the draft's started_at (not exposed in the API yet; for FR-18).
 Submit and draft save also take optional quality evidence; see Quality signals.
@@ -108,7 +118,8 @@ A respondent's unsent answers are kept per survey until the respondent submits t
 ```json
 {"answers": [
   {"question_id": 1, "selected_option_id": 2},
-  {"question_id": 3, "answer_value": "Clear so far."}
+  {"question_id": 3, "answer_value": "Clear so far."},
+  {"question_id": 4, "selected_option_ids": [7, 9]}
 ]}
 ```
 - **Full replace:** the stored list becomes exactly the sent list. `{"answers": []}` is allowed and stores an empty list.
@@ -119,7 +130,8 @@ A respondent's unsent answers are kept per survey until the respondent submits t
 {"survey_id": 5,
  "answers": [
    {"question_id": 1, "selected_option_id": 2},
-   {"question_id": 3, "answer_value": "Clear so far."}
+   {"question_id": 3, "answer_value": "Clear so far."},
+   {"question_id": 4, "selected_option_ids": [7, 9]}
  ],
  "timings": [],
  "started_at": "2026-11-08T09:30:00Z",
@@ -132,7 +144,7 @@ Errors. The first five rows apply to all three calls and are checked in this ord
 |---|---|---|
 | 403 | `permission_denied` | The token does not belong to a respondent. |
 | 404 | `survey_not_found` | The survey does not exist. |
-| 409 | `not_editable` | The survey is not published (for example, it is closed). |
+| 409 | `not_editable` | The survey takes no response today: it is paused, not open yet, closed, or not published. |
 | 403 | `unauthorized_action` | The respondent is not eligible for the survey. |
 | 409 | `duplicate_response` | The respondent already submitted the survey. |
 | 404 | `draft_not_found` | `GET` only: the respondent has no draft for the survey. |
@@ -176,11 +188,11 @@ Every error, including 401 and 403, has one shape. `fields` appears only for inp
 | Status | Codes |
 |---|---|
 | 400 | `validation_error`, `parse_error`, `invalid_token` (logout) |
-| 401 | `not_authenticated`, `authentication_failed`, `invalid_credentials` |
+| 401 | `not_authenticated`, `authentication_failed`, `invalid_credentials`, `token_not_valid` (bad or expired token, Simple JWT) |
 | 403 | `permission_denied` (wrong role), `unauthorized_action` (survey not eligible), `email_not_confirmed` (log-in before the email is confirmed) |
-| 404 | `survey_not_found`, `question_not_found`, `draft_not_found`, `not_found` |
+| 404 | `survey_not_found`, `question_not_found`, `draft_not_found`, `invitation_not_found`, `not_found` |
 | 405 | `method_not_allowed` |
-| 409 | `duplicate_response`, `not_editable` (survey is not published) |
+| 409 | `duplicate_response`, `not_editable` (survey paused, not open yet, closed, or not published) |
 | 429 | `throttled` (too many auth or submit requests; see Throttling) |
 | 500 | `internal_error` |
 
@@ -215,10 +227,7 @@ Throttling limits abuse; it is not complete brute-force protection, because clie
 - No pagination.
 - URLs that do not exist (or a non-numeric survey id) return Django's HTML 404, not the JSON error shape.
 - Use a `SECRET_KEY` of at least 32 bytes: JWT signing reuses it, and shorter keys trigger a PyJWT warning.
-- The eligible list runs one count query per survey (small lists).
 - Sentiment analysis runs in a separate worker (`python manage.py run_analysis_worker`); a submit no longer waits for it. Results are PENDING until the worker runs.
-- F-27: two parallel submits of the same survey can raise a database error, returned as 500 `internal_error` instead of 409.
-- F-26: emails are case sensitive.
-- Passwords are not checked for strength (same as the web form).
 - Accounts suspended before the F-18 fix keep `is_active=true`; login is still refused by the service, but an already issued refresh token for such an account is not.
 - Swagger UI loads its JavaScript from a CDN, so `/api/v1/docs/` needs internet access.
+- An app build older than FR-17 Part B cannot open a survey that has a multiple-answer question.
