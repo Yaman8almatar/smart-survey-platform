@@ -26,6 +26,7 @@ class NotificationsScreen extends StatefulWidget {
     required this.today,
     required this.onSessionExpired,
     this.initialSurveys,
+    this.onSeenSaved,
   });
 
   final SurveysRepository surveysRepository;
@@ -39,6 +40,9 @@ class NotificationsScreen extends StatefulWidget {
 
   /// The list the caller already loaded; null loads it here.
   final List<EligibleSurvey>? initialSurveys;
+
+  /// Called each time the seen set is saved; null tells no one.
+  final VoidCallback? onSeenSaved;
 
   @override
   State<NotificationsScreen> createState() => _NotificationsScreenState();
@@ -107,6 +111,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       widget.userId,
       keepListedKeys(keys, surveys.map((survey) => survey.id)),
     );
+    if (mounted) widget.onSeenSaved?.call();
   }
 
   /// An answered survey leaves the list, so it reloads on return.

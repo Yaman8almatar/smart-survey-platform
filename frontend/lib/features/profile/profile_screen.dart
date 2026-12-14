@@ -63,6 +63,8 @@ class ProfileScreen extends StatefulWidget {
     this.invitationRepository,
     this.inviteNotice,
     this.onSaved,
+    this.leaveGuard = true,
+    this.appBarActions,
   });
 
   final AuthRepository authRepository;
@@ -78,6 +80,13 @@ class ProfileScreen extends StatefulWidget {
 
   /// Called after a save succeeds.
   final Future<void> Function()? onSaved;
+
+  /// Whether leaving with unsaved edits asks first; false for a tab, which
+  /// never blocks back.
+  final bool leaveGuard;
+
+  /// Extra buttons at the end of the app bar; null shows none.
+  final List<Widget>? appBarActions;
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -344,24 +353,29 @@ class _ProfileScreenState extends State<ProfileScreen> {
       _Phase.content => _buildContent(errors),
     };
 
+    final scaffold = Scaffold(
+      backgroundColor: _phase == _Phase.error ? null : SsColors.surfaceRaised,
+      appBar: AppBar(
+        title: const Text('Your profile'),
+        actions: widget.appBarActions,
+      ),
+      body: AnimatedSwitcher(
+        duration: SsMotion.of(context, SsMotion.standard),
+        layoutBuilder: (current, previous) => Stack(
+          alignment: AlignmentDirectional.topCenter,
+          children: [...previous, ?current],
+        ),
+        child: body,
+      ),
+      bottomNavigationBar: content ? _buildSaveBar(errors) : null,
+    );
+    if (!widget.leaveGuard) return scaffold;
     return PopScope(
       canPop: !content || !_dirty,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _confirmLeave();
       },
-      child: Scaffold(
-        backgroundColor: _phase == _Phase.error ? null : SsColors.surfaceRaised,
-        appBar: AppBar(title: const Text('Your profile')),
-        body: AnimatedSwitcher(
-          duration: SsMotion.of(context, SsMotion.standard),
-          layoutBuilder: (current, previous) => Stack(
-            alignment: AlignmentDirectional.topCenter,
-            children: [...previous, ?current],
-          ),
-          child: body,
-        ),
-        bottomNavigationBar: content ? _buildSaveBar(errors) : null,
-      ),
+      child: scaffold,
     );
   }
 

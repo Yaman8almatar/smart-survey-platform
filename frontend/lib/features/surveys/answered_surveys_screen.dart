@@ -17,6 +17,7 @@ class AnsweredSurveysScreen extends StatefulWidget {
     required this.surveysRepository,
     required this.onSessionExpired,
     this.clock = DateTime.now,
+    this.onShowSurveys,
   });
 
   final SurveysRepository surveysRepository;
@@ -24,6 +25,9 @@ class AnsweredSurveysScreen extends StatefulWidget {
 
   /// The current time; tests pass a fixed one.
   final DateTime Function() clock;
+
+  /// Shows the survey list from the empty state; null pops back to it.
+  final VoidCallback? onShowSurveys;
 
   @override
   State<AnsweredSurveysScreen> createState() => _AnsweredSurveysScreenState();
@@ -126,7 +130,8 @@ class _AnsweredSurveysScreenState extends State<AnsweredSurveysScreen> {
             action: Align(
               alignment: AlignmentDirectional.centerStart,
               child: OutlinedButton(
-                onPressed: () => Navigator.of(context).pop(),
+                onPressed:
+                    widget.onShowSurveys ?? () => Navigator.of(context).pop(),
                 child: const Text('See surveys that match you'),
               ),
             ),

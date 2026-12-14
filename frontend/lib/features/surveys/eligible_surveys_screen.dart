@@ -2,7 +2,6 @@ import 'package:animations/animations.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/api/api_exception.dart';
-import '../../core/notification_seen_store.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/card_skeleton.dart';
 import '../../widgets/refreshable_list.dart';
@@ -16,10 +15,8 @@ import '../auth/login_screen.dart';
 import '../invitations/invitation_flow.dart';
 import '../invitations/invitation_repository.dart';
 import '../notifications/notification_rules.dart';
-import '../notifications/notifications_screen.dart';
 import '../profile/profile_repository.dart';
 import '../profile/profile_screen.dart';
-import 'answered_surveys_screen.dart';
 import 'surveys_models.dart';
 import 'surveys_repository.dart';
 
@@ -34,7 +31,9 @@ class EligibleSurveysScreen extends StatefulWidget {
     required this.user,
     this.invitationRepository,
     this.today,
-    this.notificationSeenStore,
+    this.onSurveysLoaded,
+    this.reload,
+    this.onOpenProfile,
   });
 
   final AuthRepository authRepository;
@@ -49,15 +48,18 @@ class EligibleSurveysScreen extends StatefulWidget {
   /// The current date for "New this week"; tests fix it, the app uses the device's.
   final DateTime Function()? today;
 
-  /// FR-20: null uses [NotificationSeenStore.instance].
-  final NotificationSeenStore? notificationSeenStore;
+  /// Told the loaded list, or null after a failed load; null tells no one.
+  final void Function(List<EligibleSurvey>? surveys)? onSurveysLoaded;
+
+  /// Loads the list again each time it notifies; null never does.
+  final Listenable? reload;
+
+  /// Opens the profile; null pushes it above the list and reloads on return.
+  final VoidCallback? onOpenProfile;
 
   @override
   State<EligibleSurveysScreen> createState() => _EligibleSurveysScreenState();
 }
-
-/// The items of the app bar's account menu.
-enum _AccountAction { profile, answered, logout }
 
 /// The FR-08 chips; exactly one is selected.
 enum _ListFilter {
@@ -75,15 +77,8 @@ class _EligibleSurveysScreenState extends State<EligibleSurveysScreen> {
   static const int _weekDays = 7;
 
   late Future<List<EligibleSurvey>> _surveys;
-  bool _loggingOut = false;
   final TextEditingController _search = TextEditingController();
   _ListFilter _filter = _ListFilter.all;
-
-  /// FR-20: the notification keys already seen; null until read.
-  Set<String>? _seen;
-
-  NotificationSeenStore get _seenStore =>
-      widget.notificationSeenStore ?? NotificationSeenStore.instance;
 
   DateTime Function() get _now => widget.today ?? DateTime.now;
 
@@ -91,7 +86,7 @@ class _EligibleSurveysScreenState extends State<EligibleSurveysScreen> {
   void initState() {
     super.initState();
     _surveys = _fetch();
-    _readSeen();
+    widget.reload?.addListener(_retry);
     if (widget.invitationRepository != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _runInvitation());
     }
@@ -126,34 +121,19 @@ class _EligibleSurveysScreenState extends State<EligibleSurveysScreen> {
   }
 
   @override
+  void didUpdateWidget(EligibleSurveysScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.reload != widget.reload) {
+      oldWidget.reload?.removeListener(_retry);
+      widget.reload?.addListener(_retry);
+    }
+  }
+
+  @override
   void dispose() {
+    widget.reload?.removeListener(_retry);
     _search.dispose();
     super.dispose();
-  }
-
-  Future<void> _readSeen() async {
-    final seen = await _seenStore.read(widget.user.id);
-    if (mounted) setState(() => _seen = seen);
-  }
-
-  /// FR-20: opens the notification centre with the loaded list, then
-  /// redraws the badge from the seen set it saved.
-  Future<void> _openNotifications(List<EligibleSurvey>? surveys) async {
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => NotificationsScreen(
-          surveysRepository: widget.surveysRepository,
-          answerRepository: widget.answerRepository,
-          seenStore: _seenStore,
-          userId: widget.user.id,
-          today: _now,
-          initialSurveys: surveys,
-          onSessionExpired: () =>
-              _openLogin(notice: 'Your session ended. Please log in again.'),
-        ),
-      ),
-    );
-    if (mounted) await _readSeen();
   }
 
   /// The surveys passing the search text and the chip, in the server's order.
@@ -196,12 +176,17 @@ class _EligibleSurveysScreenState extends State<EligibleSurveysScreen> {
 
   Future<List<EligibleSurvey>> _fetch() async {
     try {
-      return await widget.surveysRepository.eligibleSurveys();
+      final surveys = await widget.surveysRepository.eligibleSurveys();
+      if (mounted) widget.onSurveysLoaded?.call(surveys);
+      return surveys;
     } on SessionExpiredException {
       if (mounted) {
         _openLogin(notice: 'Your session ended. Please log in again.');
       }
       return const [];
+    } on ApiException {
+      if (mounted) widget.onSurveysLoaded?.call(null);
+      rethrow;
     }
   }
 
@@ -224,41 +209,13 @@ class _EligibleSurveysScreenState extends State<EligibleSurveysScreen> {
     }
   }
 
-  /// Asks first, because logging in again needs the email and password.
-  Future<void> _confirmLogout() async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Log out?'),
-        content: const Text(
-          'You will need your email and password to log in again.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            style: TextButton.styleFrom(foregroundColor: SsColors.danger),
-            child: const Text('Log out'),
-          ),
-        ],
-      ),
-    );
-    if (confirmed == true && mounted) await _logout();
-  }
-
-  Future<void> _logout() async {
-    setState(() => _loggingOut = true);
-    await widget.authRepository.logout();
-    if (mounted) {
-      _openLogin();
-    }
-  }
-
   /// Profile edits change which surveys match, so the list reloads on return.
   Future<void> _openProfile() async {
+    final open = widget.onOpenProfile;
+    if (open != null) {
+      open();
+      return;
+    }
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => ProfileScreen(
@@ -271,19 +228,6 @@ class _EligibleSurveysScreenState extends State<EligibleSurveysScreen> {
       ),
     );
     if (mounted) _retry();
-  }
-
-  /// Read-only history, so the list does not reload on return.
-  void _openAnswered() {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => AnsweredSurveysScreen(
-          surveysRepository: widget.surveysRepository,
-          onSessionExpired: () =>
-              _openLogin(notice: 'Your session ended. Please log in again.'),
-        ),
-      ),
-    );
   }
 
   /// M2: the start screen the tapped card grows into.
@@ -321,78 +265,7 @@ class _EligibleSurveysScreenState extends State<EligibleSurveysScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Surveys'),
-        actions: [
-          FutureBuilder<List<EligibleSurvey>>(
-            future: _surveys,
-            builder: (context, snapshot) {
-              final loaded = snapshot.hasData ? snapshot.data : null;
-              final seen = _seen;
-              final unseen = loaded == null || seen == null
-                  ? 0
-                  : unseenCount(notificationsFor(loaded, dayOf(_now())), seen);
-              return _NotificationBell(
-                unseen: unseen,
-                onPressed: _loggingOut
-                    ? null
-                    : () => _openNotifications(loaded),
-              );
-            },
-          ),
-          PopupMenuButton<_AccountAction>(
-            tooltip: 'Account',
-            enabled: !_loggingOut,
-            icon: _loggingOut
-                ? const SizedBox(
-                    width: SsLayout.indicatorSize,
-                    height: SsLayout.indicatorSize,
-                    child: CircularProgressIndicator(
-                      strokeWidth: SsLayout.indicatorStroke,
-                      color: SsColors.surfaceRaised,
-                    ),
-                  )
-                : const Icon(Icons.account_circle_outlined),
-            onSelected: (action) {
-              switch (action) {
-                case _AccountAction.profile:
-                  _openProfile();
-                case _AccountAction.answered:
-                  _openAnswered();
-                case _AccountAction.logout:
-                  _confirmLogout();
-              }
-            },
-            itemBuilder: (context) => const [
-              PopupMenuItem(
-                value: _AccountAction.profile,
-                child: ListTile(
-                  leading: Icon(Icons.person_outline),
-                  title: Text('Your profile'),
-                ),
-              ),
-              PopupMenuItem(
-                value: _AccountAction.answered,
-                child: ListTile(
-                  leading: Icon(Icons.history),
-                  title: Text('Answered surveys'),
-                ),
-              ),
-              PopupMenuDivider(),
-              PopupMenuItem(
-                value: _AccountAction.logout,
-                child: ListTile(
-                  leading: Icon(Icons.logout, color: SsColors.danger),
-                  title: Text(
-                    'Log out',
-                    style: TextStyle(color: SsColors.danger),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
+      appBar: AppBar(title: const Text('Surveys')),
       body: Align(
         alignment: AlignmentDirectional.topCenter,
         child: ConstrainedBox(
@@ -543,76 +416,6 @@ String loadErrorText(Object? error) {
         : error.message;
   }
   return 'Something went wrong. Please try again.';
-}
-
-/// FR-20: the bell, with a badge of unseen notifications.
-class _NotificationBell extends StatelessWidget {
-  const _NotificationBell({required this.unseen, required this.onPressed});
-
-  static const int _maxShown = 9;
-
-  final int unseen;
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      enabled: onPressed != null,
-      label: unseen > 0 ? 'Notifications, $unseen new' : 'Notifications',
-      onTap: onPressed,
-      excludeSemantics: true,
-      child: IconButton(
-        tooltip: 'Notifications',
-        onPressed: onPressed,
-        // M4: the badge draws its own pill so the whole pill can pop.
-        icon: Badge(
-          isLabelVisible: unseen > 0,
-          backgroundColor: Colors.transparent,
-          padding: EdgeInsets.zero,
-          textColor: SsColors.ink,
-          label: _BadgePop(
-            count: unseen,
-            child: Text(unseen > _maxShown ? '$_maxShown+' : '$unseen'),
-          ),
-          child: const Icon(Icons.notifications_outlined),
-        ),
-      ),
-    );
-  }
-}
-
-/// M4: the unseen badge scales in once each time its count changes.
-class _BadgePop extends StatelessWidget {
-  const _BadgePop({required this.count, required this.child});
-
-  static const double _height = 16;
-
-  final int count;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return TweenAnimationBuilder<double>(
-      key: ValueKey(count),
-      tween: Tween(begin: 0, end: 1),
-      duration: SsMotion.of(context, SsMotion.standard),
-      curve: SsMotion.emphasizedCurve,
-      builder: (context, scale, child) =>
-          Transform.scale(scale: scale, child: child),
-      child: Container(
-        height: _height,
-        constraints: const BoxConstraints(minWidth: _height),
-        padding: const EdgeInsetsDirectional.symmetric(horizontal: SsSpace.s1),
-        alignment: Alignment.center,
-        decoration: const ShapeDecoration(
-          color: SsColors.accent,
-          shape: StadiumBorder(),
-        ),
-        child: child,
-      ),
-    );
-  }
 }
 
 /// M2: the card grows into its start screen and shrinks back on return.
