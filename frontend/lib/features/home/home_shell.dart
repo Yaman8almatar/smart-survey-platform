@@ -189,6 +189,7 @@ class _HomeShellState extends State<HomeShell> {
       initialSurveys: _loaded,
       onSessionExpired: _sessionEnded,
       onSeenSaved: _readSeen,
+      surveysRequests: surveysTabRequests,
     );
   }
 

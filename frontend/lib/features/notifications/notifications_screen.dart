@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/api/api_exception.dart';
@@ -9,7 +10,6 @@ import '../../widgets/state_cross_fade.dart';
 import '../../widgets/state_message.dart';
 import '../answer/answer_repository.dart';
 import '../answer/survey_start_screen.dart';
-import '../home/home_shell.dart';
 import '../surveys/eligible_surveys_screen.dart';
 import '../surveys/surveys_models.dart';
 import '../surveys/surveys_repository.dart';
@@ -28,6 +28,7 @@ class NotificationsScreen extends StatefulWidget {
     required this.onSessionExpired,
     this.initialSurveys,
     this.onSeenSaved,
+    this.surveysRequests,
   });
 
   final SurveysRepository surveysRepository;
@@ -44,6 +45,10 @@ class NotificationsScreen extends StatefulWidget {
 
   /// Called each time the seen set is saved; null tells no one.
   final VoidCallback? onSeenSaved;
+
+  /// Counts requests to show the survey list; when it changed while a survey
+  /// was open, this screen does not reload. Null always reloads.
+  final ValueListenable<int>? surveysRequests;
 
   @override
   State<NotificationsScreen> createState() => _NotificationsScreenState();
@@ -118,7 +123,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   /// An answered survey leaves the list, so it reloads on return, unless the
   /// user went back to the survey list instead.
   Future<void> _openSurvey(EligibleSurvey survey) async {
-    final requests = surveysTabRequests.value;
+    final requests = widget.surveysRequests?.value;
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => SurveyStartScreen(
@@ -129,7 +134,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       ),
     );
     if (mounted &&
-        surveysTabRequests.value == requests &&
+        widget.surveysRequests?.value == requests &&
         (ModalRoute.of(context)?.isCurrent ?? false)) {
       _retry();
     }
