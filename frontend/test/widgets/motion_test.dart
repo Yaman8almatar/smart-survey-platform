@@ -66,6 +66,8 @@ void main() {
     await tester.pump();
 
     expect(find.byType(SurveyStartScreen), findsOneWidget);
+    final route = ModalRoute.of(tester.element(find.byType(SurveyStartScreen)));
+    expect(route!.animation!.isCompleted, isTrue);
 
     // Ends the start screen requests so no timer outlives the test.
     detail.complete(errorResponse(500, 'internal_error', 'Server error.'));
