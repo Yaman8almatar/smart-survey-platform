@@ -9,6 +9,7 @@ import '../../widgets/state_cross_fade.dart';
 import '../../widgets/state_message.dart';
 import '../answer/answer_repository.dart';
 import '../answer/survey_start_screen.dart';
+import '../home/home_shell.dart';
 import '../surveys/eligible_surveys_screen.dart';
 import '../surveys/surveys_models.dart';
 import '../surveys/surveys_repository.dart';
@@ -114,8 +115,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     if (mounted) widget.onSeenSaved?.call();
   }
 
-  /// An answered survey leaves the list, so it reloads on return.
+  /// An answered survey leaves the list, so it reloads on return, unless the
+  /// user went back to the survey list instead.
   Future<void> _openSurvey(EligibleSurvey survey) async {
+    final requests = surveysTabRequests.value;
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => SurveyStartScreen(
@@ -125,7 +128,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         ),
       ),
     );
-    if (mounted && (ModalRoute.of(context)?.isCurrent ?? false)) _retry();
+    if (mounted &&
+        surveysTabRequests.value == requests &&
+        (ModalRoute.of(context)?.isCurrent ?? false)) {
+      _retry();
+    }
   }
 
   @override
