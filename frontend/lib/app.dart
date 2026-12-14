@@ -3,9 +3,9 @@ import 'package:flutter/material.dart';
 import 'features/answer/answer_repository.dart';
 import 'features/auth/auth_repository.dart';
 import 'features/auth/login_screen.dart';
+import 'features/home/home_shell.dart';
 import 'features/invitations/invitation_repository.dart';
 import 'features/profile/profile_repository.dart';
-import 'features/surveys/eligible_surveys_screen.dart';
 import 'features/surveys/surveys_repository.dart';
 import 'theme/app_theme.dart';
 import 'theme/tokens.dart';
@@ -77,7 +77,7 @@ class _AuthGateState extends State<AuthGate> {
     if (await auth.hasSession()) {
       try {
         final user = await auth.currentUser();
-        return EligibleSurveysScreen(
+        return HomeShell(
           authRepository: auth,
           surveysRepository: widget.surveysRepository,
           profileRepository: widget.profileRepository,

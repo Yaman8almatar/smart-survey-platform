@@ -232,6 +232,27 @@ abstract final class AppTheme {
           borderSide: const BorderSide(color: SsColors.danger, width: 2),
         ),
       ),
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: SsColors.surfaceRaised,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        indicatorColor: SsColors.brandTint,
+        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+        labelTextStyle: WidgetStateProperty.resolveWith(
+          (states) => SsType.label.copyWith(
+            color: states.contains(WidgetState.selected)
+                ? SsColors.ink
+                : SsColors.inkMuted,
+          ),
+        ),
+        iconTheme: WidgetStateProperty.resolveWith(
+          (states) => IconThemeData(
+            color: states.contains(WidgetState.selected)
+                ? SsColors.brand
+                : SsColors.inkMuted,
+          ),
+        ),
+      ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         backgroundColor: SsColors.ink,

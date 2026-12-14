@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/api/api_exception.dart';
@@ -26,6 +27,8 @@ class NotificationsScreen extends StatefulWidget {
     required this.today,
     required this.onSessionExpired,
     this.initialSurveys,
+    this.onSeenSaved,
+    this.surveysRequests,
   });
 
   final SurveysRepository surveysRepository;
@@ -39,6 +42,13 @@ class NotificationsScreen extends StatefulWidget {
 
   /// The list the caller already loaded; null loads it here.
   final List<EligibleSurvey>? initialSurveys;
+
+  /// Called each time the seen set is saved; null tells no one.
+  final VoidCallback? onSeenSaved;
+
+  /// Counts requests to show the survey list; when it changed while a survey
+  /// was open, this screen does not reload. Null always reloads.
+  final ValueListenable<int>? surveysRequests;
 
   @override
   State<NotificationsScreen> createState() => _NotificationsScreenState();
@@ -107,10 +117,13 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       widget.userId,
       keepListedKeys(keys, surveys.map((survey) => survey.id)),
     );
+    if (mounted) widget.onSeenSaved?.call();
   }
 
-  /// An answered survey leaves the list, so it reloads on return.
+  /// An answered survey leaves the list, so it reloads on return, unless the
+  /// user went back to the survey list instead.
   Future<void> _openSurvey(EligibleSurvey survey) async {
+    final requests = widget.surveysRequests?.value;
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => SurveyStartScreen(
@@ -120,7 +133,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         ),
       ),
     );
-    if (mounted && (ModalRoute.of(context)?.isCurrent ?? false)) _retry();
+    if (mounted &&
+        widget.surveysRequests?.value == requests &&
+        (ModalRoute.of(context)?.isCurrent ?? false)) {
+      _retry();
+    }
   }
 
   @override

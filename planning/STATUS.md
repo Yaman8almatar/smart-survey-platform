@@ -1,13 +1,13 @@
 # STATUS — 2026-12-14
-Branch: feat/app-motion
-Task: TASK-85 — the respondent app answers every action with motion (M1-M7); PR to develop opened by the user
-Done: M1 shared-axis page transition, M2 card-to-start-screen container transform, M3 card skeletons and state/result
-  cross-fades, M4 badge pop, M5 selection haptic, M6 sent check scale-in with one ping and success haptic, M7 splash;
-  all skipped under reduced motion; animations 2.1.1 (offline, pub.dev archives unreachable); strings unchanged.
-Changes: 13 modified, 4 new, 0 deleted — frontend/lib/features/surveys/, frontend/lib/widgets/ (card_skeleton, state_cross_fade, haptics), frontend/lib/theme/app_theme.dart, frontend/test/widgets/motion_test.dart, planning/STATUS.md
-Tests: flutter test 328 passed (baseline 324 + 4 motion tests); flutter analyze no issues; full suites run in CI
+Branch: feat/app-bottom-nav
+Task: TASK-86 — a bottom navigation bar in the respondent app (Surveys, Answered, Notifications, Profile); PR to develop opened by the user
+Done: HomeShell (features/home/home_shell.dart) with a Material 3 NavigationBar, lazy IndexedStack tabs (Surveys and Profile kept,
+  Answered and Notifications fresh each visit), badge on Notifications, Log out in the Profile tab app bar, back selects Surveys,
+  Back to surveys ends on the Surveys tab; the list app bar has no bell and no Account menu (B1-B10).
+Changes: 15 modified, 2 new, 0 deleted (lib 8 + 1 new, test 6 + 1 new, STATUS) — frontend/lib/features/home/home_shell.dart, frontend/lib/features/surveys/eligible_surveys_screen.dart, frontend/lib/theme/app_theme.dart, frontend/test/features/home/home_shell_test.dart, planning/STATUS.md
+Tests: flutter test 336 passed (baseline 328 + 8 shell tests); flutter analyze no issues; strings check STRINGS AS EXPECTED; full suites run in CI
 Check: OK (System check identified no issues)
-Committed: yes (start b44ea39; last 438d7e2 + this status commit)
-Open questions: animations pinned ^2.1.1 (latest 3.0.0) because this network cannot download package archives;
-  KANBAN card not moved (outside write scope)
-Next: user opens the PR with the printed gh pr create command; review and merge into develop
+Committed: yes (start b786fa4; shell b84f881, fixes 6ed2e2c and 4325c6e, tests 1380e29 + this status commit)
+Open questions: widget_test.dart and login_screen_test.dart each changed one assert (user-approved): find.text('Surveys') now
+  matches the app bar title and the bar label; KANBAN card not moved (outside write scope)
+Next: user opens the PR with the printed gh pr create command; Hasan or Yousef approves; merge into develop
