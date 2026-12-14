@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../../core/api/api_exception.dart';
 import '../../theme/tokens.dart';
+import '../../widgets/card_skeleton.dart';
 import '../../widgets/refreshable_list.dart';
+import '../../widgets/state_cross_fade.dart';
 import '../../widgets/state_message.dart';
 import '../answer/survey_sent_screen.dart';
 import 'surveys_models.dart';
@@ -76,70 +78,79 @@ class _AnsweredSurveysScreenState extends State<AnsweredSurveysScreen> {
           constraints: const BoxConstraints(maxWidth: SsLayout.contentMaxWidth),
           child: FutureBuilder<List<AnsweredSurvey>>(
             future: _surveys,
-            builder: (context, snapshot) {
-              if (snapshot.connectionState != ConnectionState.done) {
-                return const Center(child: CircularProgressIndicator());
-              }
-              if (snapshot.hasError) {
-                return RefreshableList(
-                  onRefresh: _refresh,
-                  children: [
-                    StateMessage(
-                      icon: Icons.cloud_off_outlined,
-                      title: 'Could not load answered surveys',
-                      body: _errorText(snapshot.error),
-                      action: FilledButton(
-                        onPressed: _retry,
-                        child: const Text('Try again'),
-                      ),
-                    ),
-                  ],
-                );
-              }
-              final surveys = snapshot.data ?? const <AnsweredSurvey>[];
-              if (surveys.isEmpty) {
-                return RefreshableList(
-                  onRefresh: _refresh,
-                  children: [
-                    StateMessage(
-                      title: 'No answered surveys yet.',
-                      body:
-                          'Surveys you send appear here with the day you '
-                          'sent them.',
-                      action: Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: OutlinedButton(
-                          onPressed: () => Navigator.of(context).pop(),
-                          child: const Text('See surveys that match you'),
-                        ),
-                      ),
-                    ),
-                  ],
-                );
-              }
-              return RefreshableList(
-                onRefresh: _refresh,
-                children: [
-                  Text('Surveys you answered', style: textTheme.displaySmall),
-                  const SizedBox(height: SsSpace.s2),
-                  Text(
-                    'You answer each survey once. Sent answers cannot be '
-                    'changed.',
-                    style: textTheme.bodyMedium?.copyWith(
-                      color: SsColors.inkMuted,
-                    ),
-                  ),
-                  const SizedBox(height: SsSpace.s6),
-                  for (final survey in surveys) ...[
-                    _AnsweredCard(survey: survey, now: widget.clock()),
-                    const SizedBox(height: SsSpace.s4),
-                  ],
-                ],
-              );
-            },
+            builder: (context, snapshot) =>
+                StateCrossFade(child: _body(context, snapshot, textTheme)),
           ),
         ),
       ),
+    );
+  }
+
+  /// One keyed child per state, so [StateCrossFade] fades between them.
+  Widget _body(
+    BuildContext context,
+    AsyncSnapshot<List<AnsweredSurvey>> snapshot,
+    TextTheme textTheme,
+  ) {
+    if (snapshot.connectionState != ConnectionState.done) {
+      return const CardListSkeleton(key: Key('answered-skeleton'));
+    }
+    if (snapshot.hasError) {
+      return RefreshableList(
+        key: const ValueKey('error'),
+        onRefresh: _refresh,
+        children: [
+          StateMessage(
+            icon: Icons.cloud_off_outlined,
+            title: 'Could not load answered surveys',
+            body: _errorText(snapshot.error),
+            action: FilledButton(
+              onPressed: _retry,
+              child: const Text('Try again'),
+            ),
+          ),
+        ],
+      );
+    }
+    final surveys = snapshot.data ?? const <AnsweredSurvey>[];
+    if (surveys.isEmpty) {
+      return RefreshableList(
+        key: const ValueKey('empty'),
+        onRefresh: _refresh,
+        children: [
+          StateMessage(
+            title: 'No answered surveys yet.',
+            body:
+                'Surveys you send appear here with the day you '
+                'sent them.',
+            action: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: OutlinedButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: const Text('See surveys that match you'),
+              ),
+            ),
+          ),
+        ],
+      );
+    }
+    return RefreshableList(
+      key: const ValueKey('content'),
+      onRefresh: _refresh,
+      children: [
+        Text('Surveys you answered', style: textTheme.displaySmall),
+        const SizedBox(height: SsSpace.s2),
+        Text(
+          'You answer each survey once. Sent answers cannot be '
+          'changed.',
+          style: textTheme.bodyMedium?.copyWith(color: SsColors.inkMuted),
+        ),
+        const SizedBox(height: SsSpace.s6),
+        for (final survey in surveys) ...[
+          _AnsweredCard(survey: survey, now: widget.clock()),
+          const SizedBox(height: SsSpace.s4),
+        ],
+      ],
     );
   }
 

@@ -62,11 +62,11 @@ void main() {
 
     await pumpAnswered(tester, test);
 
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byKey(const Key('answered-skeleton')), findsOneWidget);
 
     gate.complete(jsonResponse([]));
     await tester.pumpAndSettle();
-    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.byKey(const Key('answered-skeleton')), findsNothing);
   });
 
   testWidgets('shows the heading, the intro and the cards in server order', (

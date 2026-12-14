@@ -4,7 +4,9 @@ import 'package:flutter/material.dart';
 import '../../core/api/api_exception.dart';
 import '../../core/notification_seen_store.dart';
 import '../../theme/tokens.dart';
+import '../../widgets/card_skeleton.dart';
 import '../../widgets/refreshable_list.dart';
+import '../../widgets/state_cross_fade.dart';
 import '../../widgets/state_message.dart';
 import '../answer/answer_repository.dart';
 import '../answer/survey_start_screen.dart';
@@ -397,108 +399,138 @@ class _EligibleSurveysScreenState extends State<EligibleSurveysScreen> {
           constraints: const BoxConstraints(maxWidth: SsLayout.contentMaxWidth),
           child: FutureBuilder<List<EligibleSurvey>>(
             future: _surveys,
-            builder: (context, snapshot) {
-              if (snapshot.connectionState != ConnectionState.done) {
-                return const Center(child: CircularProgressIndicator());
-              }
-              if (snapshot.hasError) {
-                return RefreshableList(
-                  onRefresh: _refresh,
-                  children: [
-                    StateMessage(
-                      icon: Icons.cloud_off_outlined,
-                      title: 'Could not load surveys',
-                      body: loadErrorText(snapshot.error),
-                      action: FilledButton(
-                        onPressed: _retry,
-                        child: const Text('Try again'),
-                      ),
-                    ),
-                  ],
-                );
-              }
-              final surveys = snapshot.data ?? const <EligibleSurvey>[];
-              if (surveys.isEmpty) {
-                return RefreshableList(
-                  onRefresh: _refresh,
-                  children: [
-                    StateMessage(
-                      title: 'No surveys match your profile yet.',
-                      body:
-                          'New surveys appear here when a provider targets '
-                          'your age, gender and governorate. A complete '
-                          'profile matches more surveys.',
-                      action: Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: OutlinedButton.icon(
-                          onPressed: _openProfile,
-                          icon: const Icon(Icons.account_circle_outlined),
-                          label: const Text('Complete your profile'),
-                        ),
-                      ),
-                    ),
-                  ],
-                );
-              }
-              final visible = _visible(surveys);
-              return RefreshableList(
-                onRefresh: _refresh,
-                children: [
-                  Text(
-                    'Surveys that match you',
-                    style: Theme.of(context).textTheme.displaySmall,
-                  ),
-                  const SizedBox(height: SsSpace.s6),
-                  TextField(
-                    controller: _search,
-                    onChanged: (_) => setState(() {}),
-                    textInputAction: TextInputAction.search,
-                    decoration: const InputDecoration(
-                      hintText: 'Search surveys',
-                      prefixIcon: Icon(Icons.search),
-                    ),
-                  ),
-                  const SizedBox(height: SsSpace.s3),
-                  Wrap(
-                    spacing: SsSpace.s2,
-                    runSpacing: SsSpace.s2,
-                    children: [
-                      for (final filter in _ListFilter.values)
-                        ChoiceChip(
-                          label: Text(filter.label),
-                          selected: _filter == filter,
-                          onSelected: (_) => setState(() => _filter = filter),
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: SsSpace.s6),
-                  if (visible.isEmpty)
-                    StateMessage(
-                      title: 'No surveys match your search.',
-                      action: Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: OutlinedButton(
-                          onPressed: _clearSearch,
-                          child: const Text('Clear search'),
-                        ),
-                      ),
-                    ),
-                  for (final survey in visible) ...[
-                    _SurveyCard(
-                      key: ValueKey(survey.id),
-                      survey: survey,
-                      today: dayOf(_now()),
-                      openBuilder: () => _startScreen(survey),
-                      onClosed: _onSurveyClosed,
-                    ),
-                    const SizedBox(height: SsSpace.s4),
-                  ],
-                ],
-              );
-            },
+            builder: (context, snapshot) =>
+                StateCrossFade(child: _body(context, snapshot)),
           ),
         ),
       ),
+    );
+  }
+
+  /// One keyed child per state, so [StateCrossFade] fades between them.
+  Widget _body(
+    BuildContext context,
+    AsyncSnapshot<List<EligibleSurvey>> snapshot,
+  ) {
+    if (snapshot.connectionState != ConnectionState.done) {
+      return const CardListSkeleton(key: Key('surveys-skeleton'));
+    }
+    if (snapshot.hasError) {
+      return RefreshableList(
+        key: const ValueKey('error'),
+        onRefresh: _refresh,
+        children: [
+          StateMessage(
+            icon: Icons.cloud_off_outlined,
+            title: 'Could not load surveys',
+            body: loadErrorText(snapshot.error),
+            action: FilledButton(
+              onPressed: _retry,
+              child: const Text('Try again'),
+            ),
+          ),
+        ],
+      );
+    }
+    final surveys = snapshot.data ?? const <EligibleSurvey>[];
+    if (surveys.isEmpty) {
+      return RefreshableList(
+        key: const ValueKey('empty'),
+        onRefresh: _refresh,
+        children: [
+          StateMessage(
+            title: 'No surveys match your profile yet.',
+            body:
+                'New surveys appear here when a provider targets '
+                'your age, gender and governorate. A complete '
+                'profile matches more surveys.',
+            action: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: OutlinedButton.icon(
+                onPressed: _openProfile,
+                icon: const Icon(Icons.account_circle_outlined),
+                label: const Text('Complete your profile'),
+              ),
+            ),
+          ),
+        ],
+      );
+    }
+    final visible = _visible(surveys);
+    final duration = SsMotion.of(context, SsMotion.standard);
+    return RefreshableList(
+      key: const ValueKey('content'),
+      onRefresh: _refresh,
+      children: [
+        Text(
+          'Surveys that match you',
+          style: Theme.of(context).textTheme.displaySmall,
+        ),
+        const SizedBox(height: SsSpace.s6),
+        TextField(
+          controller: _search,
+          onChanged: (_) => setState(() {}),
+          textInputAction: TextInputAction.search,
+          decoration: const InputDecoration(
+            hintText: 'Search surveys',
+            prefixIcon: Icon(Icons.search),
+          ),
+        ),
+        const SizedBox(height: SsSpace.s3),
+        Wrap(
+          spacing: SsSpace.s2,
+          runSpacing: SsSpace.s2,
+          children: [
+            for (final filter in _ListFilter.values)
+              ChoiceChip(
+                label: Text(filter.label),
+                selected: _filter == filter,
+                onSelected: (_) => setState(() => _filter = filter),
+              ),
+          ],
+        ),
+        const SizedBox(height: SsSpace.s6),
+        // M3: the results cross-fade and resize when the chip or the search
+        // changes which surveys show; the field and chips stay put.
+        AnimatedSize(
+          duration: duration,
+          curve: SsMotion.standardCurve,
+          alignment: AlignmentDirectional.topCenter,
+          child: AnimatedSwitcher(
+            duration: duration,
+            switchInCurve: SsMotion.standardCurve,
+            switchOutCurve: SsMotion.standardCurve,
+            layoutBuilder: topCenterLayout,
+            child: Column(
+              key: ValueKey(visible.map((survey) => survey.id).join(',')),
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (visible.isEmpty)
+                  StateMessage(
+                    title: 'No surveys match your search.',
+                    action: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: OutlinedButton(
+                        onPressed: _clearSearch,
+                        child: const Text('Clear search'),
+                      ),
+                    ),
+                  ),
+                for (final survey in visible) ...[
+                  _SurveyCard(
+                    key: ValueKey(survey.id),
+                    survey: survey,
+                    today: dayOf(_now()),
+                    openBuilder: () => _startScreen(survey),
+                    onClosed: _onSurveyClosed,
+                  ),
+                  const SizedBox(height: SsSpace.s4),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

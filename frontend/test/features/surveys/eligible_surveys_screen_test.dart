@@ -49,11 +49,11 @@ void main() {
 
     await pumpList(tester, test);
 
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byKey(const Key('surveys-skeleton')), findsOneWidget);
 
     gate.complete(jsonResponse([]));
     await tester.pumpAndSettle();
-    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.byKey(const Key('surveys-skeleton')), findsNothing);
   });
 
   testWidgets('shows the error with Try again, and Try again reloads', (
