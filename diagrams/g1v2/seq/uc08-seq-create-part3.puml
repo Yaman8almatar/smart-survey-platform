@@ -1,0 +1,48 @@
+@startuml
+!include head.iuml
+!pragma teoz true
+mainframe **sd** UC-08 Update the draft details (3 of 5)
+participant ":Survey\nService" as SS $SERVICE
+participant ":Survey\nRepository" as SR $REPO
+participant "Django ORM" as ORM $ORM
+database "PostgreSQL" as DB $DB
+[-> SS : update_survey(user,\nsurvey_id, title, ...)
+activate SS
+SS -> SS : _get_owned_survey(\nuser, survey_id)
+activate SS
+deactivate SS
+SS -> SR : find_by_id(survey_id)
+activate SR
+SR -> ORM : filter(survey_id)\n.first()
+activate ORM
+ORM -> DB : SELECT\nsurveys
+activate DB
+deactivate DB
+deactivate ORM
+SR --> SS : survey or None
+deactivate SR
+break no survey, or not the owner
+  [<-- SS : SurveyNotFound or\nUnauthorizedAction
+end
+SS -> SS : _validate_survey_\ndata(...)
+activate SS
+deactivate SS
+break a value is invalid
+  [<-- SS : ValidationError
+end
+break not can_edit() (not DRAFT)
+  [<-- SS : NotEditable
+end
+SS -> SR : update(survey)
+activate SR
+SR -> ORM : save()
+activate ORM
+ORM -> DB : UPDATE\nsurveys
+activate DB
+deactivate DB
+deactivate ORM
+deactivate SR
+[<-- SS : survey
+deactivate SS
+$legend()
+@enduml

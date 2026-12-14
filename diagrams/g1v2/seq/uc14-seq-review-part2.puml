@@ -1,0 +1,30 @@
+@startuml
+!include head.iuml
+!pragma teoz true
+mainframe **sd** UC-14 Read the review queue (2 of 6)
+participant ":SurveyReview\nService" as RS $SERVICE
+participant ":Survey\nRepository" as SR $REPO
+participant "Django ORM" as ORM $ORM
+database "PostgreSQL" as DB $DB
+[-> RS : list_pending(admin)
+activate RS
+RS -> RS : _ensure_admin()
+activate RS
+deactivate RS
+break not an admin
+  [<-- RS : UnauthorizedAction
+end
+RS -> SR : find_pending_\nreview()
+activate SR
+SR -> ORM : filter(PENDING_\nREVIEW).annotate()
+activate ORM
+ORM -> DB : SELECT surveys\nJOIN users
+activate DB
+deactivate DB
+deactivate ORM
+SR --> RS : surveys
+deactivate SR
+[<-- RS : rows
+deactivate RS
+$legend()
+@enduml

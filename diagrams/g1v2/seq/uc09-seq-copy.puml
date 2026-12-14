@@ -1,0 +1,32 @@
+@startuml
+!include head.iuml
+!pragma teoz true
+mainframe **sd** UC-09 Copy a survey (FR-19) (1 of 3)
+actor "Service\nprovider" as P
+participant ":Browser" as B $CLIENT
+participant "surveys.views" as SV $VIEW
+participant ":Survey\nService" as SS $SERVICE
+activate P
+P -> B : Copy\n(survey list)
+activate B
+B -> SV : POST /surveys/\n{id}/copy/
+activate SV
+SV -> SS : copy_survey(\nuser, survey_id)
+activate SS
+ref over SS : UC-09 Read the\nsource survey (2 of 3)
+break no survey, or\nnot the owner
+  SS --> SV : SurveyNotFound or\nUnauthorizedAction
+  SV --> B : 302 /surveys/\n+ message
+end
+critical transaction.atomic()
+  ref over SS : UC-09 Write the\nnew draft (3 of 3)
+end
+SS --> SV : copy
+deactivate SS
+SV --> B : 302 /surveys/\n{copy_id}/questions/
+deactivate SV
+B --> P : "Survey copied. This\nis a new draft."
+deactivate B
+deactivate P
+$legend()
+@enduml

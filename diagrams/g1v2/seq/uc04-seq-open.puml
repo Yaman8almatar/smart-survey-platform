@@ -1,0 +1,42 @@
+@startuml
+!include head.iuml
+!pragma teoz true
+mainframe **sd** UC-04 Open the survey and resume (1 of 3)
+actor Respondent as R
+participant ":FlutterApp" as A $CLIENT
+participant ":SurveyDetail\nView" as SV $VIEW
+participant ":DraftView" as DV $VIEW
+participant ":Question\nService" as QS $SERVICE
+participant ":Response\nService" as RS $SERVICE
+activate R
+R -> A : Open a survey\n(SurveyStartScreen)
+activate A
+par Future.wait
+  A -> SV : GET /api/v1/\nsurveys/{id}/
+  activate SV
+  SV -> QS : get_response_form(\nuser, survey_id)
+  activate QS
+  ref over QS, RS : UC-04 Build the\nresponse form (2 of 3)
+  QS --> SV : survey, questions
+  deactivate QS
+  SV --> A : 200 survey\nand questions
+  deactivate SV
+else
+  A -> DV : GET /api/v1/surveys/\n{id}/draft/
+  activate DV
+  DV -> RS : get_draft(user,\nsurvey_id)
+  activate RS
+  ref over RS : UC-04 Read the\ndraft (3 of 3)
+  RS --> DV : draft or\nDraftNotFound
+  deactivate RS
+  DV --> A : 200 draft or\n404 draft_not_found
+  deactivate DV
+end
+break may not answer
+  A --> R : SurveyBlockedBody\n(403, 404 or 409)
+end
+A --> R : Survey facts; Resume\nor Start over (draft)
+deactivate A
+deactivate R
+$legend()
+@enduml

@@ -1,0 +1,51 @@
+@startuml
+!include head.iuml
+!pragma teoz true
+mainframe **sd** UC-13 Read the export rows (2 of 2)
+participant ":ResponseReview\nService" as RS $SERVICE
+participant ":Question\nRepository" as QR $REPO
+participant ":Response\nRepository" as RR $REPO
+participant ":Analysis\nRepository" as AR $REPO
+participant "Django ORM" as ORM $ORM
+database "PostgreSQL" as DB $DB
+note over RS, DB : after the evaluation, results open
+activate RS
+RS -> QR : find_by_survey_id_\nwith_options(id)
+activate QR
+QR -> ORM : filter().prefetch_\nrelated("options")
+activate ORM
+ORM -> DB : SELECT questions;\nquestion_options
+activate DB
+deactivate DB
+deactivate ORM
+QR --> RS : questions
+deactivate QR
+RS -> RR : find_included_\nanswers_by_\nsurvey_id(id)
+activate RR
+RR -> ORM : filter(response__\nis_excluded=False)
+activate ORM
+ORM -> DB : SELECT\nanswers
+activate DB
+deactivate DB
+deactivate ORM
+RR --> RS : answers
+deactivate RR
+RS -> AR : find_statuses_by_\nanswer_for_survey(id)
+activate AR
+AR -> ORM : filter().values_list(\nanswer_id, status,\nlabel)
+activate ORM
+ORM -> DB : SELECT sentiment_\nanalysis_results
+activate DB
+deactivate DB
+deactivate ORM
+AR --> RS : sentiments
+deactivate AR
+loop each included response, each question
+  RS -> RS : export_answer(): value;\nsentiment for open text
+  activate RS
+  deactivate RS
+end
+[<-- RS : {questions, rows}
+deactivate RS
+$legend()
+@enduml

@@ -1,0 +1,48 @@
+@startuml
+!include head.iuml
+!pragma teoz true
+mainframe **sd** UC-09 Read the source survey (2 of 3)
+participant ":Survey\nService" as SS $SERVICE
+participant ":Survey\nRepository" as SR $REPO
+participant ":Question\nRepository" as QR $REPO
+participant ":Targeting\nRepository" as TR $REPO
+participant "Django ORM" as ORM $ORM
+database "PostgreSQL" as DB $DB
+[-> SS : copy_survey(\nuser, survey_id)
+activate SS
+SS -> SR : find_by_id(\nsurvey_id)
+activate SR
+SR -> ORM : filter(survey_id)\n.first()
+activate ORM
+ORM -> DB : SELECT\nsurveys
+activate DB
+deactivate DB
+deactivate ORM
+SR --> SS : source
+deactivate SR
+break no survey, not a\nprovider or not the owner
+  [<-- SS : SurveyNotFound or\nUnauthorizedAction
+end
+SS -> QR : find_by_survey_id_\nwith_options(id)
+activate QR
+QR -> ORM : filter(survey_id)\n.prefetch_related(\n"options")
+activate ORM
+ORM -> DB : SELECT questions;\nSELECT question_\noptions
+activate DB
+deactivate DB
+deactivate ORM
+QR --> SS : questions
+deactivate QR
+SS -> TR : find_by_survey_\nid(id)
+activate TR
+TR -> ORM : filter(survey_id)\n.first()
+activate ORM
+ORM -> DB : SELECT survey_\ntargeting_criteria
+activate DB
+deactivate DB
+deactivate ORM
+TR --> SS : criteria or None
+deactivate TR
+deactivate SS
+$legend()
+@enduml

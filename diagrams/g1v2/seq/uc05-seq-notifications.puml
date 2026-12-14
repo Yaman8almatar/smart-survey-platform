@@ -1,0 +1,54 @@
+@startuml
+!include head.iuml
+!pragma teoz true
+mainframe **sd** UC-05 View notifications (FR-20)
+actor Respondent as R
+participant ":FlutterApp" as A $CLIENT
+participant ":EligibleSurveys\nView" as V $VIEW
+participant ":Survey\nService" as SS $SERVICE
+ref over R, A, V, SS : UC-03 Browse matching surveys (1 of 2)
+activate R
+activate A
+A -> A : _readSeen():\nNotificationSeenStore\n.read(userId)
+activate A
+deactivate A
+A -> A : unseenCount(\nnotificationsFor(\nloaded, today), seen)
+activate A
+deactivate A
+A --> R : Bell badge with the\nunseen count
+R -> A : Tap the bell
+A -> A : _openNotifications():\nNotificationsScreen,\nSeenStore.read(userId)
+activate A
+deactivate A
+opt no loaded list (initialSurveys null)
+  A -> V : _fetch(): GET /api/v1/\nsurveys/eligible/
+  activate V
+  V -> SS : get_eligible_survey_\nitems(user)
+  activate SS
+  ref over SS : UC-03 Find the eligible\nsurveys (2 of 2)
+  SS --> V : items
+  deactivate SS
+  V --> A : 200 [surveys]
+  deactivate V
+end
+A -> A : notificationsFor(surveys,\ndayOf(today))
+activate A
+deactivate A
+A --> R : Closing soon, then new;\na dot on each unseen
+A -> A : _markSeen():\nNotificationSeenStore\n.save(userId, keys)
+activate A
+deactivate A
+opt tap a notification
+  R -> A : Tap a notification
+  A -> A : _openSurvey(survey)
+  activate A
+  deactivate A
+  ref over R, A : UC-04 Open the survey\nand resume (1 of 3)
+  A -> A : _retry() on return
+  activate A
+  deactivate A
+end
+deactivate A
+deactivate R
+$legend()
+@enduml

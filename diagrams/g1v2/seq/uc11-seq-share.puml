@@ -1,0 +1,74 @@
+@startuml
+!include head.iuml
+!pragma teoz true
+mainframe **sd** UC-11 Share the invitation link (FR-10)
+actor "Service\nprovider" as P
+participant ":Browser" as B $CLIENT
+participant "surveys.views" as SV $VIEW
+participant ":Survey\nService" as SS $SERVICE
+participant ":Survey\nRepository" as SR $REPO
+participant "Django ORM" as ORM $ORM
+database "PostgreSQL" as DB $DB
+activate P
+P -> B : Share
+activate B
+B -> SV : GET /surveys/\n{id}/share/
+activate SV
+SV -> SS : get_invitation(\nuser, survey_id)
+activate SS
+SS -> SR : find_by_id(\nsurvey_id)
+activate SR
+SR -> ORM : filter(survey_id)\n.first()
+activate ORM
+ORM -> DB : SELECT\nsurveys
+activate DB
+deactivate DB
+deactivate ORM
+SR --> SS : survey
+deactivate SR
+break not found, not the owner,\nor not shareable yet
+  SS --> SV : the exception
+  SV --> B : 302 /surveys/\n+ message
+end
+opt no invite_token yet
+  SS -> SR : set_invite_token_\nif_empty(id, token)
+  activate SR
+  SR -> ORM : filter(...)\n.update()
+  activate ORM
+  ORM -> DB : UPDATE\nsurveys
+  activate DB
+  deactivate DB
+  deactivate ORM
+  SR -> ORM : values_list()\n.first()
+  activate ORM
+  ORM -> DB : SELECT\nsurveys
+  activate DB
+  deactivate DB
+  deactivate ORM
+  SR --> SS : invite_token
+  deactivate SR
+end
+SS --> SV : survey, link
+deactivate SS
+SV -> SV : qr_data_uri(link)
+activate SV
+deactivate SV
+SV --> B : 200 share page
+deactivate SV
+opt download the QR code
+  B -> SV : GET /surveys/{id}/share/qr.svg
+  activate SV
+  SV -> SS : get_invitation(\nuser, survey_id)
+  activate SS
+  SS --> SV : survey, link
+  deactivate SS
+  SV -> SV : qr_svg_bytes(link)
+  activate SV
+  deactivate SV
+  SV --> B : 200 image/svg+xml
+  deactivate SV
+end
+deactivate B
+deactivate P
+$legend()
+@enduml

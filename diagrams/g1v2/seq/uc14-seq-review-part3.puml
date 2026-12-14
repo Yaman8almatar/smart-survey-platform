@@ -1,0 +1,63 @@
+@startuml
+!include head.iuml
+mainframe **sd** UC-14 Read the survey for review (3 of 6)
+participant ":SurveyReview\nService" as RS $SERVICE
+participant ":Targeting\nService" as TS $SERVICE
+participant ":Question\nService" as QS $SERVICE
+participant ":Survey\nRepository" as SR $REPO
+participant ":Targeting\nRepository" as TR $REPO
+participant "Django ORM" as ORM $ORM
+database "PostgreSQL" as DB $DB
+[-> RS : get_review(admin, id)
+activate RS
+RS -> RS : _ensure_admin()
+activate RS
+deactivate RS
+break not an admin
+  [<-- RS : UnauthorizedAction
+end
+RS -> SR : find_by_id(id)
+activate SR
+SR -> ORM : filter().first()
+activate ORM
+ORM -> DB : SELECT\nsurveys
+activate DB
+deactivate DB
+deactivate ORM
+SR --> RS : survey
+deactivate SR
+break not found or not pending
+  [<-- RS : SurveyNotFound\nor NotEditable
+end
+RS -> TR : find_by_survey_\nid(id)
+activate TR
+TR -> ORM : filter().first()
+activate ORM
+ORM -> DB : SELECT survey_\ntargeting_criteria
+activate DB
+deactivate DB
+deactivate ORM
+TR --> RS : criteria
+deactivate TR
+RS -> ORM : survey.provider
+activate ORM
+ORM -> DB : SELECT\nusers
+activate DB
+deactivate DB
+deactivate ORM
+RS -> TS : describe_reach()
+activate TS
+ref over TS, DB : UC-10 Count the reach (3 of 5)
+TS --> RS : reach
+deactivate TS
+RS -> TS : criteria_\nvalues()
+activate TS
+deactivate TS
+RS -> QS : get_review_\nquestion_rows()
+activate QS
+QS --> RS : questions
+deactivate QS
+[<-- RS : review
+deactivate RS
+$legend()
+@enduml

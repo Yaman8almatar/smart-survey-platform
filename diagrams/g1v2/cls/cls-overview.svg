@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="454pt" height="425pt" viewBox="0 0 454 425" font-family="Liberation Sans">
+<rect width="454" height="425" fill="white"/>
+<polyline points="106.0,30.6 145.0,30.6" fill="none" stroke="#2F3B4C" stroke-width="0.8"/>
+<polygon points="156.0,30.6 150.5,27.0 145.0,30.6 150.5,34.2" fill="#2F3B4C" stroke="#2F3B4C" stroke-width="0.75"/>
+<polyline points="156.0,41.6 142.0,41.6 142.0,89.7 106.0,89.7" fill="none" stroke="#2F3B4C" stroke-width="0.8"/>
+<polyline points="106.0,98.5 128.0,98.5 128.0,145.5 156.0,145.5" fill="none" stroke="#2F3B4C" stroke-width="0.8"/>
+<polyline points="106.0,156.5 145.0,156.5" fill="none" stroke="#2F3B4C" stroke-width="0.8"/>
+<polygon points="156.0,156.5 150.5,152.9 145.0,156.5 150.5,160.1" fill="#2F3B4C" stroke="#2F3B4C" stroke-width="0.75"/>
+<polyline points="179.4,46.0 179.4,140.0" fill="none" stroke="#2F3B4C" stroke-width="0.8"/>
+<polyline points="210.6,46.0 210.6,140.0" fill="none" stroke="#2F3B4C" stroke-width="0.8"/>
+<polyline points="234.0,35.0 304.0,35.0 304.0,140.0" fill="none" stroke="#2F3B4C" stroke-width="0.8"/>
+<polyline points="234.0,151.0 283.0,151.0" fill="none" stroke="#2F3B4C" stroke-width="0.8"/>
+<polyline points="362.8,129.0 362.8,46.0" fill="none" stroke="#2F3B4C" stroke-width="0.8"/>
+<polygon points="362.8,140.0 366.4,134.5 362.8,129.0 359.2,134.5" fill="#2F3B4C" stroke="#2F3B4C" stroke-width="0.75"/>
+<polyline points="195.0,173.0 195.0,250.0" fill="none" stroke="#2F3B4C" stroke-width="0.8"/>
+<polygon points="195.0,162.0 191.4,167.5 195.0,173.0 198.6,167.5" fill="#2F3B4C" stroke="#2F3B4C" stroke-width="0.75"/>
+<polyline points="325.0,173.0 325.0,250.0" fill="none" stroke="#2F3B4C" stroke-width="0.8"/>
+<polygon points="325.0,162.0 321.4,167.5 325.0,173.0 328.6,167.5" fill="#2F3B4C" stroke="#2F3B4C" stroke-width="0.75"/>
+<polyline points="234.0,261.0 283.0,261.0" fill="none" stroke="#2F3B4C" stroke-width="0.8"/>
+<polyline points="179.4,283.0 179.4,330.0" fill="none" stroke="#2F3B4C" stroke-width="0.8"/>
+<polygon points="179.4,272.0 175.8,277.5 179.4,283.0 183.0,277.5" fill="#2F3B4C" stroke="#2F3B4C" stroke-width="0.75"/>
+<polyline points="210.6,272.0 210.6,330.0" fill="none" stroke="#2F3B4C" stroke-width="0.8"/>
+<polyline points="293.1,272.0 293.1,341.0 234.0,341.0" fill="none" stroke="#2F3B4C" stroke-width="0.8"/>
+<polyline points="316.6,272.0 316.6,372.0 218.4,372.0 218.4,352.0" fill="none" stroke="#2F3B4C" stroke-width="0.8"/>
+<polyline points="266.0,372.0 266.0,395.0" fill="none" stroke="#8A94A6" stroke-width="0.8" stroke-dasharray="4,3"/>
+<polyline points="354.4,283.0 354.4,330.0" fill="none" stroke="#2F3B4C" stroke-width="0.8"/>
+<polygon points="354.4,272.0 350.8,277.5 354.4,283.0 358.0,277.5" fill="#2F3B4C" stroke="#2F3B4C" stroke-width="0.75"/>
+<rect x="6.0" y="24.0" width="100.0" height="22.0" fill="#DDEBF7" stroke="#2F3B4C" stroke-width="0.9"/>
+<rect x="6.0" y="24.0" width="100.0" height="22.0" fill="#DDEBF7" stroke="#2F3B4C" stroke-width="0.9"/>
+<text x="56.0" y="38.3" font-size="9.5" text-anchor="middle" fill="#111" font-weight="bold">RespondentProfile</text>
+<rect x="6.0" y="82.0" width="100.0" height="22.0" fill="#FFF2CC" stroke="#2F3B4C" stroke-width="0.9"/>
+<rect x="6.0" y="82.0" width="100.0" height="22.0" fill="#FFF2CC" stroke="#2F3B4C" stroke-width="0.9"/>
+<text x="56.0" y="96.3" font-size="9.5" text-anchor="middle" fill="#111" font-weight="bold">ResponseDraft</text>
+<rect x="6.0" y="140.0" width="100.0" height="22.0" fill="#E2EFDA" stroke="#2F3B4C" stroke-width="0.9"/>
+<rect x="6.0" y="140.0" width="100.0" height="22.0" fill="#E2EFDA" stroke="#2F3B4C" stroke-width="0.9"/>
+<text x="56.0" y="154.3" font-size="9.5" text-anchor="middle" fill="#111" font-weight="bold">TargetingCriteria</text>
+<rect x="156.0" y="24.0" width="78.0" height="22.0" fill="#DDEBF7" stroke="#2F3B4C" stroke-width="0.9"/>
+<rect x="156.0" y="24.0" width="78.0" height="22.0" fill="#DDEBF7" stroke="#2F3B4C" stroke-width="0.9"/>
+<text x="195.0" y="38.3" font-size="9.5" text-anchor="middle" fill="#111" font-weight="bold">User</text>
+<rect x="156.0" y="140.0" width="78.0" height="22.0" fill="#E2EFDA" stroke="#2F3B4C" stroke-width="0.9"/>
+<rect x="156.0" y="140.0" width="78.0" height="22.0" fill="#E2EFDA" stroke="#2F3B4C" stroke-width="0.9"/>
+<text x="195.0" y="154.3" font-size="9.5" text-anchor="middle" fill="#111" font-weight="bold">Survey</text>
+<rect x="156.0" y="250.0" width="78.0" height="22.0" fill="#E2EFDA" stroke="#2F3B4C" stroke-width="0.9"/>
+<rect x="156.0" y="250.0" width="78.0" height="22.0" fill="#E2EFDA" stroke="#2F3B4C" stroke-width="0.9"/>
+<text x="195.0" y="264.3" font-size="9.5" text-anchor="middle" fill="#111" font-weight="bold">Question</text>
+<rect x="156.0" y="330.0" width="78.0" height="22.0" fill="#E2EFDA" stroke="#2F3B4C" stroke-width="0.9"/>
+<rect x="156.0" y="330.0" width="78.0" height="22.0" fill="#E2EFDA" stroke="#2F3B4C" stroke-width="0.9"/>
+<text x="195.0" y="344.3" font-size="9.5" text-anchor="middle" fill="#111" font-weight="bold">QuestionOption</text>
+<rect x="355.0" y="24.0" width="98.0" height="22.0" fill="#FCE4D6" stroke="#2F3B4C" stroke-width="0.9"/>
+<rect x="355.0" y="24.0" width="98.0" height="22.0" fill="#FCE4D6" stroke="#2F3B4C" stroke-width="0.9"/>
+<text x="404.0" y="38.3" font-size="9.5" text-anchor="middle" fill="#111" font-weight="bold">ResponseQuality</text>
+<rect x="283.0" y="140.0" width="84.0" height="22.0" fill="#FFF2CC" stroke="#2F3B4C" stroke-width="0.9"/>
+<rect x="283.0" y="140.0" width="84.0" height="22.0" fill="#FFF2CC" stroke="#2F3B4C" stroke-width="0.9"/>
+<text x="325.0" y="154.3" font-size="9.5" text-anchor="middle" fill="#111" font-weight="bold">Response</text>
+<rect x="283.0" y="250.0" width="84.0" height="22.0" fill="#FFF2CC" stroke="#2F3B4C" stroke-width="0.9"/>
+<rect x="283.0" y="250.0" width="84.0" height="22.0" fill="#FFF2CC" stroke="#2F3B4C" stroke-width="0.9"/>
+<text x="325.0" y="264.3" font-size="9.5" text-anchor="middle" fill="#111" font-weight="bold">Answer</text>
+<rect x="329.0" y="330.0" width="124.0" height="22.0" fill="#FCE4D6" stroke="#2F3B4C" stroke-width="0.9"/>
+<rect x="329.0" y="330.0" width="124.0" height="22.0" fill="#FCE4D6" stroke="#2F3B4C" stroke-width="0.9"/>
+<text x="391.0" y="344.3" font-size="9.5" text-anchor="middle" fill="#111" font-weight="bold">SentimentAnalysisResult</text>
+<rect x="222.0" y="395.0" width="88.0" height="22.0" fill="#FFF2CC" stroke="#2F3B4C" stroke-width="0.9"/>
+<rect x="222.0" y="395.0" width="88.0" height="22.0" fill="#FFF2CC" stroke="#2F3B4C" stroke-width="0.9"/>
+<text x="266.0" y="409.3" font-size="9.5" text-anchor="middle" fill="#111" font-weight="bold">AnswerSelection</text>
+<rect x="6.0" y="330.0" width="10.0" height="8.0" fill="#DDEBF7" stroke="#2F3B4C" stroke-width="0.7"/>
+<rect x="6.0" y="343.0" width="10.0" height="8.0" fill="#E2EFDA" stroke="#2F3B4C" stroke-width="0.7"/>
+<rect x="6.0" y="356.0" width="10.0" height="8.0" fill="#FFF2CC" stroke="#2F3B4C" stroke-width="0.7"/>
+<rect x="6.0" y="369.0" width="10.0" height="8.0" fill="#FCE4D6" stroke="#2F3B4C" stroke-width="0.7"/>
+<text x="109.0" y="27.6" font-size="9" text-anchor="start" fill="#111">0..1</text>
+<text x="153.0" y="24.6" font-size="9" text-anchor="end" fill="#111">1</text>
+<text x="124.0" y="43.0" font-size="9" text-anchor="middle" fill="#111">◂ has</text>
+<text x="153.0" y="51.6" font-size="9" text-anchor="end" fill="#111">1</text>
+<text x="109.0" y="86.7" font-size="9" text-anchor="start" fill="#111">0..*</text>
+<text x="138.0" y="66.0" font-size="9" text-anchor="end" fill="#111">saves ▾</text>
+<text x="109.0" y="108.5" font-size="9" text-anchor="start" fill="#111">0..*</text>
+<text x="153.0" y="142.5" font-size="9" text-anchor="end" fill="#111">1</text>
+<text x="124.0" y="124.0" font-size="9" text-anchor="end" fill="#111">for ▾</text>
+<text x="109.0" y="153.5" font-size="9" text-anchor="start" fill="#111">0..1</text>
+<text x="153.0" y="169.5" font-size="9" text-anchor="end" fill="#111">1</text>
+<text x="122.0" y="170.0" font-size="9" text-anchor="middle" fill="#111">targets ▸</text>
+<text x="176.4" y="56.0" font-size="9" text-anchor="end" fill="#111">1</text>
+<text x="176.4" y="137.0" font-size="9" text-anchor="end" fill="#111">0..*</text>
+<text x="177.0" y="112.0" font-size="9" text-anchor="end" fill="#111">creates ▾</text>
+<text x="213.6" y="56.0" font-size="9" text-anchor="start" fill="#111">0..1</text>
+<text x="213.6" y="137.0" font-size="9" text-anchor="start" fill="#111">0..*</text>
+<text x="217.0" y="112.0" font-size="9" text-anchor="start" fill="#111">reviews ▾</text>
+<text x="237.0" y="32.0" font-size="9" text-anchor="start" fill="#111">1</text>
+<text x="301.0" y="137.0" font-size="9" text-anchor="end" fill="#111">0..*</text>
+<text x="266.0" y="32.0" font-size="9" text-anchor="middle" fill="#111">submits ▸</text>
+<text x="237.0" y="148.0" font-size="9" text-anchor="start" fill="#111">1</text>
+<text x="280.0" y="148.0" font-size="9" text-anchor="end" fill="#111">0..*</text>
+<text x="258.5" y="164.0" font-size="9" text-anchor="middle" fill="#111">receives ▸</text>
+<text x="368.8" y="137.0" font-size="9" text-anchor="start" fill="#111">1</text>
+<text x="365.8" y="56.0" font-size="9" text-anchor="start" fill="#111">0..1</text>
+<text x="367.0" y="96.0" font-size="9" text-anchor="start" fill="#111">measured by ▴</text>
+<text x="189.0" y="172.0" font-size="9" text-anchor="end" fill="#111">1</text>
+<text x="192.0" y="247.0" font-size="9" text-anchor="end" fill="#111">0..*</text>
+<text x="201.0" y="209.0" font-size="9" text-anchor="start" fill="#111">contains ▾</text>
+<text x="319.0" y="172.0" font-size="9" text-anchor="end" fill="#111">1</text>
+<text x="322.0" y="247.0" font-size="9" text-anchor="end" fill="#111">0..*</text>
+<text x="329.0" y="209.0" font-size="9" text-anchor="start" fill="#111">contains ▾</text>
+<text x="237.0" y="271.0" font-size="9" text-anchor="start" fill="#111">1</text>
+<text x="280.0" y="271.0" font-size="9" text-anchor="end" fill="#111">0..*</text>
+<text x="258.5" y="257.0" font-size="9" text-anchor="middle" fill="#111">◂ answers</text>
+<text x="173.4" y="282.0" font-size="9" text-anchor="end" fill="#111">1</text>
+<text x="176.4" y="327.0" font-size="9" text-anchor="end" fill="#111">0..*</text>
+<text x="177.0" y="293.0" font-size="9" text-anchor="end" fill="#111">offers ▾</text>
+<text x="213.6" y="282.0" font-size="9" text-anchor="start" fill="#111">0..*</text>
+<text x="213.6" y="327.0" font-size="9" text-anchor="start" fill="#111">0..1</text>
+<text x="217.0" y="293.0" font-size="9" text-anchor="start" fill="#111">expects ▾</text>
+<text x="296.1" y="282.0" font-size="9" text-anchor="start" fill="#111">0..*</text>
+<text x="237.0" y="351.0" font-size="9" text-anchor="start" fill="#111">0..1</text>
+<text x="262.0" y="338.0" font-size="9" text-anchor="middle" fill="#111">◂ chooses</text>
+<text x="319.6" y="282.0" font-size="9" text-anchor="start" fill="#111">0..*</text>
+<text x="221.4" y="362.0" font-size="9" text-anchor="start" fill="#111">0..*</text>
+<text x="280.0" y="369.0" font-size="9" text-anchor="middle" fill="#111">◂ ticks</text>
+<text x="360.4" y="282.0" font-size="9" text-anchor="start" fill="#111">1</text>
+<text x="357.4" y="327.0" font-size="9" text-anchor="start" fill="#111">0..1</text>
+<text x="358.4" y="303.0" font-size="9" text-anchor="start" fill="#111">analysed by ▾</text>
+<text x="20.0" y="337.5" font-size="9" text-anchor="start" fill="#111">Users and profiles</text>
+<text x="20.0" y="350.5" font-size="9" text-anchor="start" fill="#111">Survey design</text>
+<text x="20.0" y="363.5" font-size="9" text-anchor="start" fill="#111">Responses and answers</text>
+<text x="20.0" y="376.5" font-size="9" text-anchor="start" fill="#111">Quality and sentiment</text>
+</svg>

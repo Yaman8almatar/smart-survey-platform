@@ -1,0 +1,52 @@
+@startuml
+!include head.iuml
+!pragma teoz true
+mainframe **sd** UC-12 Queue the failed answers again (5 of 5)
+participant ":Analysis\nService" as AS $SERVICE
+participant ":Survey\nRepository" as SR $REPO
+participant ":Response\nRepository" as RR $REPO
+participant ":Analysis\nRepository" as AR $REPO
+participant "Django ORM" as ORM $ORM
+database "PostgreSQL" as DB $DB
+[-> AS : retry_failed(\nuser, survey_id)
+activate AS
+AS -> SR : find_by_id(survey_id)
+activate SR
+SR -> ORM : filter(survey_id)\n.first()
+activate ORM
+ORM -> DB : SELECT\nsurveys
+activate DB
+deactivate DB
+deactivate ORM
+SR --> AS : survey or None
+deactivate SR
+break not the owner
+  [<-- AS : UnauthorizedAction\nor SurveyNotFound
+end
+AS -> RR : find_by_survey_id(\nid).count()
+activate RR
+RR -> ORM : filter().count()
+activate ORM
+ORM -> DB : SELECT\nCOUNT(*)
+activate DB
+deactivate DB
+deactivate ORM
+RR --> AS : count
+deactivate RR
+break results locked
+  [<-- AS : ValidationError
+end
+AS -> AR : reset_failed(\nsurvey_id, now)
+activate AR
+AR -> ORM : filter(FAILED)\n.update(PENDING,\ndue_at=now,\nattempts=0)
+activate ORM
+ORM -> DB : UPDATE sentiment_\nanalysis_results
+activate DB
+deactivate DB
+deactivate ORM
+AR --> AS : count
+deactivate AR
+[<-- AS : count
+deactivate AS
+$legend()
+@enduml

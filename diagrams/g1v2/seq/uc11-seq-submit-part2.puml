@@ -1,0 +1,69 @@
+@startuml
+!include head.iuml
+!pragma teoz true
+mainframe **sd** UC-11 Run the publish checks (2 of 3)
+participant ":Survey\nService" as SS $SERVICE
+participant ":Survey\nRepository" as SR $REPO
+participant ":Question\nRepository" as QR $REPO
+participant ":Targeting\nRepository" as TR $REPO
+participant "Django ORM" as ORM $ORM
+database "PostgreSQL" as DB $DB
+[-> SS : _get_publishable_\nsurvey(user, survey_id)
+activate SS
+SS -> SR : find_by_id(survey_id)
+activate SR
+SR -> ORM : filter(survey_id)\n.first()
+activate ORM
+ORM -> DB : SELECT\nsurveys
+activate DB
+deactivate DB
+deactivate ORM
+SR --> SS : survey or None
+deactivate SR
+break not found or not the owner
+  [<-- SS : SurveyNotFound or\nUnauthorizedAction
+end
+break not DRAFT, or closing\ndate has passed
+  [<-- SS : NotEditable or\nValidationError
+end
+SS -> QR : find_by_survey_\nid(survey_id)
+activate QR
+QR -> ORM : filter(survey_id)
+activate ORM
+ORM -> DB : SELECT\nquestions
+activate DB
+deactivate DB
+deactivate ORM
+QR --> SS : questions
+deactivate QR
+loop each choice question (FR-17)
+  SS -> QR : find_options_by_question_\nid(question_id).count()
+  activate QR
+  QR -> ORM : filter(question_id)
+  activate ORM
+  ORM -> DB : SELECT COUNT(*)\nquestion_options
+  activate DB
+  deactivate DB
+  deactivate ORM
+  deactivate QR
+end
+break no question, fewer than 2\noptions, or a check without\nits expected answer
+  [<-- SS : ValidationError
+end
+SS -> TR : find_by_survey_\nid(survey_id)
+activate TR
+TR -> ORM : filter(survey_id)\n.first()
+activate ORM
+ORM -> DB : SELECT survey_\ntargeting_criteria
+activate DB
+deactivate DB
+deactivate ORM
+TR --> SS : criteria or None
+deactivate TR
+break no criteria
+  [<-- SS : TargetingCriteria\nNotFound
+end
+[<-- SS : survey, question\ncount, criteria
+deactivate SS
+$legend()
+@enduml

@@ -1,0 +1,61 @@
+@startuml
+!include head.iuml
+mainframe **sd** UC-02 Manage demographic profile (1 of 3)
+actor Respondent as R
+participant ":FlutterApp" as A $CLIENT
+participant ":ProfileOptions\nView" as OV $VIEW
+participant ":ProfileView" as PV $VIEW
+participant ":Profile\nService" as PS $SERVICE
+activate R
+R -> A : Open my profile\n(ProfileScreen)
+activate A
+par Future.wait
+  A -> OV : GET /api/v1/\nprofile/options/
+  activate OV
+  OV -> PS : options()
+  activate PS
+  PS --> OV : the fixed lists
+  deactivate PS
+  OV --> A : 200 options
+  deactivate OV
+else
+  A -> PV : GET /api/v1/\nme/profile/
+  activate PV
+  PV -> PS : get_profile(user)
+  activate PS
+  ref over PS : UC-02 Read the\nprofile (2 of 3)
+  PS --> PV : profile or None
+  deactivate PS
+  alt profile found
+    PV --> A : 200 profile
+  else none
+    PV --> A : 404 (empty form)
+    deactivate PV
+  end
+end
+A --> R : Profile form
+R -> A : Save
+A -> PV : PUT /api/v1/me/profile/\n{age, gender, region,\ninterests, education,\noccupation, marital_status}
+activate PV
+PV -> PV : ProfileSerializer\n.is_valid()
+activate PV
+deactivate PV
+break request body invalid
+  PV --> A : 400 validation_error
+end
+PV -> PS : update_profile(user,\nage, gender, region,\ninterests, ...)
+activate PS
+ref over PS : UC-02 Save the\nprofile (3 of 3)
+break a profile rule is broken
+  PS --> PV : ValidationError
+  PV --> A : 400 validation_error
+end
+PS --> PV : profile
+deactivate PS
+PV --> A : 200 profile
+deactivate PV
+A --> R : Saved profile
+deactivate A
+deactivate R
+$legend()
+@enduml

@@ -1,0 +1,52 @@
+@startuml
+!include head.iuml
+!pragma teoz true
+mainframe **sd** UC-07 Create the provider account (2 of 2)
+participant ":Authentication\nService" as AS $SERVICE
+participant ":User\nRepository" as UR $REPO
+participant "Django ORM" as ORM $ORM
+database "PostgreSQL" as DB $DB
+[-> AS : register_service_provider(\nname, email, password)
+activate AS
+AS -> AS : _normalize_email(email)
+activate AS
+deactivate AS
+AS -> UR : email_exists(email)
+activate UR
+UR -> ORM : filter(email__iexact)\n.exists()
+activate ORM
+ORM -> DB : SELECT\nusers
+activate DB
+deactivate DB
+deactivate ORM
+UR --> AS : exists
+deactivate UR
+break email registered
+  [<-- AS : ValidationError
+end
+AS -> AS : _validate_user_\npassword(password)
+activate AS
+deactivate AS
+break password too weak
+  [<-- AS : ValidationError
+end
+AS -> AS : user.set_password(\npassword)
+activate AS
+deactivate AS
+AS -> UR : save(user)
+activate UR
+UR -> ORM : save()
+activate ORM
+ORM -> DB : INSERT\nusers
+activate DB
+deactivate DB
+deactivate ORM
+UR --> AS : user
+deactivate UR
+break IntegrityError\non users_email
+  [<-- AS : ValidationError
+end
+[<-- AS : user
+deactivate AS
+$legend()
+@enduml

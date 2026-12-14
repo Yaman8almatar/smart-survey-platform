@@ -1,0 +1,70 @@
+@startuml
+!include head.iuml
+!pragma teoz true
+mainframe **sd** UC-12 Count the completion (2 of 3)
+participant ":Completion\nService" as CS $SERVICE
+participant ":Survey\nRepository" as SR $REPO
+participant ":Response\nRepository" as RR $REPO
+participant ":Question\nRepository" as QR $REPO
+participant "Django ORM" as ORM $ORM
+database "PostgreSQL" as DB $DB
+[-> CS : get_completion(\nuser, survey_id)
+activate CS
+CS -> SR : find_by_id(survey_id)
+activate SR
+SR -> ORM : filter().first()
+activate ORM
+ORM -> DB : SELECT\nsurveys
+activate DB
+deactivate DB
+deactivate ORM
+SR --> CS : survey
+deactivate SR
+break not the owner
+  [<-- CS : UnauthorizedAction\nor SurveyNotFound
+end
+CS -> RR : count_submitted_\nfor_survey(id)
+activate RR
+RR -> ORM : filter().count()
+activate ORM
+ORM -> DB : SELECT\nCOUNT(*)
+activate DB
+deactivate DB
+deactivate ORM
+RR --> CS : count
+deactivate RR
+break fewer than 5 (P-20)
+  [<-- CS : {locked: True}
+end
+CS -> QR : find_by_survey_\nid(id)
+activate QR
+QR -> ORM : filter(survey_id)
+activate ORM
+ORM -> DB : SELECT\nquestions
+activate DB
+deactivate DB
+deactivate ORM
+QR --> CS : questions (sorted\nby order_index)
+deactivate QR
+ref over CS, DB : UC-12 Read the responses and drafts (3 of 3)
+loop each draft
+  CS -> CS : completion_rules.\ndraft_state()
+  activate CS
+  deactivate CS
+  alt IN_PROGRESS
+    CS -> CS : in_progress += 1
+    activate CS
+    deactivate CS
+  else stopped
+    CS -> CS : respondent_order() if\nshuffled (FR-16);\nlast_reached()
+    activate CS
+    deactivate CS
+  end
+end
+CS -> CS : elapsed per response;\nstarted = submitted\n+ drafts
+activate CS
+deactivate CS
+[<-- CS : completion
+deactivate CS
+$legend()
+@enduml

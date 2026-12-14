@@ -1,0 +1,79 @@
+@startuml
+!include head.iuml
+!pragma teoz true
+mainframe **sd** UC-12 Count, group and band the figures (4 of 5)
+participant ":Analysis\nService" as AS $SERVICE
+participant ":Analysis\nRepository" as AR $REPO
+participant ":Question\nRepository" as QR $REPO
+participant ":Response\nRepository" as RR $REPO
+participant "Django ORM" as ORM $ORM
+database "PostgreSQL" as DB $DB
+note over AS, DB : after part 3
+activate AS
+AS -> RR : count_included_\nby_survey_id(id)
+activate RR
+RR -> ORM : filter().count()
+activate ORM
+ORM -> DB : SELECT COUNT(*)\nFROM responses
+activate DB
+deactivate DB
+deactivate ORM
+RR --> AS : included_count
+deactivate RR
+AS -> AS : analysis_overdue(id)
+activate AS
+deactivate AS
+AS -> AR : oldest_due_at(id)
+activate AR
+AR -> ORM : filter(PENDING)\n.aggregate(Min)
+activate ORM
+ORM -> DB : SELECT MIN(due_at)
+activate DB
+deactivate DB
+deactivate ORM
+AR --> AS : oldest due
+deactivate AR
+opt not overdue yet
+  AS -> AR : has_stale_running(\nid, stale_before)
+  activate AR
+  AR -> ORM : filter(RUNNING)\n.exists()
+  activate ORM
+  ORM -> DB : SELECT\nLIMIT 1
+  activate DB
+  deactivate DB
+  deactivate ORM
+  AR --> AS : stale
+  deactivate AR
+end
+AS -> RR : count_submitted_by_\ndate_for_survey(id)
+activate RR
+RR -> ORM : annotate(TruncDate)\n...annotate(Count)
+activate ORM
+ORM -> DB : SELECT ...\nGROUP BY date
+activate DB
+deactivate DB
+deactivate ORM
+RR --> AS : responses over time
+deactivate RR
+AS -> AS : _build_question_\nsummaries(...)
+activate AS
+deactivate AS
+loop each choice or rating question
+  AS -> QR : find_options_by_\nquestion_id(id)
+  activate QR
+  QR -> ORM : filter(question_id)
+  activate ORM
+  ORM -> DB : SELECT question_\noptions
+  activate DB
+  deactivate DB
+  deactivate ORM
+  QR --> AS : options
+  deactivate QR
+end
+AS -> AS : pool groups under 5;\ntoo_few (P-15)
+activate AS
+deactivate AS
+[<-- AS : results
+deactivate AS
+$legend()
+@enduml

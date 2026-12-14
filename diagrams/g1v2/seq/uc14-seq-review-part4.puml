@@ -1,0 +1,39 @@
+@startuml
+!include head.iuml
+!pragma teoz true
+mainframe **sd** UC-14 Approve or reject (4 of 6)
+actor "Admin" as A
+participant ":Browser" as B $CLIENT
+participant "admin_panel.views" as V $VIEW
+participant ":SurveyReview\nService" as RS $SERVICE
+activate A
+alt approve
+  A -> B : Approve
+  activate B
+  B -> V : POST /admin-panel/reviews/{id}/approve/
+  activate V
+  V -> RS : approve(admin, id)
+  activate RS
+  ref over V, RS : UC-14 Approve and publish (5 of 6)
+  deactivate RS
+  V --> B : 302 /admin-panel/reviews/
+  deactivate V
+else reject
+  A -> B : Reject, reason
+  B -> V : POST /admin-panel/reviews/{id}/reject/
+  activate V
+  V -> RS : reject(admin, id, reason)
+  activate RS
+  ref over V, RS : UC-14 Return the survey to the provider (6 of 6)
+  break no reason, or over 1000 characters
+    RS --> V : ValidationError
+    V --> B : 302 /admin-panel/reviews/{id}/
+  end
+  deactivate RS
+  V --> B : 302 /admin-panel/reviews/
+  deactivate V
+end
+deactivate B
+deactivate A
+$legend()
+@enduml

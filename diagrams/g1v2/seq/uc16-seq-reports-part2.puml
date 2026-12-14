@@ -1,0 +1,56 @@
+@startuml
+!include head.iuml
+!pragma teoz true
+mainframe **sd** UC-16 Count users and surveys (2 of 3)
+participant ":Admin\nService" as AS $SERVICE
+participant ":Survey\nRepository" as SR $REPO
+participant ":User\nRepository" as UR $REPO
+participant "Django ORM" as ORM $ORM
+database "PostgreSQL" as DB $DB
+note over AS, DB : inside generate_system_report, after the checks
+activate AS
+AS -> SR : close_past_end(today)
+activate SR
+SR -> ORM : filter(closes_on__lt)\n.update(CLOSED)
+activate ORM
+ORM -> DB : UPDATE\nsurveys (FR-11)
+activate DB
+deactivate DB
+deactivate ORM
+deactivate SR
+AS -> UR : count_by_user_type()
+activate UR
+UR -> ORM : values("user_type")\n.annotate(Count)
+activate ORM
+ORM -> DB : SELECT ... GROUP\nBY user_type
+activate DB
+deactivate DB
+deactivate ORM
+UR --> AS : rows
+deactivate UR
+AS -> SR : count_by_status()
+activate SR
+SR -> ORM : values("status")\n.annotate(Count)
+activate ORM
+ORM -> DB : SELECT ... GROUP\nBY status
+activate DB
+deactivate DB
+deactivate ORM
+SR --> AS : rows
+deactivate SR
+AS -> UR : count_created_by_\ndate(from, to)
+activate UR
+UR -> ORM : filter(date range)\n.annotate(TruncDate)
+activate ORM
+ORM -> DB : SELECT ... GROUP\nBY created date
+activate DB
+deactivate DB
+deactivate ORM
+UR --> AS : rows
+deactivate UR
+AS -> AS : _counts_by_category();\n_date_count_rows()
+activate AS
+deactivate AS
+deactivate AS
+$legend()
+@enduml

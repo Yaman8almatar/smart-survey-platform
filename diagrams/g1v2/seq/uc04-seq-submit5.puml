@@ -1,0 +1,54 @@
+@startuml
+!include head.iuml
+!pragma teoz true
+mainframe **sd** UC-04 Record evidence and queue analysis (5 of 6)
+participant ":Response\nService" as RS $SERVICE
+participant ":Quality\nService" as QS $SERVICE
+participant ":Analysis\nService" as AS $SERVICE
+participant ":Quality\nRepository" as QRp $REPO
+participant ":Analysis\nRepository" as AR $REPO
+participant "Django\nORM" as ORM $ORM
+database "PostgreSQL" as DB $DB
+note over RS, DB : inside transaction.atomic() of part 1
+activate RS
+RS -> QS : capture(response,\nquestions, answers,\ntimings, device_id,\nstarted_at)
+activate QS
+QS -> QS : count attention\nchecks, ratings
+activate QS
+deactivate QS
+QS -> QS : signals_ok,\ndevice_hash
+activate QS
+deactivate QS
+QS -> QRp : save(quality)
+activate QRp
+QRp -> ORM : save()
+activate ORM
+ORM -> DB : INSERT INTO\nresponse_quality
+activate DB
+deactivate DB
+deactivate ORM
+deactivate QRp
+QS --> RS : quality
+deactivate QS
+RS -> AS : queue_open_text_answers(answers)
+activate AS
+AS -> AS : keep open-text\nanswers with text
+activate AS
+deactivate AS
+opt at least one such answer
+  AS -> AR : create_pending(\nanswers)
+  activate AR
+  AR -> ORM : bulk_create()
+  activate ORM
+  ORM -> DB : INSERT INTO\nsentiment_analysis_results
+  activate DB
+  deactivate DB
+  deactivate ORM
+  deactivate AR
+end
+AS --> RS : pending results
+deactivate AS
+note over AR, DB : the analysis worker reads\nthe PENDING rows after commit
+deactivate RS
+$legend()
+@enduml

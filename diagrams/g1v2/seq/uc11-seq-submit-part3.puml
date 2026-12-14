@@ -1,0 +1,25 @@
+@startuml
+!include head.iuml
+!pragma teoz true
+mainframe **sd** UC-11 Lock the survey for review (3 of 3)
+participant ":Survey\nService" as SS $SERVICE
+participant ":Survey\nRepository" as SR $REPO
+participant "Django ORM" as ORM $ORM
+database "PostgreSQL" as DB $DB
+note over SS, DB : after the checks of part 2 passed
+activate SS
+SS -> SS : survey.submit_for_review():\nPENDING_REVIEW,\nsubmitted_at = now
+activate SS
+deactivate SS
+SS -> SR : update(survey)
+activate SR
+SR -> ORM : save()
+activate ORM
+ORM -> DB : UPDATE\nsurveys
+activate DB
+deactivate DB
+deactivate ORM
+deactivate SR
+deactivate SS
+$legend()
+@enduml

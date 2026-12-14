@@ -1,0 +1,37 @@
+@startuml
+!include head.iuml
+!pragma teoz true
+mainframe **sd** UC-04 Clear the draft and apply the limit (6 of 6)
+participant ":ResponseService" as RS $SERVICE
+participant ":DraftRepository" as DR $REPO
+participant ":SurveyRepository" as SR $REPO
+participant "Django ORM" as ORM $ORM
+database "PostgreSQL" as DB $DB
+note over RS, DB : inside transaction.atomic() of part 1
+activate RS
+RS -> DR : delete(survey_id, respondent_id)
+activate DR
+DR -> ORM : filter(...).delete()
+activate ORM
+ORM -> DB : DELETE FROM\nresponse_drafts
+activate DB
+deactivate DB
+opt submitted_count + 1 >= target_responses (FR-11)
+  deactivate ORM
+  deactivate DR
+  RS -> RS : survey.close()
+  activate RS
+  deactivate RS
+  RS -> SR : update(survey)
+  activate SR
+  SR -> ORM : survey.save()
+  activate ORM
+  ORM -> DB : UPDATE surveys\nSET status = CLOSED
+  activate DB
+  deactivate DB
+end
+deactivate ORM
+deactivate SR
+deactivate RS
+$legend()
+@enduml

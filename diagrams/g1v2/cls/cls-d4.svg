@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="454pt" height="435pt" viewBox="0 0 454 435" font-family="Liberation Sans">
+<rect width="454" height="435" fill="white"/>
+<polyline points="106.0,41.0 106.0,76.0" fill="none" stroke="#2F3B4C" stroke-width="0.8"/>
+<polygon points="106.0,30.0 102.4,35.5 106.0,41.0 109.6,35.5" fill="#2F3B4C" stroke="#2F3B4C" stroke-width="0.75"/>
+<polyline points="342.0,41.0 342.0,76.0" fill="none" stroke="#2F3B4C" stroke-width="0.8"/>
+<polygon points="342.0,30.0 338.4,35.5 342.0,41.0 345.6,35.5" fill="#2F3B4C" stroke="#2F3B4C" stroke-width="0.75"/>
+<polyline points="106.0,207.9 106.0,255.9" fill="none" stroke="#2F3B4C" stroke-width="0.8"/>
+<rect x="56.0" y="8.0" width="100.0" height="22.0" fill="#FFFFFF" stroke="#8A94A6" stroke-width="0.9"/>
+<rect x="56.0" y="8.0" width="100.0" height="22.0" fill="#FFFFFF" stroke="#8A94A6" stroke-width="0.9"/>
+<text x="106.0" y="22.5" font-size="10" text-anchor="middle" fill="#111">Response</text>
+<rect x="292.0" y="8.0" width="100.0" height="22.0" fill="#FFFFFF" stroke="#8A94A6" stroke-width="0.9"/>
+<rect x="292.0" y="8.0" width="100.0" height="22.0" fill="#FFFFFF" stroke="#8A94A6" stroke-width="0.9"/>
+<text x="342.0" y="22.5" font-size="10" text-anchor="middle" fill="#111">Answer</text>
+<rect x="6.0" y="76.0" width="200.0" height="131.9" fill="#FFFFFF" stroke="#2F3B4C" stroke-width="0.9"/>
+<rect x="6.0" y="76.0" width="200.0" height="19.0" fill="#FCE4D6" stroke="#2F3B4C" stroke-width="0.9"/>
+<text x="106.0" y="91.2" font-size="10" text-anchor="middle" fill="#111" font-weight="bold">ResponseQuality</text>
+<line x1="6.0" y1="95.0" x2="206.0" y2="95.0" stroke="#2F3B4C" stroke-width="0.7"/>
+<text x="11.0" y="107.0" font-size="9" fill="#111">+quality_id : int {id}</text>
+<text x="11.0" y="118.9" font-size="9" fill="#111">+timings : JSON</text>
+<text x="11.0" y="130.8" font-size="9" fill="#111">+active_ms : int [0..1]</text>
+<text x="11.0" y="142.6" font-size="9" fill="#111">+attention_total : int</text>
+<text x="11.0" y="154.5" font-size="9" fill="#111">+attention_failed : int</text>
+<text x="11.0" y="166.4" font-size="9" fill="#111">+rating_count : int</text>
+<text x="11.0" y="178.3" font-size="9" fill="#111">+rating_all_same : bool</text>
+<text x="11.0" y="190.2" font-size="9" fill="#111">+device_hash : str</text>
+<text x="11.0" y="202.0" font-size="9" fill="#111">+signals_ok : bool</text>
+<rect x="226.0" y="76.0" width="222.0" height="233.0" fill="#FFFFFF" stroke="#2F3B4C" stroke-width="0.9"/>
+<rect x="226.0" y="76.0" width="222.0" height="19.0" fill="#FCE4D6" stroke="#2F3B4C" stroke-width="0.9"/>
+<text x="337.0" y="91.2" font-size="10" text-anchor="middle" fill="#111" font-weight="bold">SentimentAnalysisResult</text>
+<line x1="226.0" y1="95.0" x2="448.0" y2="95.0" stroke="#2F3B4C" stroke-width="0.7"/>
+<text x="231.0" y="107.0" font-size="9" fill="#111">+result_id : int {id}</text>
+<text x="231.0" y="118.9" font-size="9" fill="#111">+sentiment_label : SentimentLabel [0..1]</text>
+<text x="231.0" y="130.8" font-size="9" fill="#111">+sentiment_score : float [0..1]</text>
+<text x="231.0" y="142.6" font-size="9" fill="#111">+status : AnalysisStatus</text>
+<text x="231.0" y="154.5" font-size="9" fill="#111">+analyzed_at : datetime [0..1]</text>
+<text x="231.0" y="166.4" font-size="9" fill="#111">+attempts : int</text>
+<text x="231.0" y="178.3" font-size="9" fill="#111">+next_attempt_at : datetime [0..1]</text>
+<text x="231.0" y="190.2" font-size="9" fill="#111">+locked_at : datetime [0..1]</text>
+<text x="231.0" y="202.0" font-size="9" fill="#111">+error_code : str</text>
+<text x="231.0" y="213.9" font-size="9" fill="#111">+language : str</text>
+<text x="231.0" y="225.8" font-size="9" fill="#111">+model_id : str</text>
+<line x1="226.0" y1="231.7" x2="448.0" y2="231.7" stroke="#2F3B4C" stroke-width="0.7"/>
+<text x="231.0" y="243.7" font-size="9" fill="#111">+mark_completed(label : SentimentLabel,</text>
+<text x="243.0" y="255.6" font-size="9" fill="#111">score : float, analyzed_at : datetime,</text>
+<text x="243.0" y="267.4" font-size="9" fill="#111">language : str, model_id : str)</text>
+<text x="231.0" y="279.3" font-size="9" fill="#111">+mark_failed(error_code : str)</text>
+<text x="231.0" y="291.2" font-size="9" fill="#111">+mark_skipped(error_code : str)</text>
+<text x="231.0" y="303.1" font-size="9" fill="#111">+schedule_retry(next_attempt_at : datetime)</text>
+<rect x="56.0" y="255.9" width="100.0" height="22.0" fill="#FFFFFF" stroke="#8A94A6" stroke-width="0.9"/>
+<rect x="56.0" y="255.9" width="100.0" height="22.0" fill="#FFFFFF" stroke="#8A94A6" stroke-width="0.9"/>
+<text x="106.0" y="270.4" font-size="10" text-anchor="middle" fill="#111">Survey</text>
+<rect x="226.0" y="333.0" width="104.0" height="94.8" fill="#FFFFFF" stroke="#2F3B4C" stroke-width="0.9"/>
+<rect x="226.0" y="333.0" width="104.0" height="29.4" fill="#EEF1F5" stroke="#2F3B4C" stroke-width="0.9"/>
+<text x="278.0" y="345.9" font-size="8" text-anchor="middle" fill="#111">«enumeration»</text>
+<text x="278.0" y="358.6" font-size="10" text-anchor="middle" fill="#111" font-weight="bold">AnalysisStatus</text>
+<line x1="226.0" y1="362.4" x2="330.0" y2="362.4" stroke="#2F3B4C" stroke-width="0.7"/>
+<text x="231.0" y="374.4" font-size="9" fill="#111">PENDING</text>
+<text x="231.0" y="386.2" font-size="9" fill="#111">RUNNING</text>
+<text x="231.0" y="398.1" font-size="9" fill="#111">COMPLETED</text>
+<text x="231.0" y="410.0" font-size="9" fill="#111">FAILED</text>
+<text x="231.0" y="421.9" font-size="9" fill="#111">SKIPPED</text>
+<rect x="344.0" y="333.0" width="104.0" height="71.0" fill="#FFFFFF" stroke="#2F3B4C" stroke-width="0.9"/>
+<rect x="344.0" y="333.0" width="104.0" height="29.4" fill="#EEF1F5" stroke="#2F3B4C" stroke-width="0.9"/>
+<text x="396.0" y="345.9" font-size="8" text-anchor="middle" fill="#111">«enumeration»</text>
+<text x="396.0" y="358.6" font-size="10" text-anchor="middle" fill="#111" font-weight="bold">SentimentLabel</text>
+<line x1="344.0" y1="362.4" x2="448.0" y2="362.4" stroke="#2F3B4C" stroke-width="0.7"/>
+<text x="349.0" y="374.4" font-size="9" fill="#111">POSITIVE</text>
+<text x="349.0" y="386.2" font-size="9" fill="#111">NEGATIVE</text>
+<text x="349.0" y="398.1" font-size="9" fill="#111">NEUTRAL</text>
+<rect x="172.0" y="15.0" width="10.0" height="8.0" fill="#FCE4D6" stroke="#2F3B4C" stroke-width="0.7"/>
+<polygon points="6.0,301.9 166.1,301.9 172.1,307.9 172.1,393.8 6.0,393.8" fill="#FFFFFF" stroke="#8A94A6" stroke-width="0.8"/>
+<polyline points="166.1,301.9 166.1,307.9 172.1,307.9" fill="none" stroke="#8A94A6" stroke-width="0.8"/>
+<text x="11.0" y="315.9" font-size="9" fill="#111">FR-04 evidence only: facts, no quality</text>
+<text x="11.0" y="327.6" font-size="9" fill="#111">flag or score is stored (P-01).</text>
+<text x="11.0" y="339.3" font-size="9" fill="#111">signals_ok: the app's evidence was</text>
+<text x="11.0" y="351.0" font-size="9" fill="#111">complete and consistent.</text>
+<text x="11.0" y="362.7" font-size="9" fill="#111">The survey link is a copy of the</text>
+<text x="11.0" y="374.4" font-size="9" fill="#111">response's survey, kept for the</text>
+<text x="11.0" y="386.1" font-size="9" fill="#111">same-device index.</text>
+<text x="100.0" y="40.0" font-size="9" text-anchor="end" fill="#111">1</text>
+<text x="103.0" y="73.0" font-size="9" text-anchor="end" fill="#111">0..1</text>
+<text x="110.0" y="52.0" font-size="9" text-anchor="start" fill="#111">measured by ▾</text>
+<text x="336.0" y="40.0" font-size="9" text-anchor="end" fill="#111">1</text>
+<text x="339.0" y="73.0" font-size="9" text-anchor="end" fill="#111">0..1</text>
+<text x="346.0" y="52.0" font-size="9" text-anchor="start" fill="#111">analysed by ▾</text>
+<text x="103.0" y="217.9" font-size="9" text-anchor="end" fill="#111">0..*</text>
+<text x="103.0" y="252.9" font-size="9" text-anchor="end" fill="#111">1</text>
+<text x="110.0" y="235.9" font-size="9" text-anchor="start" fill="#111">for ▾</text>
+<text x="186.0" y="22.5" font-size="9" text-anchor="start" fill="#111">Quality and sentiment</text>
+</svg>
