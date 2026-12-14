@@ -565,13 +565,51 @@ class _NotificationBell extends StatelessWidget {
       child: IconButton(
         tooltip: 'Notifications',
         onPressed: onPressed,
+        // M4: the badge draws its own pill so the whole pill can pop.
         icon: Badge(
           isLabelVisible: unseen > 0,
-          backgroundColor: SsColors.accent,
+          backgroundColor: Colors.transparent,
+          padding: EdgeInsets.zero,
           textColor: SsColors.ink,
-          label: Text(unseen > _maxShown ? '$_maxShown+' : '$unseen'),
+          label: _BadgePop(
+            count: unseen,
+            child: Text(unseen > _maxShown ? '$_maxShown+' : '$unseen'),
+          ),
           child: const Icon(Icons.notifications_outlined),
         ),
+      ),
+    );
+  }
+}
+
+/// M4: the unseen badge scales in once each time its count changes.
+class _BadgePop extends StatelessWidget {
+  const _BadgePop({required this.count, required this.child});
+
+  static const double _height = 16;
+
+  final int count;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return TweenAnimationBuilder<double>(
+      key: ValueKey(count),
+      tween: Tween(begin: 0, end: 1),
+      duration: SsMotion.of(context, SsMotion.standard),
+      curve: SsMotion.emphasizedCurve,
+      builder: (context, scale, child) =>
+          Transform.scale(scale: scale, child: child),
+      child: Container(
+        height: _height,
+        constraints: const BoxConstraints(minWidth: _height),
+        padding: const EdgeInsetsDirectional.symmetric(horizontal: SsSpace.s1),
+        alignment: Alignment.center,
+        decoration: const ShapeDecoration(
+          color: SsColors.accent,
+          shape: StadiumBorder(),
+        ),
+        child: child,
       ),
     );
   }
