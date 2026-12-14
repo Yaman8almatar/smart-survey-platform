@@ -4,7 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:smart_survey_app/core/api/token_store.dart';
+import 'package:smart_survey_app/core/notification_seen_store.dart';
 import 'package:smart_survey_app/features/auth/auth_models.dart';
+import 'package:smart_survey_app/features/home/home_shell.dart';
 import 'package:smart_survey_app/features/surveys/answered_surveys_screen.dart';
 import 'package:smart_survey_app/features/surveys/eligible_surveys_screen.dart';
 
@@ -131,7 +133,7 @@ void main() {
     final test = TestApi((request) async => jsonResponse([]));
     await tester.pumpWidget(
       MaterialApp(
-        home: EligibleSurveysScreen(
+        home: HomeShell(
           authRepository: test.auth,
           surveysRepository: test.surveys,
           profileRepository: test.profile,
@@ -142,13 +144,12 @@ void main() {
             name: 'Sara',
             role: 'RESPONDENT',
           ),
+          notificationSeenStore: MemoryNotificationSeenStore(),
         ),
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Account'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Answered surveys'));
+    await tester.tap(find.byTooltip('Answered'));
     await tester.pumpAndSettle();
 
     expect(find.text('No answered surveys yet.'), findsOneWidget);
@@ -164,6 +165,10 @@ void main() {
 
     expect(find.byType(AnsweredSurveysScreen), findsNothing);
     expect(find.byType(EligibleSurveysScreen), findsOneWidget);
+    expect(
+      tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
+      0,
+    );
   });
 
   testWidgets('a network error shows its copy, and Try again loads the cards', (

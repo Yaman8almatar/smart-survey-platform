@@ -4,8 +4,8 @@ import 'package:http/http.dart' as http;
 import 'package:smart_survey_app/core/notification_seen_store.dart';
 import 'package:smart_survey_app/features/answer/survey_start_screen.dart';
 import 'package:smart_survey_app/features/auth/auth_models.dart';
+import 'package:smart_survey_app/features/home/home_shell.dart';
 import 'package:smart_survey_app/features/notifications/notifications_screen.dart';
-import 'package:smart_survey_app/features/surveys/eligible_surveys_screen.dart';
 
 import '../../support/test_api.dart';
 
@@ -88,7 +88,7 @@ Future<FakeServer> pumpList(
   final test = TestApi(server.handle);
   await tester.pumpWidget(
     MaterialApp(
-      home: EligibleSurveysScreen(
+      home: HomeShell(
         authRepository: test.auth,
         surveysRepository: test.surveys,
         profileRepository: test.profile,
@@ -178,7 +178,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.bySemanticsLabel('New'), findsNWidgets(3));
 
-    await tester.pageBack();
+    await tester.tap(find.byTooltip('Surveys'));
     await tester.pumpAndSettle();
 
     expect(tester.widget<Badge>(find.byType(Badge)).isLabelVisible, isFalse);

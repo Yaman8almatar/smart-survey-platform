@@ -4,8 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:smart_survey_app/core/api/token_store.dart';
+import 'package:smart_survey_app/core/notification_seen_store.dart';
 import 'package:smart_survey_app/features/auth/auth_models.dart';
 import 'package:smart_survey_app/features/auth/login_screen.dart';
+import 'package:smart_survey_app/features/home/home_shell.dart';
 import 'package:smart_survey_app/features/profile/profile_screen.dart';
 import 'package:smart_survey_app/features/surveys/answered_surveys_screen.dart';
 import 'package:smart_survey_app/features/surveys/eligible_surveys_screen.dart';
@@ -37,6 +39,22 @@ Future<void> pumpList(WidgetTester tester, TestApi test) async {
         profileRepository: test.profile,
         answerRepository: test.answers,
         user: sara,
+      ),
+    ),
+  );
+}
+
+/// The signed-in app with its bottom navigation bar.
+Future<void> pumpShell(WidgetTester tester, TestApi test) async {
+  await tester.pumpWidget(
+    MaterialApp(
+      home: HomeShell(
+        authRepository: test.auth,
+        surveysRepository: test.surveys,
+        profileRepository: test.profile,
+        answerRepository: test.answers,
+        user: sara,
+        notificationSeenStore: MemoryNotificationSeenStore(),
       ),
     ),
   );
@@ -144,15 +162,15 @@ void main() {
 
   testWidgets('logout clears tokens and returns to login', (tester) async {
     final test = TestApi(
-      (request) async => jsonResponse([]),
+      profileHandler,
       tokens: MemoryTokenStore(access: 'a', refresh: 'r'),
     );
-    await pumpList(tester, test);
+    await pumpShell(tester, test);
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byTooltip('Account'));
+    await tester.tap(find.byTooltip('Profile'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Log out'));
+    await tester.tap(find.byTooltip('Log out'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(TextButton, 'Log out'));
     await tester.pumpAndSettle();
@@ -182,12 +200,10 @@ void main() {
 
   testWidgets('the app bar opens the profile', (tester) async {
     final test = TestApi(profileHandler);
-    await pumpList(tester, test);
+    await pumpShell(tester, test);
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byTooltip('Account'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Your profile'));
+    await tester.tap(find.byTooltip('Profile'));
     await tester.pumpAndSettle();
 
     expect(find.byType(ProfileScreen), findsOneWidget);
@@ -196,12 +212,10 @@ void main() {
 
   testWidgets('the app bar opens the answered surveys', (tester) async {
     final test = TestApi((request) async => jsonResponse([]));
-    await pumpList(tester, test);
+    await pumpShell(tester, test);
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byTooltip('Account'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Answered surveys'));
+    await tester.tap(find.byTooltip('Answered'));
     await tester.pumpAndSettle();
 
     expect(find.byType(AnsweredSurveysScreen), findsOneWidget);
@@ -227,15 +241,15 @@ void main() {
     final test = TestApi(
       (request) => request.url.path.endsWith('auth/logout/')
           ? gate.future
-          : Future.value(jsonResponse([])),
+          : profileHandler(request),
       tokens: MemoryTokenStore(access: 'a', refresh: 'r'),
     );
-    await pumpList(tester, test);
+    await pumpShell(tester, test);
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byTooltip('Account'));
+    await tester.tap(find.byTooltip('Profile'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Log out'));
+    await tester.tap(find.byTooltip('Log out'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(TextButton, 'Log out'));
     await tester.pump();
