@@ -1,5 +1,6 @@
 @startuml
 !include head.iuml
+!pragma teoz true
 mainframe **sd** UC-04 Resolve the invitation token (2 of 2)
 participant ":Survey\nService" as SS $SERVICE
 participant ":Survey\nRepository" as SR $REPO
@@ -9,6 +10,8 @@ database "PostgreSQL" as DB $DB
 [-> SS : resolve_invitation(\nuser, token)
 activate SS
 SS -> SS : _ensure_respondent(user)
+activate SS
+deactivate SS
 break not a respondent
   [<-- SS : UnauthorizedAction
 end
@@ -17,6 +20,8 @@ activate SR
 SR -> ORM : filter(invite_token)\n.first()
 activate ORM
 ORM -> DB : SELECT\nsurveys
+activate DB
+deactivate DB
 deactivate ORM
 SR --> SS : survey or None
 deactivate SR
@@ -28,10 +33,14 @@ activate PR
 PR -> ORM : filter(user_id)\n.first()
 activate ORM
 ORM -> DB : SELECT\nrespondent_\nprofiles
+activate DB
+deactivate DB
 deactivate ORM
 PR --> SS : profile or None
 deactivate PR
 SS -> SS : profile.is_complete()
+activate SS
+deactivate SS
 [<-- SS : {survey_id,\nprofile_complete}
 deactivate SS
 $legend()

@@ -1,5 +1,6 @@
 @startuml
 !include head.iuml
+!pragma teoz true
 mainframe **sd** UC-01 Mark the email confirmed (2 of 3)
 participant ":AccountEmail\nService" as AES $SERVICE
 participant ":User\nRepository" as UR $REPO
@@ -8,24 +9,34 @@ database "PostgreSQL" as DB $DB
 [-> AES : confirm_email(\nuidb64, token)
 activate AES
 AES -> AES : _user_from_uid(uidb64)
+activate AES
+deactivate AES
 AES -> UR : find_by_id(user_id)
 activate UR
 UR -> ORM : filter(user_id)\n.first()
 activate ORM
 ORM -> DB : SELECT\nusers
+activate DB
+deactivate DB
 deactivate ORM
 UR --> AES : user or None
 deactivate UR
 AES -> AES : email_confirmation_token\n.check_token(user, token)
+activate AES
+deactivate AES
 break no user, or token used,\nexpired or changed
   [<-- AES : ValidationError
 end
 AES -> AES : user.email_verified\n= True
+activate AES
+deactivate AES
 AES -> UR : update(user)
 activate UR
 UR -> ORM : save()
 activate ORM
 ORM -> DB : UPDATE\nusers
+activate DB
+deactivate DB
 deactivate ORM
 deactivate UR
 deactivate AES

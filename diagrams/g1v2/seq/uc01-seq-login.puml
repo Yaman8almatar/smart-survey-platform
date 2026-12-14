@@ -1,16 +1,20 @@
 @startuml
 !include head.iuml
+!pragma teoz true
 mainframe **sd** UC-01 Log in in the app (1 of 2)
 actor Respondent as R
 participant ":FlutterApp" as A $CLIENT
 participant ":TokenView" as TV $VIEW
 participant ":MeView" as MV $VIEW
 participant ":Authentication\nService" as AS $SERVICE
+activate R
 R -> A : Log in (LoginScreen)
 activate A
 A -> TV : POST /api/v1/auth/token/\n{email, password}
 activate TV
 TV -> TV : LoginSerializer\n.is_valid()
+activate TV
+deactivate TV
 break request body invalid
   TV --> A : 400 validation_error
 end
@@ -25,12 +29,18 @@ end
 AS --> TV : user
 deactivate AS
 TV -> TV : RefreshToken\n.for_user(user)
+activate TV
+deactivate TV
 TV --> A : 200 {access, refresh}
 deactivate TV
 A -> A : TokenStore.saveAccess(),\nsaveRefresh()
+activate A
+deactivate A
 A -> MV : GET /api/v1/me/
 activate MV
 MV -> MV : IsRespondent\n.has_permission()
+activate MV
+deactivate MV
 break not an active respondent
   MV --> A : 403
   A --> R : "This app is for\nrespondents."
@@ -39,5 +49,6 @@ MV --> A : 200 {user}
 deactivate MV
 A --> R : EligibleSurveysScreen
 deactivate A
+deactivate R
 $legend()
 @enduml

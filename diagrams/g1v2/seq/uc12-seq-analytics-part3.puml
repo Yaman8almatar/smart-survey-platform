@@ -1,5 +1,6 @@
 @startuml
 !include head.iuml
+!pragma teoz true
 mainframe **sd** UC-12 Read the included answers (3 of 5)
 participant ":Analysis\nService" as AS $SERVICE
 participant ":Analysis\nRepository" as AR $REPO
@@ -14,6 +15,8 @@ activate AR
 AR -> ORM : filter(is_excluded\n=False)\n.select_related()
 activate ORM
 ORM -> DB : SELECT sentiment_\nanalysis_results\nJOIN answers
+activate DB
+deactivate DB
 deactivate ORM
 AR --> AS : sentiment results
 deactivate AR
@@ -22,6 +25,8 @@ activate QR
 QR -> ORM : filter(survey_id)
 activate ORM
 ORM -> DB : SELECT\nquestions
+activate DB
+deactivate DB
 deactivate ORM
 QR --> AS : questions (attention\nchecks left out)
 deactivate QR
@@ -30,22 +35,36 @@ activate RR
 RR -> ORM : filter(response__\nis_excluded=False)
 activate ORM
 ORM -> DB : SELECT\nanswers
+activate DB
+deactivate DB
 deactivate ORM
 RR --> AS : answers
+deactivate RR
 AS -> RR : find_by_survey_\nid(id)
+activate RR
 RR -> ORM : filter(survey_id)
 activate ORM
 ORM -> DB : SELECT\nresponses
+activate DB
+deactivate DB
 deactivate ORM
 RR --> AS : responses (not\nexcluded kept)
 deactivate RR
 AS -> AS : _filter_groups(\nresponses)
+activate AS
+deactivate AS
 alt filter_key is a known group (FR-13)
   AS -> AS : group_filter;\ngroup_by = None
+  activate AS
+  deactivate AS
 else group_by given (FR-05)
   AS -> AS : grouping by gender,\nage or governorate
+  activate AS
+  deactivate AS
 end
 AS -> AS : count positive, neutral,\nnegative, failed,\nwaiting, skipped
+activate AS
+deactivate AS
 deactivate AS
 $legend()
 @enduml

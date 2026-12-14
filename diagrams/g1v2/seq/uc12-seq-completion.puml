@@ -1,10 +1,12 @@
 @startuml
 !include head.iuml
+!pragma teoz true
 mainframe **sd** UC-12 Completion analytics (FR-18) (1 of 3)
 actor "Service\nprovider" as P
 participant ":Browser" as B $CLIENT
 participant "analysis.views" as AV $VIEW
 participant ":Completion\nService" as CS $SERVICE
+activate P
 P -> B : Completion\n(analytics_dashboard)
 activate B
 B -> AV : GET /analysis/\nsurveys/{id}/
@@ -19,10 +21,13 @@ else open
   CS --> AV : started, submitted,\nin_progress, stopped,\nstopped_at, times
   deactivate CS
   AV -> AV : _completion_panel(\ncompletion, filter_\napplied)
+  activate AV
+  deactivate AV
   AV --> B : 200 Completion panel:\nstarted, submitted, in\nprogress, stopped
+  deactivate AV
 end
-deactivate AV
 B --> P : Where respondents\nstopped, median time
 deactivate B
+deactivate P
 $legend()
 @enduml

@@ -1,5 +1,6 @@
 @startuml
 !include head.iuml
+!pragma teoz true
 mainframe **sd** UC-08 Add a question (4 of 5)
 participant ":Question\nService" as QS $SERVICE
 participant ":Survey\nRepository" as SR $REPO
@@ -10,12 +11,18 @@ note over QS, DB : inside transaction.atomic() of part 1
 [-> QS : add_question_with_\noptions(...)
 activate QS
 QS -> QS : _normalize_options();\nan attention check\nis made required
+activate QS
+deactivate QS
 QS -> QS : add_question(user,\nsurvey_id, text, type,\nis_required, order_index)
+activate QS
+deactivate QS
 QS -> SR : find_by_id(survey_id)
 activate SR
 SR -> ORM : filter(survey_id)\n.first()
 activate ORM
 ORM -> DB : SELECT\nsurveys
+activate DB
+deactivate DB
 deactivate ORM
 SR --> QS : survey or None
 deactivate SR
@@ -23,20 +30,28 @@ break no survey, not the\nowner, or not DRAFT
   [<-- QS : SurveyNotFound,\nUnauthorizedAction\nor NotEditable
 end
 QS -> QS : _validate_question_\ndata(text, order_index)
+activate QS
+deactivate QS
 QS -> QR : save(question)
 activate QR
 QR -> ORM : save()
 activate ORM
 ORM -> DB : INSERT\nquestions
+activate DB
+deactivate DB
 deactivate ORM
 deactivate QR
 QS -> QS : _validate_attention_\ncheck(question, ...)
+activate QS
+deactivate QS
 opt is_attention_check
   QS -> QR : count_attention_\nchecks(survey_id)
   activate QR
   QR -> ORM : filter(is_attention_\ncheck=True).count()
   activate ORM
   ORM -> DB : SELECT COUNT(*)\nFROM questions
+  activate DB
+  deactivate DB
   deactivate ORM
   QR --> QS : count
   deactivate QR

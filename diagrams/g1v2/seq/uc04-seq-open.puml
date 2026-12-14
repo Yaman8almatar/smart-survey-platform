@@ -1,5 +1,6 @@
 @startuml
 !include head.iuml
+!pragma teoz true
 mainframe **sd** UC-04 Open the survey and resume (1 of 3)
 actor Respondent as R
 participant ":FlutterApp" as A $CLIENT
@@ -7,6 +8,7 @@ participant ":SurveyDetail\nView" as SV $VIEW
 participant ":DraftView" as DV $VIEW
 participant ":Question\nService" as QS $SERVICE
 participant ":Response\nService" as RS $SERVICE
+activate R
 R -> A : Open a survey\n(SurveyStartScreen)
 activate A
 par Future.wait
@@ -35,5 +37,6 @@ break may not answer
 end
 A --> R : Survey facts; Resume\nor Start over (draft)
 deactivate A
+deactivate R
 $legend()
 @enduml

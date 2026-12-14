@@ -1,5 +1,6 @@
 @startuml
 !include head.iuml
+!pragma teoz true
 mainframe **sd** UC-04 Clear the draft and apply the limit (6 of 6)
 participant ":ResponseService" as RS $SERVICE
 participant ":DraftRepository" as DR $REPO
@@ -13,18 +14,24 @@ activate DR
 DR -> ORM : filter(...).delete()
 activate ORM
 ORM -> DB : DELETE FROM\nresponse_drafts
-deactivate ORM
-deactivate DR
+activate DB
+deactivate DB
 opt submitted_count + 1 >= target_responses (FR-11)
+  deactivate ORM
+  deactivate DR
   RS -> RS : survey.close()
+  activate RS
+  deactivate RS
   RS -> SR : update(survey)
   activate SR
   SR -> ORM : survey.save()
   activate ORM
   ORM -> DB : UPDATE surveys\nSET status = CLOSED
-  deactivate ORM
-  deactivate SR
+  activate DB
+  deactivate DB
 end
+deactivate ORM
+deactivate SR
 deactivate RS
 $legend()
 @enduml

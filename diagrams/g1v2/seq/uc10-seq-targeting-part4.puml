@@ -1,37 +1,35 @@
 @startuml
 !include head.iuml
-mainframe **sd** UC-10 Save the criteria (4 of 4)
+!pragma teoz true
+mainframe **sd** UC-10 Preview the reach while editing (4 of 5)
+participant ":Browser" as B $CLIENT
+participant "surveys.views" as SV $VIEW
 participant ":Targeting\nService" as TS $SERVICE
-participant ":Survey\nRepository" as SR $REPO
-participant ":Targeting\nRepository" as TR $REPO
-participant "Django ORM" as ORM $ORM
-database "PostgreSQL" as DB $DB
-[-> TS : save_criteria(user,\nsurvey_id, gender,\nage_min, age_max,\nregions, ...)
-activate TS
-TS -> SR : find_by_id(survey_id)
-activate SR
-SR -> ORM : filter(survey_id)\n.first()
-activate ORM
-ORM -> DB : SELECT\nsurveys
-deactivate ORM
-SR --> TS : survey or None
-deactivate SR
-break not found, not the owner\nor not DRAFT
-  [<-- TS : SurveyNotFound,\nUnauthorizedAction\nor NotEditable
+loop each change (site.js, 400 ms after it)
+  activate B
+  B -> SV : POST /surveys/{id}/targeting/reach/
+  activate SV
+  break not logged in
+    SV --> B : 401 {error: not_authenticated}
+  end
+  SV -> SV : TargetingListsForm.is_valid()
+  activate SV
+  deactivate SV
+  break a field is invalid
+    SV --> B : 400 {error: validation_error,\nmessage}
+  end
+  SV -> TS : reach(user, survey_id,\n**criteria)
+  activate TS
+  ref over TS : UC-10 Count the reach (3 of 5)
+  break not found, not the owner or not a draft
+    TS --> SV : SurveyNotFound,\nUnauthorizedAction\nor NotEditable
+    SV --> B : 404, 403 or 409\n{error, message}
+  end
+  TS --> SV : reach
+  deactivate TS
+  SV --> B : 200 {state, count,\ntotal, percent}
+  deactivate SV
 end
-TS -> TS : build_criteria(...)
-break minimum age above\nmaximum, bad value
-  [<-- TS : ValidationError
-end
-TS -> TR : create_or_update(\nsurvey, gender, ...)
-activate TR
-TR -> ORM : update_or_create(\nsurvey, defaults)
-activate ORM
-ORM -> DB : SELECT ... FOR UPDATE;\nUPDATE or INSERT\nsurvey_targeting_criteria
-deactivate ORM
-TR --> TS : criteria
-deactivate TR
-[<-- TS : criteria
-deactivate TS
+deactivate B
 $legend()
 @enduml

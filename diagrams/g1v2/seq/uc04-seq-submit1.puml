@@ -1,15 +1,19 @@
 @startuml
 !include head.iuml
+!pragma teoz true
 mainframe **sd** UC-04 Submit answers (1 of 6)
 actor Respondent as R
 participant ":FlutterApp" as A $CLIENT
 participant ":SubmitResponseView" as V $VIEW
 participant ":ResponseService" as RS $SERVICE
+activate R
 R -> A : Send (SurveyAnswerScreen)
 activate A
 A -> V : POST /api/v1/surveys/{id}/\nresponses/ {answers, timings,\ndevice_id}
 activate V
 V -> V : SubmitResponseSerializer\n.is_valid()
+activate V
+deactivate V
 break request body invalid
   V --> A : 400 validation_error
 end
@@ -35,7 +39,8 @@ deactivate RS
 V --> A : 201 Created
 deactivate V
 A --> R : SurveySentScreen
-deactivate A
 note over R, A : On a 4xx the app gets ApiException:\n400 marks answers in error; 403, 404 or 409\nshows the reason; a 409 after a lost reply\nshows the sent screen (8c); else Try again.
+deactivate A
+deactivate R
 $legend()
 @enduml

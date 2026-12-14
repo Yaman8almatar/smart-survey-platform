@@ -1,46 +1,57 @@
 @startuml
 !include head.iuml
+!pragma teoz true
 mainframe **sd** UC-12 Exclude or include a response (1 of 3)
 actor "Service\nprovider" as P
 participant ":Browser" as B $CLIENT
 participant "analysis.\nresponse_views" as RV $VIEW
 participant "analysis.views" as AV $VIEW
 participant ":Quality\nService" as QS $SERVICE
-activate B
+activate P
 alt one response (response_detail)
   P -> B : Exclude or Include
-  B -> RV : POST .../{n}/inclusion/
+  activate B
+  B -> RV : POST /analysis/surveys/{id}/\nresponses/{n}/inclusion/
   activate RV
   RV -> QS : set_response_inclusion()
+  activate QS
   ref over RV, QS : UC-12 Check the owner, the lock and the ids (2 of 3)
   ref over RV, QS : UC-12 Apply the inclusion (3 of 3)
   break ResponseNotFound
-    RV --> B : 302 .../responses/
+    RV --> B : 302 /analysis/surveys/{id}/\nresponses/
   end
-  RV --> B : 302 .../{n}/ + message
+  deactivate QS
+  RV --> B : 302 /analysis/surveys/{id}/\nresponses/{n}/ + message
   deactivate RV
 else exclude flagged
   P -> B : Exclude flagged, Confirm
-  B -> AV : GET, then POST\n.../exclude-flagged/
+  B -> AV : GET, then POST\n/analysis/{id}/exclude-flagged/
   activate AV
   AV -> QS : exclude_flagged()
-  ref over AV, QS : UC-12 Evaluate the responses (2 of 3)
+  activate QS
+  ref over AV, QS : UC-12 Evaluate the responses (2 of 4)
   ref over AV, QS : UC-12 Apply the inclusion (3 of 3)
   QS --> AV : count
+  deactivate QS
   AV --> B : 302 dashboard + message
   deactivate AV
 else include all
   P -> B : Include all, Confirm
-  B -> AV : POST .../include-all/
+  B -> AV : POST /analysis/{id}/\ninclude-all/
   activate AV
   AV -> QS : include_all()
+  activate QS
   ref over AV, QS : UC-12 Check the owner, the lock and the ids (2 of 3)
   ref over AV, QS : UC-12 Apply the inclusion (3 of 3)
+  deactivate QS
   AV -> QS : evaluate_survey()
+  activate QS
   QS --> AV : response_count
+  deactivate QS
   AV --> B : 302 dashboard + message
   deactivate AV
 end
 deactivate B
+deactivate P
 $legend()
 @enduml

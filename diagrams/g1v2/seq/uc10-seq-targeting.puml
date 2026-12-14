@@ -1,50 +1,60 @@
 @startuml
 !include head.iuml
-mainframe **sd** UC-10 Define targeting and preview reach (1 of 4)
+!pragma teoz true
+mainframe **sd** UC-10 Define targeting and preview reach (1 of 5)
 actor "Service\nprovider" as P
 participant ":Browser" as B $CLIENT
 participant "surveys.views" as SV $VIEW
 participant ":Targeting\nService" as TS $SERVICE
 participant ":Question\nService" as QS $SERVICE
+activate P
 P -> B : Targeting page
 activate B
-B -> SV : GET .../targeting/
+B -> SV : GET /surveys/{id}/targeting/
 activate SV
 SV -> TS : get_criteria_initial()
-ref over TS : UC-10 Read the saved criteria (2 of 4)
-SV -> TS : reach(**initial)
-ref over TS : UC-10 Count the reach (3 of 4)
-TS --> SV : reach
-break not found, not owner, not draft
+activate TS
+ref over TS : UC-10 Read the saved criteria (2 of 5)
+break not found or not the owner
   TS --> SV : the exception
   SV --> B : 302 /surveys/
 end
+TS --> SV : initial
+deactivate TS
+SV -> TS : reach(**initial)
+activate TS
+ref over TS : UC-10 Count the reach (3 of 5)
+break not a draft
+  TS --> SV : NotEditable
+  SV --> B : 302 /surveys/
+end
+TS --> SV : reach
+deactivate TS
 SV --> B : 200 page + reach card
 deactivate SV
-loop each change (site.js)
-  B -> SV : POST .../targeting/reach/
-  activate SV
-  SV -> TS : reach(**criteria)
-  ref over TS : UC-10 Count the reach (3 of 4)
-  TS --> SV : reach
-  SV --> B : 200 JSON (4xx on error)
-  deactivate SV
-end
+ref over B, TS : UC-10 Preview the reach while editing (4 of 5)
 P -> B : Save and continue
-B -> SV : POST .../targeting/
+B -> SV : POST /surveys/{id}/targeting/
 activate SV
-SV -> SV : TargetingListsForm\n.is_valid()
+SV -> SV : TargetingListsForm.is_valid()
+activate SV
+deactivate SV
 SV -> TS : save_criteria(...)
-ref over TS : UC-10 Save the criteria (4 of 4)
+activate TS
+ref over TS : UC-10 Save the criteria (5 of 5)
 alt ValidationError
   TS --> SV : ValidationError
   SV --> B : 200 form + error
 else saved
-  SV -> QS : get_survey_\nquestion_rows()
+  deactivate TS
+  SV -> QS : get_survey_question_rows()
+  activate QS
   QS --> SV : rows
-  SV --> B : 302 .../submit/ if a question\nexists, else .../questions/
+  deactivate QS
+  SV --> B : 302 /surveys/{id}/submit/\nor /surveys/{id}/questions/
+  deactivate SV
 end
-deactivate SV
 deactivate B
+deactivate P
 $legend()
 @enduml

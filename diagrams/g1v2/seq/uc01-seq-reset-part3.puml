@@ -1,5 +1,6 @@
 @startuml
 !include head.iuml
+!pragma teoz true
 mainframe **sd** UC-01 Set the new password (3 of 3)
 participant ":AccountEmail\nService" as AES $SERVICE
 participant ":User\nRepository" as UR $REPO
@@ -8,11 +9,15 @@ database "PostgreSQL" as DB $DB
 [-> AES : reset_password(uidb64,\ntoken, password1,\npassword2)
 activate AES
 AES -> AES : check_password_\nreset_link(uidb64,\ntoken)
+activate AES
+deactivate AES
 AES -> UR : find_by_id(user_id)
 activate UR
 UR -> ORM : filter(user_id)\n.first()
 activate ORM
 ORM -> DB : SELECT\nusers
+activate DB
+deactivate DB
 deactivate ORM
 UR --> AES : user or None
 deactivate UR
@@ -24,11 +29,15 @@ break passwords differ or\nvalidate_password fails
 end
 critical transaction.atomic()
   AES -> AES : user.set_password(\npassword1);\nemail_verified = True
+  activate AES
+  deactivate AES
   AES -> UR : update(user)
   activate UR
   UR -> ORM : save()
   activate ORM
   ORM -> DB : UPDATE\nusers
+  activate DB
+  deactivate DB
   deactivate ORM
   deactivate UR
   AES -> UR : blacklist_refresh_\ntokens(user)
@@ -36,10 +45,14 @@ critical transaction.atomic()
   UR -> ORM : OutstandingToken\n.objects.filter(user)
   activate ORM
   ORM -> DB : SELECT token_\nblacklist_\noutstandingtoken
+  activate DB
+  deactivate DB
   deactivate ORM
   UR -> ORM : BlacklistedToken\n.objects.bulk_create(\nignore_conflicts=True)
   activate ORM
   ORM -> DB : INSERT token_\nblacklist_\nblacklistedtoken
+  activate DB
+  deactivate DB
   deactivate ORM
   deactivate UR
 end

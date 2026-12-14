@@ -1,5 +1,6 @@
 @startuml
 !include head.iuml
+!pragma teoz true
 mainframe **sd** UC-04 Delete the draft (3 of 3)
 participant ":Response\nService" as RS $SERVICE
 participant ":Draft\nRepository" as DR $REPO
@@ -8,6 +9,8 @@ database "PostgreSQL" as DB $DB
 [-> RS : delete_draft(user,\nsurvey_id)
 activate RS
 RS -> RS : ensure_can_answer(\nuser, survey_id)
+activate RS
+deactivate RS
 ref over RS, DB : UC-04 May answer:\nensure_can_answer()
 break may not answer
   [<-- RS : SurveyNotFound,\nUnauthorizedAction,\nNotEditable or\nDuplicateResponse
@@ -17,6 +20,8 @@ activate DR
 DR -> ORM : filter(survey_id,\nrespondent_id)\n.delete()
 activate ORM
 ORM -> DB : DELETE\nresponse_drafts
+activate DB
+deactivate DB
 deactivate ORM
 deactivate DR
 deactivate RS

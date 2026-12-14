@@ -1,5 +1,6 @@
 @startuml
 !include head.iuml
+!pragma teoz true
 mainframe **sd** UC-04 Save the response and answers (4 of 6)
 participant ":ResponseService" as RS $SERVICE
 participant ":DraftRepository" as DR $REPO
@@ -13,37 +14,51 @@ activate DR
 DR -> ORM : filter(...).first()
 activate ORM
 ORM -> DB : SELECT response_drafts
+activate DB
+deactivate DB
 deactivate ORM
 DR --> RS : draft or None
 deactivate DR
 RS -> RS : new Response(started_at\nfrom the draft)
+activate RS
+deactivate RS
 RS -> RS : _copy_profile_snapshot()
+activate RS
+deactivate RS
 RS -> RR : save(response)
 activate RR
 RR -> ORM : response.save()
 activate ORM
 ORM -> DB : INSERT INTO responses
-deactivate ORM
-deactivate RR
+activate DB
+deactivate DB
 loop each answer in the request
+  deactivate ORM
+  deactivate RR
   RS -> RS : _build_answer()
+  activate RS
+  deactivate RS
   RS -> RR : save_answer(answer)
   activate RR
   RR -> ORM : answer.save()
   activate ORM
   ORM -> DB : INSERT INTO answers
-  deactivate ORM
-  deactivate RR
+  activate DB
+  deactivate DB
   opt MULTI_SELECT question (FR-17)
+    deactivate ORM
+    deactivate RR
     RS -> RR : save_selections(answer, options)
     activate RR
     RR -> ORM : AnswerSelection\n.objects.bulk_create()
     activate ORM
     ORM -> DB : INSERT INTO\nanswer_selections
-    deactivate ORM
-    deactivate RR
+    activate DB
+    deactivate DB
   end
 end
+deactivate ORM
+deactivate RR
 deactivate RS
 $legend()
 @enduml

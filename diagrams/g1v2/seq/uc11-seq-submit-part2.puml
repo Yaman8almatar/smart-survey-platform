@@ -1,5 +1,6 @@
 @startuml
 !include head.iuml
+!pragma teoz true
 mainframe **sd** UC-11 Run the publish checks (2 of 3)
 participant ":Survey\nService" as SS $SERVICE
 participant ":Survey\nRepository" as SR $REPO
@@ -14,6 +15,8 @@ activate SR
 SR -> ORM : filter(survey_id)\n.first()
 activate ORM
 ORM -> DB : SELECT\nsurveys
+activate DB
+deactivate DB
 deactivate ORM
 SR --> SS : survey or None
 deactivate SR
@@ -28,6 +31,8 @@ activate QR
 QR -> ORM : filter(survey_id)
 activate ORM
 ORM -> DB : SELECT\nquestions
+activate DB
+deactivate DB
 deactivate ORM
 QR --> SS : questions
 deactivate QR
@@ -37,6 +42,8 @@ loop each choice question (FR-17)
   QR -> ORM : filter(question_id)
   activate ORM
   ORM -> DB : SELECT COUNT(*)\nquestion_options
+  activate DB
+  deactivate DB
   deactivate ORM
   deactivate QR
 end
@@ -48,6 +55,8 @@ activate TR
 TR -> ORM : filter(survey_id)\n.first()
 activate ORM
 ORM -> DB : SELECT survey_\ntargeting_criteria
+activate DB
+deactivate DB
 deactivate ORM
 TR --> SS : criteria or None
 deactivate TR

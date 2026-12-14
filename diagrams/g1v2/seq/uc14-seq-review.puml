@@ -1,10 +1,12 @@
 @startuml
 !include head.iuml
-mainframe **sd** UC-14 Review a survey (1 of 4)
+!pragma teoz true
+mainframe **sd** UC-14 Review a survey (1 of 6)
 actor "Admin" as A
 participant ":Browser" as B $CLIENT
 participant "admin_panel.views" as V $VIEW
 participant ":SurveyReview\nService" as RS $SERVICE
+activate A
 A -> B : Review queue
 activate B
 B -> V : GET /admin-panel/reviews/
@@ -13,43 +15,28 @@ break not an admin (_redirect_if_not_admin)
   V --> B : 302 login or home
 end
 V -> RS : list_pending(admin)
-ref over V, RS : UC-14 Read the queue and the survey (2 of 4)
+activate RS
+ref over V, RS : UC-14 Read the review queue (2 of 6)
 RS --> V : rows
+deactivate RS
 V --> B : 200 pending surveys
 deactivate V
 A -> B : Open a survey
-B -> V : GET .../reviews/{id}/
+B -> V : GET /admin-panel/reviews/{id}/
 activate V
 V -> RS : get_review(admin, id)
-ref over V, RS : UC-14 Read the queue and the survey (2 of 4)
-break not pending any more
-  RS --> V : NotEditable
-  V --> B : 302 .../reviews/
+activate RS
+ref over V, RS : UC-14 Read the survey for review (3 of 6)
+break not found or not pending
+  RS --> V : SurveyNotFound\nor NotEditable
+  V --> B : 302 /admin-panel/reviews/
 end
 RS --> V : review
+deactivate RS
 V --> B : 200 review page
 deactivate V
-alt approve
-  A -> B : Approve
-  B -> V : POST .../{id}/approve/
-  activate V
-  V -> RS : approve(admin, id)
-  ref over V, RS : UC-14 Approve and publish (3 of 4)
-  V --> B : 302 .../reviews/
-  deactivate V
-else reject
-  A -> B : Reject, reason
-  B -> V : POST .../reject/
-  activate V
-  V -> RS : reject(admin, id, reason)
-  ref over V, RS : UC-14 Return the survey to the provider (4 of 4)
-  break no reason, or over 1000 characters
-    RS --> V : ValidationError
-    V --> B : 302 .../reviews/{id}/
-  end
-  V --> B : 302 .../reviews/
-  deactivate V
-end
+ref over A, RS : UC-14 Approve or reject (4 of 6)
 deactivate B
+deactivate A
 $legend()
 @enduml

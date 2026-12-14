@@ -1,5 +1,6 @@
 @startuml
 !include head.iuml
+!pragma teoz true
 mainframe **sd** UC-11 Pause, resume and close
 actor "Service\nprovider" as P
 participant ":Browser" as B $CLIENT
@@ -8,6 +9,7 @@ participant ":Survey\nService" as SS $SERVICE
 participant ":Survey\nRepository" as SR $REPO
 participant "Django ORM" as ORM $ORM
 database "PostgreSQL" as DB $DB
+activate P
 P -> B : Pause, Resume\nor Close\n(survey list)
 activate B
 B -> SV : POST /surveys/{id}/\npause/, resume/\nor close/
@@ -19,6 +21,8 @@ activate SR
 SR -> ORM : filter(survey_id)\n.first()
 activate ORM
 ORM -> DB : SELECT\nsurveys
+activate DB
+deactivate DB
 deactivate ORM
 SR --> SS : survey\nor None
 deactivate SR
@@ -32,16 +36,24 @@ break the status does not allow it
 end
 alt pause (PUBLISHED)
   SS -> SS : survey.pause()
+  activate SS
+  deactivate SS
 else resume (PAUSED)
   SS -> SS : survey.resume()
+  activate SS
+  deactivate SS
 else close (PUBLISHED\nor PAUSED)
   SS -> SS : survey.close()
+  activate SS
+  deactivate SS
 end
 SS -> SR : update(survey)
 activate SR
 SR -> ORM : save()
 activate ORM
 ORM -> DB : UPDATE\nsurveys
+activate DB
+deactivate DB
 deactivate ORM
 deactivate SR
 deactivate SS
@@ -49,5 +61,6 @@ SV --> B : 302 /surveys/
 deactivate SV
 B --> P : "Survey paused.",\n"Survey resumed." or\n"Survey closed\nsuccessfully."
 deactivate B
+deactivate P
 $legend()
 @enduml

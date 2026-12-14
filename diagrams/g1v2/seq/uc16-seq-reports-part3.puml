@@ -1,5 +1,6 @@
 @startuml
 !include head.iuml
+!pragma teoz true
 mainframe **sd** UC-16 Count responses and active surveys (3 of 3)
 participant ":Admin\nService" as AS $SERVICE
 participant ":Survey\nRepository" as SR $REPO
@@ -13,15 +14,21 @@ activate RR
 RR -> ORM : filter(date range)\n.annotate(TruncDate)
 activate ORM
 ORM -> DB : SELECT ... GROUP\nBY submitted date
+activate DB
+deactivate DB
 deactivate ORM
 RR --> AS : rows
 deactivate RR
 AS -> AS : _most_active_\nsurvey_rows()
+activate AS
+deactivate AS
 AS -> SR : find_most_active(\nlimit=5)
 activate SR
 SR -> ORM : annotate(Count(\n"responses"))[:5]
 activate ORM
 ORM -> DB : SELECT surveys\nJOIN responses\nGROUP BY
+activate DB
+deactivate DB
 deactivate ORM
 SR --> AS : surveys
 deactivate SR
@@ -30,6 +37,8 @@ activate RR
 RR -> ORM : Response.objects\n.count()
 activate ORM
 ORM -> DB : SELECT COUNT(*)\nFROM responses
+activate DB
+deactivate DB
 deactivate ORM
 RR --> AS : total
 deactivate RR

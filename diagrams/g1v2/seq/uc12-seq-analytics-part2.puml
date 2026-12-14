@@ -1,5 +1,6 @@
 @startuml
 !include head.iuml
+!pragma teoz true
 mainframe **sd** UC-12 Check the owner and the lock (2 of 5)
 participant ":Analysis\nService" as AS $SERVICE
 participant ":Survey\nRepository" as SR $REPO
@@ -9,12 +10,18 @@ database "PostgreSQL" as DB $DB
 [-> AS : get_survey_results(user,\nsurvey_id, group_by,\nfilter_key)
 activate AS
 AS -> AS : group_by not gender,\nage or governorate:\nNone
+activate AS
+deactivate AS
 AS -> AS : ensure_survey_owner(\nsurvey_repository,\nuser, survey_id)
+activate AS
+deactivate AS
 AS -> SR : find_by_id(survey_id)
 activate SR
 SR -> ORM : filter(survey_id)\n.first()
 activate ORM
 ORM -> DB : SELECT\nsurveys
+activate DB
+deactivate DB
 deactivate ORM
 SR --> AS : survey or None
 deactivate SR
@@ -26,11 +33,15 @@ activate RR
 RR -> ORM : filter(survey_id)\n.count()
 activate ORM
 ORM -> DB : SELECT COUNT(*)\nFROM responses
+activate DB
+deactivate DB
 deactivate ORM
 RR --> AS : response_count
 deactivate RR
 AS -> AS : disclosure.results_\nopen(response_count)
-opt fewer than MIN_GROUP_SIZE (5)
+activate AS
+deactivate AS
+break fewer than MIN_GROUP_SIZE (5)
   [<-- AS : {locked: True,\nresponse_count,\nmin_responses}
 end
 deactivate AS

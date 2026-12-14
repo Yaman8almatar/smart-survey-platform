@@ -1,16 +1,22 @@
 @startuml
 !include head.iuml
+!pragma teoz true
 mainframe **sd** UC-04 Save the draft (1 of 3)
 actor Respondent as R
 participant ":FlutterApp" as A $CLIENT
 participant ":DraftView" as DV $VIEW
 participant ":Response\nService" as RS $SERVICE
+activate R
 R -> A : Answer a question\n(SurveyAnswerScreen)
 activate A
 A -> A : _runSaves()
+activate A
+deactivate A
 A -> DV : PUT /api/v1/surveys/\n{id}/draft/ {answers,\ntimings}
 activate DV
 DV -> DV : SaveDraftSerializer\n.is_valid()
+activate DV
+deactivate DV
 break request body invalid
   DV --> A : 400 validation_error
 end
@@ -26,9 +32,7 @@ RS --> DV : draft
 deactivate RS
 DV --> A : 200 draft
 deactivate DV
-deactivate A
 R -> A : Start over\n(SurveyStartScreen)
-activate A
 A -> DV : DELETE /api/v1/\nsurveys/{id}/draft/
 activate DV
 DV -> RS : delete_draft(user,\nsurvey_id)
@@ -39,5 +43,6 @@ DV --> A : 204 No Content
 deactivate DV
 A --> R : First question
 deactivate A
+deactivate R
 $legend()
 @enduml

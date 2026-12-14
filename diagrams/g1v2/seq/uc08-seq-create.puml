@@ -1,45 +1,54 @@
 @startuml
 !include head.iuml
+!pragma teoz true
+skinparam maxMessageSize 170
 mainframe **sd** UC-08 Create a survey and its questions (1 of 5)
 actor "Service\nprovider" as P
 participant ":Browser" as B $CLIENT
 participant "surveys.views" as SV $VIEW
 participant ":Survey\nService" as SS $SERVICE
 participant ":Question\nService" as QS $SERVICE
+activate P
 P -> B : New survey
 activate B
 B -> SV : POST /surveys/create/
 activate SV
 SV -> SV : SurveyForm.is_valid()
+activate SV
+deactivate SV
 SV -> SS : create_survey(...)
 activate SS
-ref over SS : UC-08 Store the draft\nsurvey (2 of 5)
+ref over SS : UC-08 Store the draft survey (2 of 5)
 break a rule is broken
   SS --> SV : ValidationError
   SV --> B : 200 form + message
 end
 SS --> SV : survey
 deactivate SS
-SV --> B : 302 .../questions/
+SV --> B : 302 /surveys/{id}/questions/
 deactivate SV
 opt edit the details
-  B -> SV : POST .../edit/
+  B -> SV : POST /surveys/{id}/edit/
   activate SV
   SV -> SS : update_survey(...)
-  ref over SS : UC-08 Update the draft\ndetails (3 of 5)
-  SV --> B : 302 .../questions/
+  activate SS
+  ref over SS : UC-08 Update the draft details (3 of 5)
+  deactivate SS
+  SV --> B : 302 /surveys/{id}/questions/
   deactivate SV
 end
 loop each question
   P -> B : Question form
-  B -> SV : POST .../questions/
+  B -> SV : POST /surveys/{id}/questions/
   activate SV
-  SV -> QS : get_survey_\nquestion_rows()
+  SV -> QS : get_survey_question_rows()
+  activate QS
   QS --> SV : next order_index
-  SV -> QS : add_question_\nwith_options(...)
+  deactivate QS
+  SV -> QS : add_question_with_options(...)
   activate QS
   critical transaction.atomic()
-    ref over QS : UC-08 Add a question\n(4 of 5)
+    ref over QS : UC-08 Add a question (4 of 5)
     ref over QS : UC-08 Store the options and\nthe expected answer (5 of 5)
   end
   alt a rule is broken
@@ -47,10 +56,11 @@ loop each question
     SV --> B : 200 + message
   else stored
     deactivate QS
-    SV --> B : 302 .../questions/
+    SV --> B : 302 /surveys/{id}/questions/
     deactivate SV
   end
 end
 deactivate B
+deactivate P
 $legend()
 @enduml

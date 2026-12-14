@@ -1,5 +1,6 @@
 @startuml
 !include head.iuml
+!pragma teoz true
 mainframe **sd** UC-13 Read the export rows (2 of 2)
 participant ":ResponseReview\nService" as RS $SERVICE
 participant ":Question\nRepository" as QR $REPO
@@ -14,6 +15,8 @@ activate QR
 QR -> ORM : filter().prefetch_\nrelated("options")
 activate ORM
 ORM -> DB : SELECT questions;\nquestion_options
+activate DB
+deactivate DB
 deactivate ORM
 QR --> RS : questions
 deactivate QR
@@ -22,6 +25,8 @@ activate RR
 RR -> ORM : filter(response__\nis_excluded=False)
 activate ORM
 ORM -> DB : SELECT\nanswers
+activate DB
+deactivate DB
 deactivate ORM
 RR --> RS : answers
 deactivate RR
@@ -30,11 +35,15 @@ activate AR
 AR -> ORM : filter().values_list(\nanswer_id, status,\nlabel)
 activate ORM
 ORM -> DB : SELECT sentiment_\nanalysis_results
+activate DB
+deactivate DB
 deactivate ORM
 AR --> RS : sentiments
 deactivate AR
 loop each included response, each question
   RS -> RS : export_answer(): value;\nsentiment for open text
+  activate RS
+  deactivate RS
 end
 [<-- RS : {questions, rows}
 deactivate RS

@@ -1,14 +1,18 @@
 @startuml
 !include head.iuml
+!pragma teoz true
 mainframe **sd** UC-04 Enter by invitation link (FR-10) (1 of 2)
 actor Respondent as R
 participant ":FlutterApp" as A $CLIENT
 participant ":Invitation\nView" as IV $VIEW
 participant ":SurveyDetail\nView" as SV $VIEW
 participant ":Survey\nService" as SS $SERVICE
+activate R
 R -> A : Open the link\n(?invite={token})
 activate A
 A -> A : capture(Uri.base);\nafter log-in\nInvitationFlow.run()
+activate A
+deactivate A
 A -> IV : GET /api/v1/\ninvitations/{token}/
 activate IV
 IV -> SS : resolve_invitation(\nuser, token)
@@ -40,13 +44,18 @@ ref over SV : UC-04 Build the\nresponse form (2 of 3)
 alt may answer
   SV --> A : 200
   A -> A : forget()
+  activate A
+  deactivate A
   A --> R : SurveyStartScreen
 else not allowed
   SV --> A : 403, 409 or 404
   deactivate SV
   A -> A : forget()
+  activate A
+  deactivate A
   A --> R : InvitationMessage\nScreen (reason)
 end
 deactivate A
+deactivate R
 $legend()
 @enduml

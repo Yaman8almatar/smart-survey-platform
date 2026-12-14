@@ -1,10 +1,12 @@
 @startuml
 !include head.iuml
+!pragma teoz true
 mainframe **sd** UC-01 Confirm the email address (1 of 3)
 actor Respondent as R
 participant ":Browser" as B $CLIENT
 participant "users.views" as UV $VIEW
 participant ":AccountEmail\nService" as AES $SERVICE
+activate R
 R -> B : Open the emailed link
 activate B
 B -> UV : GET /users/confirm-email/\n{uidb64}/{token}/
@@ -26,6 +28,8 @@ else used, expired or changed
     B -> UV : POST /users/confirm-\nemail/resend/ {email}
     activate UV
     UV -> UV : EmailRequestForm\n.is_valid()
+    activate UV
+    deactivate UV
     UV -> AES : resend_confirmation(\nemail, base_url)
     activate AES
     ref over AES : UC-01 Send a new\nconfirmation link (3 of 3)
@@ -36,5 +40,6 @@ else used, expired or changed
   end
 end
 deactivate B
+deactivate R
 $legend()
 @enduml

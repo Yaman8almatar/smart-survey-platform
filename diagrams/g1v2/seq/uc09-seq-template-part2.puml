@@ -1,5 +1,6 @@
 @startuml
 !include head.iuml
+!pragma teoz true
 mainframe **sd** UC-09 Build the draft from the template (2 of 2)
 participant ":Survey\nService" as SS $SERVICE
 participant ":Question\nService" as QS $SERVICE
@@ -9,26 +10,34 @@ database "PostgreSQL" as DB $DB
 [-> SS : create_from_\ntemplate(user, key)
 activate SS
 SS -> SS : _ensure_service_\nprovider(user)
+activate SS
+deactivate SS
 SS -> SS : find key in\nTEMPLATES
+activate SS
+deactivate SS
 break no template with the key
   [<-- SS : SurveyNotFound
 end
 critical transaction.atomic()
   SS -> SS : create_survey(user,\ntitle, description)
+  activate SS
+  deactivate SS
   SS -> SR : save(survey)
   activate SR
   SR -> ORM : save()
   activate ORM
   ORM -> DB : INSERT\nsurveys
-  deactivate ORM
-  deactivate SR
+  activate DB
+  deactivate DB
   loop each template question (index)
+    deactivate ORM
+    deactivate SR
     SS -> QS : add_question_with_\noptions(user, survey_id,\ntext, type, required,\nindex, options)
     activate QS
     ref over QS, DB : UC-08 Add a question (4 of 5)
     ref over QS, DB : UC-08 Store the options and\nthe expected answer (5 of 5)
-    deactivate QS
   end
+    deactivate QS
 end
 [<-- SS : survey
 deactivate SS

@@ -1,5 +1,6 @@
 @startuml
 !include head.iuml
+!pragma teoz true
 mainframe **sd** Analysis worker: label the pending answers (1 of 3)
 participant "run_analysis_worker" as W $VIEW
 participant ":Analysis\nService" as AS $SERVICE
@@ -15,8 +16,10 @@ end
 W -> AS : AnalysisService()
 activate AS
 AS -> LA : build_analyzer()\n(no model\nloaded yet)
-deactivate AS
+activate LA
 loop until Ctrl+C (one pass with --once)
+  deactivate LA
+  deactivate AS
   W -> AS : process_pending_\nbatch(limit)
   activate AS
   ref over AS, DB : Analysis worker: claim the due results (2 of 3)
@@ -27,6 +30,8 @@ loop until Ctrl+C (one pass with --once)
     AR -> ORM : save()
     activate ORM
     ORM -> DB : UPDATE sentiment_\nanalysis_results
+    activate DB
+    deactivate DB
     deactivate ORM
     deactivate AR
   end
@@ -34,8 +39,12 @@ loop until Ctrl+C (one pass with --once)
   deactivate AS
   alt results
     W -> W : stdout: batch line\n(counts by status)
+    activate W
+    deactivate W
   else empty
     W -> W : time.sleep(interval)
+    activate W
+    deactivate W
   end
 end
 [<-- W : "Worker stopped."

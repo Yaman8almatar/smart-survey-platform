@@ -1,5 +1,6 @@
 @startuml
 !include head.iuml
+!pragma teoz true
 mainframe **sd** UC-12 Queue the failed answers again (5 of 5)
 participant ":Analysis\nService" as AS $SERVICE
 participant ":Survey\nRepository" as SR $REPO
@@ -14,6 +15,8 @@ activate SR
 SR -> ORM : filter(survey_id)\n.first()
 activate ORM
 ORM -> DB : SELECT\nsurveys
+activate DB
+deactivate DB
 deactivate ORM
 SR --> AS : survey or None
 deactivate SR
@@ -25,6 +28,8 @@ activate RR
 RR -> ORM : filter().count()
 activate ORM
 ORM -> DB : SELECT\nCOUNT(*)
+activate DB
+deactivate DB
 deactivate ORM
 RR --> AS : count
 deactivate RR
@@ -36,6 +41,8 @@ activate AR
 AR -> ORM : filter(FAILED)\n.update(PENDING,\ndue_at=now,\nattempts=0)
 activate ORM
 ORM -> DB : UPDATE sentiment_\nanalysis_results
+activate DB
+deactivate DB
 deactivate ORM
 AR --> AS : count
 deactivate AR

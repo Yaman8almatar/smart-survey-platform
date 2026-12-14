@@ -1,5 +1,6 @@
 @startuml
 !include head.iuml
+!pragma teoz true
 mainframe **sd** UC-04 Lock and check the survey (3 of 6)
 participant ":ResponseService" as RS $SERVICE
 participant ":SurveyRepository" as SR $REPO
@@ -13,10 +14,14 @@ activate SR
 SR -> ORM : select_for_update()\n.filter(survey_id)
 activate ORM
 ORM -> DB : SELECT surveys\nFOR UPDATE
+activate DB
+deactivate DB
 deactivate ORM
 SR --> RS : survey (row locked)
 deactivate SR
 RS -> RS : _ensure_open(survey)
+activate RS
+deactivate RS
 break paused, closed or outside its dates
   [<-- RS : NotEditable
 end
@@ -26,6 +31,8 @@ opt target_responses is set (FR-11)
   RR -> ORM : filter(survey_id)\n.count()
   activate ORM
   ORM -> DB : SELECT COUNT(*)\nFROM responses
+  activate DB
+  deactivate DB
   deactivate ORM
   RR --> RS : submitted_count
   deactivate RR

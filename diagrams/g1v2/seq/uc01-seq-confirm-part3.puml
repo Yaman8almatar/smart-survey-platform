@@ -1,5 +1,6 @@
 @startuml
 !include head.iuml
+!pragma teoz true
 mainframe **sd** UC-01 Send a new confirmation link (3 of 3)
 participant ":AccountEmail\nService" as AES $SERVICE
 participant ":User\nRepository" as UR $REPO
@@ -13,6 +14,8 @@ activate UR
 UR -> ORM : filter(email__iexact)\n.first()
 activate ORM
 ORM -> DB : SELECT\nusers
+activate DB
+deactivate DB
 deactivate ORM
 UR --> AES : user or None
 deactivate UR
@@ -20,11 +23,17 @@ break no user, already confirmed\nor not active
   [<-- AES : return (no email)
 end
 AES -> AES : _claim_slot(\n"confirmation", email)
+activate AES
+deactivate AES
 break a link was sent in\nthe last 300 s
   [<-- AES : return (no email)
 end
 AES -> AES : send_confirmation(\nuser, base_url)
+activate AES
+deactivate AES
 AES -> G : send_mail(subject,\nbody, [user.email])
+activate G
+deactivate G
 deactivate AES
 $legend()
 @enduml

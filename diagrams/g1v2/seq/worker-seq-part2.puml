@@ -1,5 +1,6 @@
 @startuml
 !include head.iuml
+!pragma teoz true
 mainframe **sd** Analysis worker: claim the due results (2 of 3)
 participant ":Analysis\nService" as AS $SERVICE
 participant ":Analysis\nRepository" as AR $REPO
@@ -12,18 +13,26 @@ critical transaction.atomic()
   AR -> ORM : select_for_update(\nskip_locked=True)\n.filter(due or stale)\n[:limit]
   activate ORM
   ORM -> DB : SELECT ... FOR UPDATE\nSKIP LOCKED
-  deactivate ORM
+  activate DB
+  deactivate DB
   loop each row
     alt RUNNING and attempts >= 3
       AR -> AR : row.mark_failed(\nunavailable): expired
+      activate AR
+      deactivate AR
     else due PENDING or stale RUNNING
+      deactivate ORM
       AR -> AR : RUNNING, locked_at = now,\nattempts += 1: claimed
+      activate AR
+      deactivate AR
     end
   end
   opt rows
     AR -> ORM : bulk_update(rows, status,\nlocked_at, attempts, ...)
     activate ORM
     ORM -> DB : UPDATE sentiment_\nanalysis_results
+    activate DB
+    deactivate DB
     deactivate ORM
   end
 end

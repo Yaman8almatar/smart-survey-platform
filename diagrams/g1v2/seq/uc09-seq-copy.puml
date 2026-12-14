@@ -1,10 +1,12 @@
 @startuml
 !include head.iuml
+!pragma teoz true
 mainframe **sd** UC-09 Copy a survey (FR-19) (1 of 3)
 actor "Service\nprovider" as P
 participant ":Browser" as B $CLIENT
 participant "surveys.views" as SV $VIEW
 participant ":Survey\nService" as SS $SERVICE
+activate P
 P -> B : Copy\n(survey list)
 activate B
 B -> SV : POST /surveys/\n{id}/copy/
@@ -25,5 +27,6 @@ SV --> B : 302 /surveys/\n{copy_id}/questions/
 deactivate SV
 B --> P : "Survey copied. This\nis a new draft."
 deactivate B
+deactivate P
 $legend()
 @enduml

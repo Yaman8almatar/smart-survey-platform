@@ -1,43 +1,56 @@
 @startuml
 !include head.iuml
+!pragma teoz true
 mainframe **sd** UC-13 Export results (1 of 2)
 actor "Service\nprovider" as P
 participant ":Browser" as B $CLIENT
 participant "analysis.\nexport_views" as EV $VIEW
 participant ":ResponseReview\nService" as RS $SERVICE
 participant ":Quality\nService" as QS $SERVICE
+activate P
 P -> B : Export CSV or Excel\n(response_list)
 activate B
-B -> EV : GET .../responses/\nexport/csv/ or xlsx/
+B -> EV : GET /analysis/surveys/{id}/\nresponses/export/csv/ or xlsx/
 activate EV
 EV -> EV : _export_table_\nor_redirect()
+activate EV
+deactivate EV
 EV -> RS : export_responses(\nuser, survey_id)
 activate RS
 RS -> QS : evaluate_survey()
-ref over RS, QS : UC-12 Evaluate the responses (2 of 3)
+activate QS
+ref over RS, QS : UC-12 Evaluate the responses (2 of 4)
 QS --> RS : evaluation
+deactivate QS
 break not the owner
   RS --> EV : the exception
   EV --> B : 302 provider home
 end
 alt locked (P-20)
   RS --> EV : {locked}
-  EV --> B : 302 .../responses/\n(locked card)
+  EV --> B : 302 /analysis/surveys/{id}/\nresponses/ (locked card)
 else open
   ref over RS, QS : UC-13 Read the export rows (2 of 2)
   RS --> EV : questions, rows
   deactivate RS
   EV -> EV : export_table(result);\n_clean() each cell
+  activate EV
+  deactivate EV
   alt CSV
     EV -> EV : csv.writer()\n.writerows(table)
+    activate EV
+    deactivate EV
     EV --> B : 200 text/csv (utf-8-sig)\nattachment
   else Excel
     EV -> EV : Workbook();\nsheet.append(row)
+    activate EV
+    deactivate EV
     EV --> B : 200 .xlsx attachment
+    deactivate EV
   end
 end
-deactivate EV
 B --> P : survey-{id}-responses\nfile
 deactivate B
+deactivate P
 $legend()
 @enduml

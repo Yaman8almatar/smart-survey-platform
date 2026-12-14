@@ -1,5 +1,6 @@
 @startuml
 !include head.iuml
+!pragma teoz true
 mainframe **sd** UC-08 Store the draft survey (2 of 5)
 participant ":Survey\nService" as SS $SERVICE
 participant ":Survey\nRepository" as SR $REPO
@@ -8,10 +9,14 @@ database "PostgreSQL" as DB $DB
 [-> SS : create_survey(user,\ntitle, description,\nshuffle_questions,\nshuffle_options,\nopens_on, closes_on,\ntarget_responses)
 activate SS
 SS -> SS : _ensure_service_\nprovider(user)
+activate SS
+deactivate SS
 break not a service provider
   [<-- SS : UnauthorizedAction
 end
 SS -> SS : _validate_survey_\ndata(...)
+activate SS
+deactivate SS
 break empty title, dates out\nof order, closing date\npast, limit not 5..10,000
   [<-- SS : ValidationError
 end
@@ -20,6 +25,8 @@ activate SR
 SR -> ORM : save()
 activate ORM
 ORM -> DB : INSERT\nsurveys\n(DRAFT)
+activate DB
+deactivate DB
 deactivate ORM
 SR --> SS : survey
 deactivate SR

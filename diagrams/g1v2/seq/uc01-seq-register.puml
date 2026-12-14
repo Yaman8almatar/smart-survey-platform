@@ -1,5 +1,6 @@
 @startuml
 !include head.iuml
+!pragma teoz true
 mainframe **sd** UC-01 Register in the app (1 of 2)
 actor Respondent as R
 participant ":FlutterApp" as A $CLIENT
@@ -7,11 +8,14 @@ participant ":RegisterView" as V $VIEW
 participant ":Authentication\nService" as AS $SERVICE
 participant ":AccountEmail\nService" as ES $SERVICE
 participant "Gmail SMTP" as G $EXT
+activate R
 R -> A : Create account\n(RegisterScreen)
 activate A
 A -> V : POST /api/v1/auth/\nregister/ {name, email,\npassword, age, gender,\nregion, interests}
 activate V
 V -> V : RegisterSerializer\n.is_valid()
+activate V
+deactivate V
 break request body invalid
   V --> A : 400 validation_error
 end
@@ -27,11 +31,16 @@ deactivate AS
 V -> ES : send_confirmation(\nuser, base_url)
 activate ES
 ES -> ES : _link(base_url,\n"users:confirm_email",\nuser, token)
+activate ES
+deactivate ES
 ES -> G : send_mail(subject,\nbody, [user.email])
+activate G
+deactivate G
 deactivate ES
 V --> A : 201 Created
 deactivate V
 A --> R : LoginScreen: "Account\ncreated. We sent a\nconfirmation link."
 deactivate A
+deactivate R
 $legend()
 @enduml

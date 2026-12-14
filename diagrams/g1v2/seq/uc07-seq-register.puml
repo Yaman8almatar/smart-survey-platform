@@ -1,5 +1,6 @@
 @startuml
 !include head.iuml
+!pragma teoz true
 mainframe **sd** UC-07 Register as provider (1 of 2)
 actor "Service\nprovider" as P
 participant ":Browser" as B $CLIENT
@@ -7,11 +8,14 @@ participant "users.views" as UV $VIEW
 participant ":Authentication\nService" as AS $SERVICE
 participant ":AccountEmail\nService" as ES $SERVICE
 participant "Gmail SMTP" as G $EXT
+activate P
 P -> B : Register\n(register_service_\nprovider page)
 activate B
 B -> UV : POST /users/register/\nservice-provider/\n{name, email, password}
 activate UV
 UV -> UV : ServiceProvider\nRegistrationForm\n.is_valid()
+activate UV
+deactivate UV
 break form invalid
   UV --> B : 200 form\nwith errors
 end
@@ -25,14 +29,21 @@ end
 AS --> UV : user
 deactivate AS
 UV -> UV : _confirmation_\nsent(request, user)
+activate UV
+deactivate UV
 UV -> ES : send_confirmation(\nuser, base_url)
 activate ES
 ES -> ES : _link(base_url,\n"users:confirm_email",\nuser, token)
+activate ES
+deactivate ES
 ES -> G : send_mail(subject,\nbody, [user.email])
+activate G
+deactivate G
 deactivate ES
 UV --> B : 302 /users/login/
 deactivate UV
 B --> P : "Account created. We\nsent a confirmation link."
 deactivate B
+deactivate P
 $legend()
 @enduml

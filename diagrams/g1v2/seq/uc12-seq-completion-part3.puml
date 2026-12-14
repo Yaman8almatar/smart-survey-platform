@@ -1,5 +1,6 @@
 @startuml
 !include head.iuml
+!pragma teoz true
 mainframe **sd** UC-12 Read the responses and drafts (3 of 3)
 participant ":Completion\nService" as CS $SERVICE
 participant ":Response\nRepository" as RR $REPO
@@ -14,6 +15,8 @@ activate RR
 RR -> ORM : filter(survey_id)\n.values()
 activate ORM
 ORM -> DB : SELECT\nresponses
+activate DB
+deactivate DB
 deactivate ORM
 RR --> CS : started_at,\nsubmitted_at
 deactivate RR
@@ -22,6 +25,8 @@ activate DR
 DR -> ORM : filter(survey_id)\n.values()
 activate ORM
 ORM -> DB : SELECT\nresponse_drafts
+activate DB
+deactivate DB
 deactivate ORM
 DR --> CS : updated_at, timings,\nanswers, respondent_id
 deactivate DR
@@ -30,6 +35,8 @@ activate QR
 QR -> ORM : filter().values_list(\nsurvey_id, active_ms)
 activate ORM
 ORM -> DB : SELECT\nresponse_quality
+activate DB
+deactivate DB
 deactivate ORM
 QR --> CS : active times
 deactivate QR

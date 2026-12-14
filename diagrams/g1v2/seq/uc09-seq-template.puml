@@ -1,10 +1,12 @@
 @startuml
 !include head.iuml
+!pragma teoz true
 mainframe **sd** UC-09 Create a survey from a template (FR-19) (1 of 2)
 actor "Service\nprovider" as P
 participant ":Browser" as B $CLIENT
 participant "surveys.views" as SV $VIEW
 participant ":Survey\nService" as SS $SERVICE
+activate P
 P -> B : Templates\n(survey_templates page)
 activate B
 B -> SV : GET /surveys/\ntemplates/
@@ -31,5 +33,6 @@ SV --> B : 302 /surveys/{id}/\nquestions/
 deactivate SV
 B --> P : "Draft created from\nthe template."
 deactivate B
+deactivate P
 $legend()
 @enduml

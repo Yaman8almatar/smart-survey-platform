@@ -6,6 +6,7 @@ participant ":FlutterApp" as A $CLIENT
 participant ":ProfileOptions\nView" as OV $VIEW
 participant ":ProfileView" as PV $VIEW
 participant ":Profile\nService" as PS $SERVICE
+activate R
 R -> A : Open my profile\n(ProfileScreen)
 activate A
 par Future.wait
@@ -29,14 +30,16 @@ else
     PV --> A : 200 profile
   else none
     PV --> A : 404 (empty form)
+    deactivate PV
   end
-  deactivate PV
 end
 A --> R : Profile form
 R -> A : Save
 A -> PV : PUT /api/v1/me/profile/\n{age, gender, region,\ninterests, education,\noccupation, marital_status}
 activate PV
 PV -> PV : ProfileSerializer\n.is_valid()
+activate PV
+deactivate PV
 break request body invalid
   PV --> A : 400 validation_error
 end
@@ -53,5 +56,6 @@ PV --> A : 200 profile
 deactivate PV
 A --> R : Saved profile
 deactivate A
+deactivate R
 $legend()
 @enduml

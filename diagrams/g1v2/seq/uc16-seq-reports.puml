@@ -1,22 +1,30 @@
 @startuml
 !include head.iuml
+!pragma teoz true
 mainframe **sd** UC-16 View system reports (1 of 3)
 actor "Admin" as A
 participant ":Browser" as B $CLIENT
 participant "admin_panel.views" as V $VIEW
 participant ":Admin\nService" as AS $SERVICE
+activate A
 A -> B : Reports, date range
 activate B
 B -> V : GET or POST /admin-panel/\nreports/ {date_from, date_to}
 activate V
 V -> V : _redirect_if_not_admin()
+activate V
+deactivate V
 V -> V : _report_date_range():\nlast 30 days by default
+activate V
+deactivate V
 break a date is not ISO
   V --> B : 200 "Enter a valid\ndate range."
 end
 V -> AS : generate_system_report(\nadmin, date_from, date_to)
 activate AS
 AS -> AS : _ensure_admin();\n_validate_date_range()
+activate AS
+deactivate AS
 break date_from after date_to
   AS --> V : ValidationError
   V --> B : 200 page + message
@@ -29,5 +37,6 @@ V --> B : 200 report: totals\nand charts
 deactivate V
 B --> A : System report
 deactivate B
+deactivate A
 $legend()
 @enduml

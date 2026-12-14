@@ -1,5 +1,6 @@
 @startuml
 !include head.iuml
+!pragma teoz true
 mainframe **sd** UC-01 Check the credentials (2 of 2)
 participant ":Authentication\nService" as AS $SERVICE
 participant ":User\nRepository" as UR $REPO
@@ -8,15 +9,21 @@ database "PostgreSQL" as DB $DB
 [-> AS : authenticate_user(\nemail, password)
 activate AS
 AS -> AS : _normalize_email(email)
+activate AS
+deactivate AS
 AS -> UR : find_by_email(email)
 activate UR
 UR -> ORM : filter(email__iexact)\n.first()
 activate ORM
 ORM -> DB : SELECT\nusers
+activate DB
+deactivate DB
 deactivate ORM
 UR --> AS : user or None
 deactivate UR
 AS -> AS : user.check_password(\npassword)
+activate AS
+deactivate AS
 break no user or wrong password
   [<-- AS : InvalidCredentials
 end

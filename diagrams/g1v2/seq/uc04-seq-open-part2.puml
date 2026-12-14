@@ -1,5 +1,6 @@
 @startuml
 !include head.iuml
+!pragma teoz true
 mainframe **sd** UC-04 Build the response form (2 of 3)
 participant ":Question\nService" as QS $SERVICE
 participant ":Response\nService" as RS $SERVICE
@@ -21,18 +22,28 @@ activate QR
 QR -> ORM : filter(survey_id)\n.prefetch_related(\n"options")
 activate ORM
 ORM -> DB : SELECT questions;\nSELECT question_\noptions
+activate DB
+deactivate DB
 deactivate ORM
 QR --> QS : questions
 deactivate QR
 opt survey.shuffle_questions (FR-16)
   QS -> QS : respondent_order(\nquestions, ...)
+  activate QS
+  deactivate QS
 end
 loop each question
   QS -> QS : _get_options_for_\nquestion(question)
+  activate QS
+  deactivate QS
   opt shuffle_options and a choice type
     QS -> QS : respondent_order(\noptions, ...)
+    activate QS
+    deactivate QS
   end
   QS -> QS : _response_form_\nquestion(question,\noptions)
+  activate QS
+  deactivate QS
 end
 [<-- QS : {survey, questions}
 deactivate QS

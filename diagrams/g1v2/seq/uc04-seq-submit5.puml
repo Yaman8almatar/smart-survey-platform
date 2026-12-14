@@ -14,12 +14,18 @@ activate RS
 RS -> QS : capture(response,\nquestions, answers,\ntimings, device_id,\nstarted_at)
 activate QS
 QS -> QS : count attention\nchecks, ratings
+activate QS
+deactivate QS
 QS -> QS : signals_ok,\ndevice_hash
+activate QS
+deactivate QS
 QS -> QRp : save(quality)
 activate QRp
 QRp -> ORM : save()
 activate ORM
 ORM -> DB : INSERT INTO\nresponse_quality
+activate DB
+deactivate DB
 deactivate ORM
 deactivate QRp
 QS --> RS : quality
@@ -27,18 +33,22 @@ deactivate QS
 RS -> AS : queue_open_text_answers(answers)
 activate AS
 AS -> AS : keep open-text\nanswers with text
+activate AS
+deactivate AS
 opt at least one such answer
   AS -> AR : create_pending(\nanswers)
   activate AR
   AR -> ORM : bulk_create()
   activate ORM
   ORM -> DB : INSERT INTO\nsentiment_analysis_results
+  activate DB
+  deactivate DB
   deactivate ORM
   deactivate AR
 end
 AS --> RS : pending results
 deactivate AS
-deactivate RS
 note over AR, DB : the analysis worker reads\nthe PENDING rows after commit
+deactivate RS
 $legend()
 @enduml

@@ -1,52 +1,44 @@
 @startuml
 !include head.iuml
-mainframe **sd** UC-12 Review response quality (1 of 3)
+!pragma teoz true
+mainframe **sd** UC-12 Review response quality (1 of 4)
 actor "Service\nprovider" as P
 participant ":Browser" as B $CLIENT
 participant "analysis.\nresponse_views" as RV $VIEW
 participant ":Survey\nService" as SS $SERVICE
 participant ":ResponseReview\nService" as RS $SERVICE
 participant ":Quality\nService" as QS $SERVICE
+activate P
 P -> B : Responses
 activate B
-B -> RV : GET .../responses/?show=\n&order=&page=
+B -> RV : GET /analysis/surveys/{id}/\nresponses/?show=&order=&page=
 activate RV
 RV -> SS : get_provider_survey()
+activate SS
 SS --> RV : survey
+deactivate SS
 RV -> RS : list_responses(\n..., show, order)
 activate RS
 RS -> QS : evaluate_survey()
-ref over QS : UC-12 Evaluate the\nresponses (2 of 3)
+activate QS
+ref over QS : UC-12 Evaluate the\nresponses (2 of 4)
 QS --> RS : evaluation
+deactivate QS
 alt locked (P-20)
   RS --> RV : {locked}
   RV --> B : 200 locked card
 else open
-  ref over RS : UC-12 Read the rows and\nthe answers (3 of 3)
+  ref over RS : UC-12 Read the rows and\nthe answers (3 of 4)
   RS --> RV : rows, counts
   deactivate RS
   RV -> RV : Paginator(rows, 25)
+  activate RV
+  deactivate RV
   RV --> B : 200 page of 25 rows
+  deactivate RV
 end
-deactivate RV
-P -> B : Open response {n}
-B -> RV : GET .../responses/{n}/
-activate RV
-RV -> SS : get_provider_survey()
-RV -> RS : get_response(..., n)
-activate RS
-RS -> QS : evaluate_survey()
-ref over QS : UC-12 Evaluate the\nresponses (2 of 3)
-QS --> RS : evaluation
-ref over RS : UC-12 Read the rows and\nthe answers (3 of 3)
-break n outside 1..total
-  RS --> RV : ResponseNotFound
-  RV --> B : 302 .../responses/
-end
-RS --> RV : verdict, answers
-deactivate RS
-RV --> B : 200 response detail
-deactivate RV
+ref over P, QS : UC-12 Open one response (4 of 4)
 deactivate B
+deactivate P
 $legend()
 @enduml

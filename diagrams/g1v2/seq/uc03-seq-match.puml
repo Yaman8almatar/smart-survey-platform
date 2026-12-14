@@ -1,5 +1,6 @@
 @startuml
 !include head.iuml
+!pragma teoz true
 mainframe **sd** UC-03 Match a respondent to a survey
 participant ":Targeting\nService" as TS $SERVICE
 participant ":Profile\nRepository" as PR $REPO
@@ -16,6 +17,8 @@ activate PR
 PR -> ORM : filter(user_id)\n.first()
 activate ORM
 ORM -> DB : SELECT\nrespondent_\nprofiles
+activate DB
+deactivate DB
 deactivate ORM
 PR --> TS : profile or None
 deactivate PR
@@ -27,6 +30,8 @@ activate TR
 TR -> ORM : filter(survey_id)\n.first()
 activate ORM
 ORM -> DB : SELECT survey_\ntargeting_criteria
+activate DB
+deactivate DB
 deactivate ORM
 TR --> TS : criteria or None
 deactivate TR
@@ -34,6 +39,8 @@ break no criteria
   [<-- TS : False
 end
 TS -> TS : profile_matches_\ncriteria(criteria,\nprofile)
+activate TS
+deactivate TS
 [<-- TS : matches
 deactivate TS
 $legend()

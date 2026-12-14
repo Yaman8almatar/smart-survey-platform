@@ -1,5 +1,6 @@
 @startuml
 !include head.iuml
+!pragma teoz true
 mainframe **sd** UC-12 View analytics (1 of 5)
 actor "Service\nprovider" as P
 participant ":Browser" as B $CLIENT
@@ -8,12 +9,15 @@ participant ":Survey\nService" as SS $SERVICE
 participant ":Analysis\nService" as AS $SERVICE
 participant ":Quality\nService" as QS $SERVICE
 participant ":Completion\nService" as CS $SERVICE
+activate P
 P -> B : Results
 activate B
-B -> AV : GET .../?group_by\n=&filter=
+B -> AV : GET /analysis/surveys/{id}/\n?group_by=&filter=
 activate AV
 AV -> SS : get_provider_survey()
+activate SS
 SS --> AV : survey
+deactivate SS
 AV -> AS : get_survey_results(\n..., group_by, filter_key)
 activate AS
 ref over AS, CS : UC-12 Check the owner and the lock (2 of 5)
@@ -30,23 +34,30 @@ else results open
   AS --> AV : results
   deactivate AS
   AV -> QS : evaluate_survey()
-  ref over QS, CS : UC-12 Evaluate the responses (2 of 3)
+  activate QS
+  ref over QS, CS : UC-12 Evaluate the responses (2 of 4)
   QS --> AV : evaluation
+  deactivate QS
   AV -> CS : get_completion()
+  activate CS
   ref over AS, CS : UC-12 Count the completion (2 of 3)
   CS --> AV : completion
+  deactivate CS
   AV --> B : 200 dashboard
+  deactivate AV
 end
-deactivate AV
 opt failed answers shown
   P -> B : Retry failed
-  B -> AV : POST .../retry-failed/
+  B -> AV : POST /analysis/{id}/\nretry-failed/
   activate AV
   AV -> AS : retry_failed()
+  activate AS
   ref over AS, CS : UC-12 Queue the failed answers again (5 of 5)
+  deactivate AS
   AV --> B : 302 + message
   deactivate AV
 end
 deactivate B
+deactivate P
 $legend()
 @enduml

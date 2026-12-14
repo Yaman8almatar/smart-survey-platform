@@ -1,5 +1,6 @@
 @startuml
 !include head.iuml
+!pragma teoz true
 mainframe **sd** UC-06 View answered surveys
 actor Respondent as R
 participant ":FlutterApp" as A $CLIENT
@@ -8,6 +9,7 @@ participant ":Response\nService" as RS $SERVICE
 participant ":Response\nRepository" as RR $REPO
 participant "Django ORM" as ORM $ORM
 database "PostgreSQL" as DB $DB
+activate R
 R -> A : Open (Answered\nSurveysScreen)
 activate A
 A -> V : GET /api/v1/me/\nresponses/
@@ -15,6 +17,8 @@ activate V
 V -> RS : get_answered_\nsurveys(user)
 activate RS
 RS -> RS : _ensure_\nrespondent_for_\nanswered_\nsurveys(user)
+activate RS
+deactivate RS
 break not a respondent
   RS --> V : UnauthorizedAction
   V --> A : 403
@@ -24,15 +28,20 @@ activate RR
 RR -> ORM : filter(\nrespondent_id)\n.select_related(\n"survey")\n.order_by(...)
 activate ORM
 ORM -> DB : SELECT\nresponses,\nsurveys
+activate DB
+deactivate DB
 deactivate ORM
 RR --> RS : responses
 deactivate RR
 RS --> V : rows {survey_id,\ntitle, description,\nsubmitted_at}
 deactivate RS
 V -> V : AnsweredSurvey\nSerializer(rows,\nmany=True)
+activate V
+deactivate V
 V --> A : 200 [rows]
 deactivate V
 A --> R : Answered list:\ntitle, sent on
 deactivate A
+deactivate R
 $legend()
 @enduml

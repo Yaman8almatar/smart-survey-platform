@@ -1,5 +1,6 @@
 @startuml
 !include head.iuml
+!pragma teoz true
 mainframe **sd** UC-12 Check the owner, the lock and the ids (2 of 3)
 participant ":Quality\nService" as QS $SERVICE
 participant ":Survey\nRepository" as SR $REPO
@@ -13,6 +14,8 @@ activate SR
 SR -> ORM : filter(survey_id)\n.first()
 activate ORM
 ORM -> DB : SELECT\nsurveys
+activate DB
+deactivate DB
 deactivate ORM
 SR --> QS : survey or None
 deactivate SR
@@ -20,11 +23,15 @@ break not the owner
   [<-- QS : UnauthorizedAction\nor SurveyNotFound
 end
 QS -> QS : _ensure_results_open(id)
+activate QS
+deactivate QS
 QS -> RR : find_by_survey_id(\nid).count()
 activate RR
 RR -> ORM : filter().count()
 activate ORM
 ORM -> DB : SELECT\nCOUNT(*)
+activate DB
+deactivate DB
 deactivate ORM
 RR --> QS : count
 deactivate RR
@@ -37,6 +44,8 @@ alt one response
   RR -> ORM : filter().order_by()\n.values()[n-1:n]
   activate ORM
   ORM -> DB : SELECT responses\nOFFSET n-1 LIMIT 1
+  activate DB
+  deactivate DB
   deactivate ORM
   RR --> QS : {response_id,\nhas_evidence}
   deactivate RR
@@ -49,6 +58,8 @@ else include all
   RR -> ORM : filter(is_excluded\n=True).values_list()
   activate ORM
   ORM -> DB : SELECT\nresponses
+  activate DB
+  deactivate DB
   deactivate ORM
   RR --> QS : ids
   deactivate RR

@@ -1,6 +1,7 @@
 @startuml
 !include head.iuml
-mainframe **sd** UC-12 Read the rows and the answers (3 of 3)
+!pragma teoz true
+mainframe **sd** UC-12 Read the rows and the answers (3 of 4)
 participant ":ResponseReview\nService" as RS $SERVICE
 participant ":Analysis\nRepository" as AR $REPO
 participant ":Question\nRepository" as QR $REPO
@@ -15,17 +16,25 @@ alt list_responses
   AR -> ORM : filter().values_list(\nresponse_id, status,\nlabel)
   activate ORM
   ORM -> DB : SELECT sentiment_\nanalysis_results
+  activate DB
+  deactivate DB
   deactivate ORM
   AR --> RS : statuses
   deactivate AR
   RS -> RS : _numbered(); _shown(\nshow); sort by order
+  activate RS
+  deactivate RS
 else get_response(n)
   RS -> RS : _numbered(); check\n1 <= n <= total
+  activate RS
+  deactivate RS
   RS -> QR : find_by_survey_id_\nwith_options(id)
   activate QR
   QR -> ORM : filter().prefetch_\nrelated("options")
   activate ORM
   ORM -> DB : SELECT questions;\nquestion_options
+  activate DB
+  deactivate DB
   deactivate ORM
   QR --> RS : questions
   deactivate QR
@@ -34,6 +43,8 @@ else get_response(n)
   RR -> ORM : filter().select_\nrelated()\n.prefetch_related()
   activate ORM
   ORM -> DB : SELECT answers;\nanswer_selections
+  activate DB
+  deactivate DB
   deactivate ORM
   RR --> RS : answers
   deactivate RR
@@ -42,10 +53,14 @@ else get_response(n)
   AR -> ORM : filter().values_list()
   activate ORM
   ORM -> DB : SELECT sentiment_\nanalysis_results
+  activate DB
+  deactivate DB
   deactivate ORM
   AR --> RS : sentiments
   deactivate AR
   RS -> RS : _answer_item()\nper question
+  activate RS
+  deactivate RS
 end
 deactivate RS
 $legend()
