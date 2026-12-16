@@ -1,0 +1,52 @@
+@startuml
+!include head.iuml
+|Respondent|
+|App or website|
+|#EEF1F5|Server|
+|Respondent|
+start
+:Press "Forgot your password?"
+in the app, open the copied
+address in a browser;
+repeat
+  :Enter the email;
+  |Server|
+  if () then ([active account,\nnone sent in 5 min])
+    :Email a reset
+    link (3 days,
+    one use);
+  else ([else])
+    :Send nothing
+    (same answer for
+    every address);
+  endif
+  |App or website|
+  :Show "If an account
+  uses this email, we
+  sent a link ...";
+  |Respondent|
+  :Open the link;
+  |App or website|
+backward :Show "This link is
+not valid or has expired.
+Ask for a new one.";
+|Server|
+repeat while () is ([not valid\nor expired]) not ([valid])
+|Respondent|
+repeat
+  :Enter the new
+  password twice;
+  |App or website|
+backward :Show the
+message;
+|Server|
+repeat while () is ([no match or\nrules broken]) not ([accepted])
+:Save the password,
+mark the email confirmed,
+end every app session;
+|App or website|
+:Show log-in: "Your password
+has been changed. You can
+now log in.";
+stop
+@enduml

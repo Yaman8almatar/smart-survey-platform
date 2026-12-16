@@ -1,0 +1,49 @@
+@startuml
+!include head.iuml
+|Respondent|
+|App or website|
+|#EEF1F5|Server|
+|Respondent|
+start
+repeat
+  :Fill in name, email,
+  password, age, gender,
+  governorate, interests;
+  |App or website|
+  :Check that each field
+  is filled, then send
+  the registration (app);
+  |App or website|
+backward :Mark the fields
+with the server's
+messages;
+|Server|
+repeat while () is ([refused]) not ([accepted])
+:Store the account (email
+not confirmed) and its
+profile in one transaction;
+:Email the confirmation
+link (valid 3 days);
+|App or website|
+:Show log-in: "Account
+created. We sent a
+confirmation link to ...";
+|Respondent|
+repeat
+  :Open the link
+  in a browser;
+  |Respondent|
+backward :Ask for a new link
+on the resend page (sent
+only to an unconfirmed
+account, once in 5 min);
+|Server|
+repeat while () is ([not valid\nor expired]) not ([valid])
+:Mark the email
+confirmed;
+|App or website|
+:Show log-in: "Email
+confirmed. You can
+now log in.";
+stop
+@enduml

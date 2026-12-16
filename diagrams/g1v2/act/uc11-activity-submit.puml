@@ -1,0 +1,41 @@
+@startuml
+!include head.iuml
+|Provider|
+|Website|
+|#EEF1F5|Server|
+|Provider|
+start
+:Choose Submit for review
+on a draft survey;
+|Server|
+if () then ([a publish\ncheck fails])
+  |Website|
+  :Show the list with
+  the check's message;
+  stop
+else ([all pass])
+  |Website|
+  :Show the confirmation:
+  banded reach, who can
+  answer, schedule;
+endif
+|Provider|
+:Press Submit
+for review;
+|Server|
+if () then ([a check\nfails now])
+  |Website|
+  :Show the list with
+  the check's message;
+  stop
+else ([all pass])
+  |Server|
+  :Set PENDING_REVIEW,
+  submitted_at; clear
+  the last review;
+  |Website|
+  :Show the list: "Survey
+  submitted for review.";
+  stop
+endif
+@enduml

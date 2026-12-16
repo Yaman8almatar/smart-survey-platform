@@ -1,0 +1,55 @@
+@startuml
+!include head.iuml
+|Submit (server)|
+|#EEF1F5|Analysis worker|
+|Sentiment model|
+|Submit (server)|
+start
+:Store the response
+(UC-04) and one
+PENDING result per
+open answer with
+text, together;
+|Analysis worker|
+repeat
+  :Claim up to 8 due results
+  (PENDING and due, or RUNNING
+  locked over 5 min) in one
+  transaction, SKIP LOCKED:
+  RUNNING, attempts + 1; a
+  stale one at 3 attempts:
+  FAILED (unavailable);
+  repeat
+    :Detect the language
+    from the letters;
+    if () then ([no letter])
+      :SKIPPED
+      (no_text);
+    else ([a letter])
+      |Sentiment model|
+      :Label and
+      score the text;
+      |Analysis worker|
+      switch ()
+      case ([label])
+        :COMPLETED
+        (label,
+        score);
+      case ([unavailable,\nunder 3\nattempts])
+        :PENDING,
+        retry in
+        30 s, 120 s;
+      case ([unavailable at\nattempt 3, config,\npayment or\nbad output])
+        :FAILED
+        (its code);
+      endswitch
+    endif
+    :Store the outcome
+    on its own;
+  repeat while () is ([more claimed]) not ([last])
+backward :Wait 2 s
+after an
+empty batch;
+repeat while () is ([running]) not ([Ctrl+C])
+stop
+@enduml

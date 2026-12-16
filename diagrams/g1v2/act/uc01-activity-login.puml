@@ -1,0 +1,34 @@
+@startuml
+!include head.iuml
+|Respondent|
+|App|
+|#EEF1F5|Server|
+|Respondent|
+start
+repeat
+  :Enter email
+  and password;
+  |App|
+  :Send them;
+  |App|
+backward :Show "Email or password
+is incorrect." or "Confirm
+your email address first...";
+|Server|
+repeat while () is ([wrong, suspended,\ndeleted or email\nnot confirmed]) not ([accepted])
+:Issue an access token
+(30 min) and a refresh
+token (7 days);
+|App|
+:Read the account;
+if () then ([not a respondent])
+  :Show "This app is for
+  respondents. Providers and
+  admins use the website.";
+  stop
+else ([respondent])
+  :Show the home screen
+  on the Surveys tab;
+  stop
+endif
+@enduml
