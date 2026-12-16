@@ -2,9 +2,10 @@
 
 Usage: python check_pages.py <folder> [<folder> ...]
 A PNG at 300 dpi is placed on a 453.5 x 666 pt text area; its printed font is
-drawn font x min(1, 453.5 / width pt, 666 / height pt). PlantUML figures (seq, act)
-are drawn at 11 pt; the hand-placed use case and class figures at 9 pt (8.5 pt for
-cls-classes). A figure passes at 7.95 pt or more. The last line is
+drawn font x min(1, 453.5 / width pt, 666 / height pt). PlantUML figures (seq, act, state)
+are drawn at 11 pt; the hand-placed use case and class figures and the Chen ERD at 9 pt
+(8.5 pt for cls-classes); the process figure of Chapter 2 (fig/) at 8 pt. A figure passes
+at 7.95 pt or more. The last line is
 "ALL PASS: n figures" or "FAIL: k of n figures".
 """
 import struct
@@ -27,8 +28,10 @@ def drawn_font(path):
     name = path.name
     if name.startswith("cls-classes"):
         return 8.5
-    if name.startswith(("cls-", "uc-")):
+    if name.startswith(("cls-", "uc-", "erd-")):
         return 9.0
+    if name.startswith("fig"):
+        return 8.0
     return 11.0
 
 

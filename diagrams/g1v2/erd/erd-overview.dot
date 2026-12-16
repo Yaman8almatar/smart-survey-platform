@@ -1,0 +1,38 @@
+graph ERD {
+  // Chen ERD in the notation of Elmasri and Navathe (DIAGRAM-STANDARD-G1 E1 to E4).
+  // Layout by Graphviz dot; drawn by erd_render.py (double lines, cardinality at the diamond).
+  // Edge attributes: card = cardinality ratio on that side; total = 1 for total participation.
+  graph [rankdir=TB, splines=ortho, nodesep=0.1, ranksep=0.32, pad=0.05];
+  node  [fontname="Liberation Sans", fontsize=9, height=0.32, margin="0.08,0.03"];
+
+  node [shape=box];
+  USER [area=0]; RESPONDENT_PROFILE [area=0];
+  SURVEY [area=1]; TARGETING_CRITERIA [area=1]; QUESTION [area=1]; QUESTION_OPTION [area=1];
+  RESPONSE [area=2]; RESPONSE_DRAFT [area=2]; ANSWER [area=2];
+  RESPONSE_QUALITY [area=3]; SENTIMENT_ANALYSIS_RESULT [label="SENTIMENT_ANALYSIS_\nRESULT", area=3];
+
+  node [shape=diamond, height=0.42, margin="0.02,0.01"];
+  HAS; OWNS; REVIEWS; SAVES; SUBMITS; DRAFT_OF; RECEIVES; TARGETS; CONTAINS; OFFERS; EXPECTS; HOLDS; ANSWERS; CHOOSES; SELECTS; MEASURES; LABELS;
+
+  USER -- HAS [card="1"];                 HAS -- RESPONDENT_PROFILE [card="1", total=1];
+  USER -- OWNS [card="1"];                OWNS -- SURVEY [card="N", total=1];
+  USER -- REVIEWS [card="1"];             REVIEWS -- SURVEY [card="N"];
+  USER -- SAVES [card="1"];               SAVES -- RESPONSE_DRAFT [card="N", total=1];
+  USER -- SUBMITS [card="1"];             SUBMITS -- RESPONSE [card="N", total=1];
+  SURVEY -- DRAFT_OF [card="1"];          DRAFT_OF -- RESPONSE_DRAFT [card="N", total=1];
+  SURVEY -- RECEIVES [card="1"];          RECEIVES -- RESPONSE [card="N", total=1];
+  SURVEY -- TARGETS [card="1"];           TARGETS -- TARGETING_CRITERIA [card="1", total=1];
+  SURVEY -- CONTAINS [card="1"];          CONTAINS -- QUESTION [card="N", total=1];
+  QUESTION -- OFFERS [card="1"];          OFFERS -- QUESTION_OPTION [card="N", total=1];
+  QUESTION -- EXPECTS [card="1"];         EXPECTS -- QUESTION_OPTION [card="1"];
+  RESPONSE -- HOLDS [card="1"];           HOLDS -- ANSWER [card="N", total=1];
+  QUESTION -- ANSWERS [card="1"];         ANSWERS -- ANSWER [card="N", total=1];
+  QUESTION_OPTION -- CHOOSES [card="1"];  CHOOSES -- ANSWER [card="N"];
+  QUESTION_OPTION -- SELECTS [card="N"];  SELECTS -- ANSWER [card="M"];
+  RESPONSE -- MEASURES [card="1"];        MEASURES -- RESPONSE_QUALITY [card="1", total=1];
+  ANSWER -- LABELS [card="1"];            LABELS -- SENTIMENT_ANALYSIS_RESULT [card="1", total=1];
+
+  {rank=same; HAS; SAVES; OWNS; REVIEWS; SUBMITS;}
+  legend [shape=box, width=1.75, height=0.95, label=""];
+  {rank=same; legend; SENTIMENT_ANALYSIS_RESULT;}
+}

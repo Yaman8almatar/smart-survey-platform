@@ -11,3 +11,4 @@ Committed: yes (start b786fa4; shell b84f881, fixes 6ed2e2c and 4325c6e, tests 1
 Open questions: widget_test.dart and login_screen_test.dart each changed one assert (user-approved): find.text('Surveys') now
   matches the app bar title and the bar label; KANBAN card not moved (outside write scope)
 Next: user opens the PR with the printed gh pr create command; Hasan or Yousef approves; merge into develop
+TASK-81 (2026-12-16, docs/diagrams-v2-b8): diagram batch B8 into diagrams/g1v2 (13 activity, Chen ERD, 2 state machines, Figure 2.1); SUMS OK 259, ALL PASS 116, RULES PASS 88, ACTIVATIONS PASS 88; PR by the user

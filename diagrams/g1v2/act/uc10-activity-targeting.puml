@@ -1,0 +1,68 @@
+@startuml
+!include head.iuml
+|Provider|
+|Website|
+|#EEF1F5|Server|
+|Provider|
+start
+:Open "Targeting criteria"
+for a survey;
+|Server|
+if () then ([not found, not\nthe owner or\nnot a draft])
+  |Website|
+  :Show the survey list
+  with the message;
+  stop
+else ([owned draft])
+  |Server|
+  :Load the saved criteria
+  or the open defaults,
+  count the reach, band it;
+endif
+|Website|
+:Show the form, the reach
+card and "Who can answer";
+|Provider|
+repeat
+  repeat
+    :Change a criterion;
+    |Website|
+    :Send the unsaved values
+    400 ms after the change;
+    |Server|
+    if () then ([a field invalid])
+      :Return the
+      field
+      error;
+    else ([valid])
+      :Count matching profiles,
+      band: everyone, none, fewer
+      than 5 (no number), a number;
+    endif
+    |Website|
+    :Update the reach
+    ring and sentence;
+    |Provider|
+  repeat while () is ([more changes]) not ([done])
+  :Press Save and continue;
+  |Website|
+backward :Show the
+message by
+the field;
+|Server|
+repeat while () is ([a field invalid, or\nminimum age above\nmaximum]) not ([valid])
+:Store the criteria;
+if () then ([has a\nquestion])
+  |Website|
+  :Show the submit
+  page: "Targeting
+  criteria saved ...";
+  stop
+else ([no question])
+  |Website|
+  :Show the
+  questions page
+  with it;
+  stop
+endif
+@enduml
