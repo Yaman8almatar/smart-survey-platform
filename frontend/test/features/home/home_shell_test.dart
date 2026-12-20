@@ -301,22 +301,22 @@ void main() {
 
     expect(
       tester.getSemantics(destination('Surveys')),
-      containsSemantics(label: 'Surveys', isButton: true, isSelected: true),
+      isSemantics(label: 'Surveys', isButton: true, isSelected: true),
     );
     expect(
       tester.getSemantics(destination('Profile')),
-      containsSemantics(label: 'Profile', isSelected: false),
+      isSemantics(label: 'Profile', isSelected: false),
     );
 
     await selectTab(tester, 'Profile');
 
     expect(
       tester.getSemantics(destination('Profile')),
-      containsSemantics(label: 'Profile', isButton: true, isSelected: true),
+      isSemantics(label: 'Profile', isButton: true, isSelected: true),
     );
     expect(
       tester.getSemantics(destination('Surveys')),
-      containsSemantics(label: 'Surveys', isSelected: false),
+      isSemantics(label: 'Surveys', isSelected: false),
     );
     semantics.dispose();
   });
