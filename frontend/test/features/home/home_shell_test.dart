@@ -287,4 +287,37 @@ void main() {
     expect(find.bySemanticsLabel('New'), findsOneWidget);
     semantics.dispose();
   });
+
+  testWidgets('(i) screen readers hear which destination is selected', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await pumpShell(tester);
+    // Inside the bar only: the app bar title also says "Surveys".
+    Finder destination(String label) => find.descendant(
+      of: find.byType(NavigationBar),
+      matching: find.bySemanticsLabel(label),
+    );
+
+    expect(
+      tester.getSemantics(destination('Surveys')),
+      isSemantics(label: 'Surveys', isButton: true, isSelected: true),
+    );
+    expect(
+      tester.getSemantics(destination('Profile')),
+      isSemantics(label: 'Profile', isSelected: false),
+    );
+
+    await selectTab(tester, 'Profile');
+
+    expect(
+      tester.getSemantics(destination('Profile')),
+      isSemantics(label: 'Profile', isButton: true, isSelected: true),
+    );
+    expect(
+      tester.getSemantics(destination('Surveys')),
+      isSemantics(label: 'Surveys', isSelected: false),
+    );
+    semantics.dispose();
+  });
 }
