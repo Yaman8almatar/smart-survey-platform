@@ -1,12 +1,13 @@
-# STATUS — 2026-12-20
-Branch: test/app-bar-semantics
-Task: TASK-87 — guard the bottom bar's selected state for screen readers (test only, D-418); PR to develop opened by the user
-Done: D-407 (4) was a false finding: NavigationBar's own MergeSemantics sets selected on each destination, outside our
-  _Destination, so excludeSemantics does not drop it; home_shell.dart is unchanged.
-  Test (i) in home_shell_test.dart checks that Surveys, then Profile after a tap, is announced as selected.
-Changes: 2 modified, 0 new, 0 deleted — frontend/test/features/home/home_shell_test.dart, planning/STATUS.md
-Tests: flutter test 337 passed (baseline 336 + 1); flutter analyze no issues; full suites run in CI
+# STATUS — 2026-12-21
+Branch: fix/web-login-limit
+Task: TASK-89 — limit log-in attempts on the website and keep spaces in website passwords (D-435, D-436; FR-15, T-4)
+Done: login_view allows 10 POSTs a minute per REMOTE_ADDR (auth_token rate, DRF SimpleRateThrottle, own counter), then
+  answers 429 with "Too many log-in attempts. Wait a minute and try again."; GET is never counted or refused.
+  strip=False on the five password fields of the log-in and registration forms.
+Changes: 3 modified, 1 new, 0 deleted — backend/apps/users/views.py, backend/apps/users/forms.py,
+  backend/tests/views/test_web_login_limit.py, planning/STATUS.md
+Tests: backend 2042 passed (baseline 2032 + 10); 7 of the 10 new tests failed before the change; full suites run in CI
 Check: OK (System check identified no issues)
-Committed: yes (start d8ba7e4; test f388854, a914f5c + this status commit)
-Open questions: checked in widget tests only, not with TalkBack on a device
-Next: user opens the PR with the printed gh pr create command; Hasan approves; merge into develop
+Committed: yes (start 90e9373; tests 5e3d951; fix cbe3346 + this status commit)
+Open questions: behind a reverse proxy REMOTE_ADDR is the proxy, so all website visitors would share one count
+Next: user opens the PR with the printed gh pr create command; Hasan or Yousef approves; merge into develop

@@ -4,6 +4,7 @@ from django.contrib.auth import logout as django_logout
 from django.shortcuts import redirect, render
 from django.urls import NoReverseMatch, reverse
 from django.views.decorators.http import require_GET, require_POST
+from rest_framework.throttling import SimpleRateThrottle
 
 from core.enums import USER_TYPE_LABELS, UserType
 from core.exceptions import EmailNotConfirmed, SmartSurveyException
@@ -17,6 +18,21 @@ from .forms import (
     RespondentRegistrationForm,
     ServiceProviderRegistrationForm,
 )
+
+TOO_MANY_LOGIN_ATTEMPTS = "Too many log-in attempts. Wait a minute and try again."
+
+
+class WebLoginThrottle(SimpleRateThrottle):
+    """The API log-in rate, counted apart for the website and per client address only."""
+
+    scope = "auth_token"
+
+    def get_cache_key(self, request, view):
+        # REMOTE_ADDR, not get_ident(): X-Forwarded-For is set by the client.
+        return self.cache_format % {
+            "scope": "web_login",
+            "ident": request.META.get("REMOTE_ADDR", ""),
+        }
 
 
 def home_redirect(request):
@@ -104,6 +120,9 @@ def login_view(request):
     email_not_confirmed = None
     if request.method == "POST":
         form = LoginForm(request.POST)
+        if not WebLoginThrottle().allow_request(request, None):
+            messages.error(request, TOO_MANY_LOGIN_ATTEMPTS, extra_tags="danger")
+            return render(request, "users/login.html", {"form": form}, status=429)
         if form.is_valid():
             try:
                 user = AuthenticationService().authenticate_user(
