@@ -457,7 +457,7 @@ The Flutter app is for respondents; providers and the administrator use the webs
 ```cmd
 cd /d frontend
 flutter pub get
-flutter run -d chrome --web-port 5000
+flutter run --no-pub --no-web-resources-cdn -d chrome --web-port 5000
 ```
 
 Keep `--web-port 5000`: invitation links open the app at `http://localhost:5000`. More in

@@ -1,13 +1,13 @@
-# STATUS — 2026-12-21
-Branch: fix/web-login-limit
-Task: TASK-89 — limit log-in attempts on the website and keep spaces in website passwords (D-435, D-436; FR-15, T-4)
-Done: login_view allows 10 POSTs a minute per REMOTE_ADDR (auth_token rate, DRF SimpleRateThrottle, own counter), then
-  answers 429 with "Too many log-in attempts. Wait a minute and try again."; GET is never counted or refused.
-  strip=False on the five password fields of the log-in and registration forms.
-Changes: 3 modified, 1 new, 0 deleted — backend/apps/users/views.py, backend/apps/users/forms.py,
-  backend/tests/views/test_web_login_limit.py, planning/STATUS.md
-Tests: backend 2042 passed (baseline 2032 + 10); 7 of the 10 new tests failed before the change; full suites run in CI
+# STATUS — 2026-12-22
+Branch: fix/app-offline-fonts
+Task: TASK-90 — the respondent app runs with no network (bundled fonts, local CanvasKit; D-445, D-446, D-449)
+Done: design TTFs (google_fonts 8.2.1 pinned hashes), Roboto (SDK, Apache 2.0) and IBM Plex Sans Arabic bundled;
+  allowRuntimeFetching = false; Arabic fallback on SsType heading/body/label/caption; run command in both READMEs.
+  gstatic blocked in the test Chrome: 0 gstatic requests over log in, list, survey, Profile; 5 fresh starts all OK.
+Changes: 5 modified, 14 new, 0 deleted — frontend/assets/google_fonts/, frontend/assets/fonts/roboto/,
+  frontend/pubspec.yaml, frontend/lib/main.dart + lib/theme/app_theme.dart, README.md + frontend/README.md
+Tests: flutter analyze no issues; flutter test --no-pub 338 passed (337 + 1 new); theme + app start 8 passed; full suites run in CI
 Check: OK (System check identified no issues)
-Committed: yes (start 90e9373; tests 5e3d951; fix cbe3346 + this status commit)
-Open questions: behind a reverse proxy REMOTE_ADDR is the proxy, so all website visitors would share one count
-Next: user opens the PR with the printed gh pr create command; Hasan or Yousef approves; merge into develop
+Committed: yes (fonts 0cbbe65; code 1e29ca6 + this README/status commit); not pushed
+Open questions: real offline run by the user (network off) still to do before push
+Next: user runs the real offline test; then push, ls-remote, and gh pr create with %TEMP%\pr-90.md

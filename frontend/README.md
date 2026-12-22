@@ -19,8 +19,11 @@ python manage.py runserver
 ```
 cd frontend
 flutter pub get
-flutter run -d chrome --web-port 5000
+flutter run --no-pub --no-web-resources-cdn -d chrome --web-port 5000
 ```
+
+- The demo may have no network: `--no-pub` skips the online package check, `--no-web-resources-cdn` serves
+  CanvasKit locally, and the fonts ship in `assets/` (TASK-90). Run `flutter pub get` once, with network, first.
 
 - Log in as `respondent@demo.com`. The password is printed by `seed_demo_data`.
 - `provider@demo.com` is refused: the app is for respondents only.
