@@ -34,7 +34,6 @@ dependencies:
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
-  google_fonts: ^8.2.1
   http: ^1.6.0
   flutter_secure_storage: ^11.2.0
   animations: 2.1.1
@@ -61,13 +60,22 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
-  # TASK-90: fonts ship with the app so it runs with no network.
-  # google_fonts finds its files here by name; Roboto replaces the engine's gstatic download;
-  # IBMPlexSansArabic is the Arabic fallback, declared here so it loads before the first frame.
-  assets:
-    - assets/google_fonts/
-
+  # TASK-90: fonts ship with the app so it runs with no network. The web engine loads every
+  # family below before main() runs. Roboto replaces the engine's gstatic download;
+  # IBMPlexSansArabic is the Arabic fallback of the reading styles.
   fonts:
+    - family: ReadexPro
+      fonts:
+        - asset: assets/google_fonts/ReadexPro-SemiBold.ttf
+          weight: 600
+    - family: IBMPlexSans
+      fonts:
+        - asset: assets/google_fonts/IBMPlexSans-Regular.ttf
+          weight: 400
+        - asset: assets/google_fonts/IBMPlexSans-Medium.ttf
+          weight: 500
+        - asset: assets/google_fonts/IBMPlexSans-SemiBold.ttf
+          weight: 600
     - family: Roboto
       fonts:
         - asset: assets/fonts/roboto/roboto-regular.ttf

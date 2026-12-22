@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 
 import 'app.dart';
@@ -17,8 +16,6 @@ import 'features/surveys/surveys_repository.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  // TASK-90: the design fonts are bundled in assets/google_fonts/; never fetch them.
-  GoogleFonts.config.allowRuntimeFetching = false;
   final tokens = SecureTokenStore();
   final api = ApiClient(
     httpClient: http.Client(),

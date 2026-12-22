@@ -1,26 +1,32 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:smart_survey_app/theme/app_theme.dart';
 
 void main() {
-  // TASK-90: Arabic glyphs come from the bundled IBMPlexSansArabic family, never from gstatic.
+  // TASK-90: every family is bundled and declared in pubspec.yaml; Arabic glyphs come from
+  // IBMPlexSansArabic, never from gstatic.
   testWidgets(
-    'the four reading styles keep their fallback and add the bundled Arabic family',
+    'display styles use ReadexPro, reading styles IBMPlexSans with the Arabic fallback',
     (tester) async {
-      final styles = <String, TextStyle>{
+      final display = <String, TextStyle>{
+        'display': SsType.display,
+        'title': SsType.title,
+        'stat': SsType.stat,
+        'ring': SsType.ring,
+      };
+      final reading = <String, TextStyle>{
         'heading': SsType.heading,
         'body': SsType.body,
         'label': SsType.label,
         'caption': SsType.caption,
       };
 
-      // The entry google_fonts sets itself must stay first.
-      final googleFontsFallback = GoogleFonts.ibmPlexSans().fontFamilyFallback!;
-
-      for (final entry in styles.entries) {
+      for (final entry in display.entries) {
+        expect(entry.value.fontFamily, 'ReadexPro', reason: entry.key);
+      }
+      for (final entry in reading.entries) {
+        expect(entry.value.fontFamily, 'IBMPlexSans', reason: entry.key);
         expect(entry.value.fontFamilyFallback, [
-          ...googleFontsFallback,
           'IBMPlexSansArabic',
         ], reason: entry.key);
       }
