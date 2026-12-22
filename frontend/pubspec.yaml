@@ -61,6 +61,25 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
+  # TASK-90: fonts ship with the app so it runs with no network.
+  # google_fonts finds its files here by name; Roboto replaces the engine's gstatic download;
+  # IBMPlexSansArabic is the Arabic fallback, declared here so it loads before the first frame.
+  assets:
+    - assets/google_fonts/
+
+  fonts:
+    - family: Roboto
+      fonts:
+        - asset: assets/fonts/roboto/roboto-regular.ttf
+    - family: IBMPlexSansArabic
+      fonts:
+        - asset: assets/google_fonts/IBMPlexSansArabic-Regular.ttf
+          weight: 400
+        - asset: assets/google_fonts/IBMPlexSansArabic-Medium.ttf
+          weight: 500
+        - asset: assets/google_fonts/IBMPlexSansArabic-SemiBold.ttf
+          weight: 600
+
   # To add assets to your application, add an assets section, like this:
   # assets:
   #   - images/a_dot_burr.jpeg
