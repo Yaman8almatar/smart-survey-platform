@@ -65,28 +65,44 @@ abstract final class SsType {
     fontFeatures: const [FontFeature.tabularFigures()],
   );
 
-  static TextStyle get heading => GoogleFonts.ibmPlexSans(
-    fontSize: 17,
-    height: 24 / 17,
-    fontWeight: FontWeight.w600,
+  static TextStyle get heading => _withArabic(
+    GoogleFonts.ibmPlexSans(
+      fontSize: 17,
+      height: 24 / 17,
+      fontWeight: FontWeight.w600,
+    ),
   );
 
-  static TextStyle get body => GoogleFonts.ibmPlexSans(
-    fontSize: 15,
-    height: 22 / 15,
-    fontWeight: FontWeight.w400,
+  static TextStyle get body => _withArabic(
+    GoogleFonts.ibmPlexSans(
+      fontSize: 15,
+      height: 22 / 15,
+      fontWeight: FontWeight.w400,
+    ),
   );
 
-  static TextStyle get label => GoogleFonts.ibmPlexSans(
-    fontSize: 13,
-    height: 18 / 13,
-    fontWeight: FontWeight.w500,
+  static TextStyle get label => _withArabic(
+    GoogleFonts.ibmPlexSans(
+      fontSize: 13,
+      height: 18 / 13,
+      fontWeight: FontWeight.w500,
+    ),
   );
 
-  static TextStyle get caption => GoogleFonts.ibmPlexSans(
-    fontSize: 12,
-    height: 16 / 12,
-    fontWeight: FontWeight.w400,
+  static TextStyle get caption => _withArabic(
+    GoogleFonts.ibmPlexSans(
+      fontSize: 12,
+      height: 16 / 12,
+      fontWeight: FontWeight.w400,
+    ),
+  );
+
+  /// Bundled family from pubspec.yaml (TASK-90): Arabic glyphs come from it, never from the network.
+  static const String arabicFallback = 'IBMPlexSansArabic';
+
+  /// Keeps the google_fonts fallback entry and adds the Arabic family after it.
+  static TextStyle _withArabic(TextStyle style) => style.copyWith(
+    fontFamilyFallback: [...?style.fontFamilyFallback, arabicFallback],
   );
 }
 
