@@ -29,23 +29,29 @@ Graduation 1 (October 2026 to January 2027) extends the platform with a Flutter 
 richer targeting, a response-quality engine, and sentiment analysis of Arabic (MSA) and English open answers.
 The team works with Kanban: a defined workflow with work-in-progress limits on the
 [GitHub Projects board](https://github.com/users/Yaman8almatar/projects/1), and a release reviewed with the
-supervisors every two weeks, starting 2026-11-02. The workflow and its policies are in
+supervisor every two weeks, starting 2026-11-02. The workflow and its policies are in
 [`planning/KANBAN.md`](planning/KANBAN.md).
 
-- Released: Increment 1 (`v1.2-increment1`) and Increment 2 (`v1.3-increment2`), each reviewed with the
-  supervisors as a two-weekly Kanban release.
-- Increment 3 is merged into `develop`; its release `v1.4-increment3` is still to come.
+- Released: Increment 1 (`v1.2-increment1`), Increment 2 (`v1.3-increment2`) and Increment 3 (`v1.4-increment3`,
+  14 December 2026), each reviewed with the supervisor as a two-weekly Kanban release.
+- Increment 4 is the feature freeze of 27 December 2026, tagged `v1.5-increment4`: a bottom navigation bar and motion in
+  the app, an app that runs with no network, a log-in limit on the website, and the design diagrams. It adds no new
+  requirement.
 - All twenty Graduation 1 requirements, FR-01 to FR-20, are built (see Core Features). They are tracked as issues in
   the [Product Backlog](https://github.com/users/Yaman8almatar/projects/1).
 - Board and workflow: [`planning/KANBAN.md`](planning/KANBAN.md). Flow metrics per Increment:
-  [`planning/flow-metrics-increment1.md`](planning/flow-metrics-increment1.md) and
-  [`planning/flow-metrics-increment2.md`](planning/flow-metrics-increment2.md).
-- Design notes (Mermaid): [`diagrams/`](diagrams/README.md). The report's figures (PlantUML):
-  [`diagrams/g1/`](diagrams/g1/README.md).
+  [`planning/flow-metrics-increment1.md`](planning/flow-metrics-increment1.md),
+  [`planning/flow-metrics-increment2.md`](planning/flow-metrics-increment2.md) and
+  [`planning/flow-metrics-increment3.md`](planning/flow-metrics-increment3.md).
+- Design notes (Mermaid): [`diagrams/`](diagrams/README.md). The report's figures are in
+  [`diagrams/g1v2/`](diagrams/g1v2/README.md), except the system block diagram, the data-flow diagram and three charts,
+  which have no v2 version and stay current in [`diagrams/g1/`](diagrams/g1/README.md). The rest of `diagrams/g1/` is
+  the earlier set, of 28 November 2026, kept as history.
 - Seminar 1 slides: [`documentation/graduation-1/`](documentation/graduation-1/).
 - Releases: `v1.0-junior-final` (junior project),
   `v1.1-iteration0` (Inception phase, Seminar 1; the tag keeps the phase's earlier name),
-  `v1.1.1` and `v1.1.2` (patch releases), `v1.2-increment1` and `v1.3-increment2` (Increments 1 and 2).
+  `v1.1.1` and `v1.1.2` (patch releases), `v1.2-increment1` and `v1.3-increment2` (Increments 1 and 2),
+  `v1.4-increment3` and `v1.5-increment4` (Increments 3 and 4).
 
 ---
 
@@ -110,7 +116,7 @@ A system administrator can, on the website:
 - Answered surveys for respondents.
 - Survey action restrictions based on survey status.
 
-Graduation 1 requirements (all built on `develop`):
+Graduation 1 requirements (all built and released):
 
 - FR-01 Respondent mobile app in Flutter with secure login, covering everything the respondent web pages offered.
 - FR-02 Extended demographic profile with fixed lists and a profile-completion percentage.
@@ -133,7 +139,7 @@ Graduation 1 requirements (all built on `develop`):
 - FR-19 Three built-in survey templates and copying an existing survey into a new draft.
 - FR-20 In-app notification centre for respondents: new matching surveys and reminders before a survey closes.
 
-FR-10, FR-17, FR-18, FR-19 and FR-20 are merged in Increment 3 and not yet released.
+FR-10, FR-17, FR-18, FR-19 and FR-20 were released in Increment 3 (`v1.4-increment3`).
 
 ---
 
@@ -275,7 +281,10 @@ The system uses the following main data entities:
 - QuestionOption
 - TargetingCriteria
 - Response
+- ResponseDraft
+- ResponseQuality
 - Answer
+- AnswerSelection
 - SentimentAnalysisResult
 
 ---
@@ -345,7 +354,8 @@ smart-survey-platform/
 │   ├── tests/                pytest: services/, repositories/, api/, views/, commands/, infrastructure/, config/
 │   ├── requirements.txt  requirements-ml.txt  pytest.ini  .env.example
 ├── frontend/                 Flutter respondent app (Android and web)
-├── diagrams/                 Mermaid design notes; g1/ holds the Graduation 1 report's PlantUML figures
+├── diagrams/                 Mermaid design notes; g1v2/ holds the Graduation 1 report's figures; g1/ the earlier set,
+│                             with the block diagram, data-flow diagram and three charts that are still current
 ├── evaluation/               T-2 sentiment model evaluation (protocol, scripts, results)
 ├── tools/                    flow-metrics script for the Kanban reports
 ├── documentation/
@@ -516,6 +526,10 @@ Continuous integration (`.github/workflows/`) runs three workflows: **Django CI*
 tests), **Flutter CI** (`flutter analyze` and `flutter test`) and **Prod stack smoke** (builds and starts the
 production-style stack and runs one worker batch).
 
+NFR-01 (API response time) was measured on 2026-12-03 on the demo machine, with one client and no concurrent load:
+360 of 360 API requests were answered within 2,000 ms, against a target of 95%
+([`evaluation/results/nfr01/summary.md`](evaluation/results/nfr01/summary.md)).
+
 ---
 
 ## Project Quality Rules
@@ -550,10 +564,6 @@ This project was developed as a software engineering academic project. It applie
 ---
 
 ## Future Work
-
-Graduation 1, still open:
-
-- NFR-01 measured on 2026-12-03: 360 of 360 API requests (100.0%) answered within 2,000 ms; target 95%: MET (evaluation/results/nfr01/summary.md).
 
 Graduation 2:
 

@@ -2,9 +2,11 @@
 
 ## Graduation 1 report figures
 
-The figures of the Graduation 1 report are in [g1/](g1/README.md): 47 PlantUML sources with their PNGs and three
-charts, drawn from develop d127aa7. The Mermaid files below are the earlier drafts of TASK-46, TASK-59 and TASK-60;
-where the two differ, the report follows g1/.
+The current figures of the Graduation 1 report are in [g1v2/](g1v2/README.md): 116 figures, standard v2. Five figures
+have no v2 version and stay current in [g1/](g1/README.md): the system block diagram (`g1/png/block-diagram.png`), the
+data-flow diagram (`g1/png/dfd.png`) and the three charts (`g1/charts/`). The rest of g1/ is the earlier set, drawn from
+develop d127aa7, kept as history. The Mermaid files below are the earlier drafts of TASK-46, TASK-59 and TASK-60; where
+they differ from these figures, the report follows the figures.
 
 Inception phase outputs (initial requirements and architecture envisioning), 2026-10-30, are PNG exports.
 Increment 1 diagrams (2026-11-13, TASK-25) are Mermaid sources in Markdown files, which GitHub renders (D-141).

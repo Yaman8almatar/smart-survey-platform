@@ -1,13 +1,13 @@
 # STATUS — 2026-12-23
-Branch: fix/app-offline-fonts
-Task: TASK-90 — the respondent app runs with no network (bundled fonts, local CanvasKit; D-445, D-446, D-449)
-Done: all fonts (ReadexPro, IBMPlexSans, Roboto, IBMPlexSansArabic) declared under flutter: fonts:; google_fonts
-  removed; SsType plain TextStyles with the Arabic fallback; run command in both READMEs. Headless, gstatic blocked:
-  10 of 10 loads 0 px vs develop, 0 page gstatic requests. Real offline test (airplane mode) passed, 2 starts.
-Changes: 6 modified, 13 new, 0 deleted — frontend/assets/google_fonts/, frontend/assets/fonts/roboto/,
-  frontend/pubspec.yaml + pubspec.lock, frontend/lib/theme/app_theme.dart, README.md + frontend/README.md
-Tests: test/theme/ 5 passed; earlier flutter analyze no issues, flutter test --no-pub 338 passed; full suites run in CI
-Check: OK (System check identified no issues)
-Committed: yes (0cbbe65, 1e29ca6, ed6620f, f984897, 58872d7 + this status commit); pushed to origin
+Branch: docs/readme-freeze
+Task: TASK-91 — README and diagram guides true at the freeze, and the Increment 3 flow metrics (D-461, D-464)
+Done: README.md names v1.4-increment3 (released 14 Dec) and v1.5-increment4 (freeze 27 Dec), 12 entities, NFR-01 result;
+  diagram guides point to g1v2/ and name the five figures still current in g1/; KANBAN.md says "supervisor";
+  planning/flow-metrics-increment3.md added: 18 pull requests merged, 18 of 18 within 7 days.
+Changes: 6 modified, 1 new, 0 deleted — README.md, diagrams/README.md, diagrams/g1/README.md, planning/KANBAN.md,
+  planning/flow-metrics-increment3.md
+Tests: skipped (no code changes); full suites run in CI
+Check: skipped (docs only; the brief allows no manage.py command)
+Committed: yes (91da747, a242671 + this status commit)
 Open questions: none
-Next: user opens the PR with gh pr create --body-file %TEMP%\pr-90.md; board: move TASK-90 to Review
+Next: user opens the PR with gh pr create --body-file %TEMP%\pr-91.md before the freeze release of 27 Dec
