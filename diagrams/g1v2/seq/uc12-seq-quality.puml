@@ -24,7 +24,7 @@ activate QS
 ref over QS : UC-12 Evaluate the\nresponses (2 of 4)
 QS --> RS : evaluation
 deactivate QS
-alt locked (P-20)
+alt fewer than 5 responses
   RS --> RV : {locked}
   RV --> B : 200 locked card
 else open

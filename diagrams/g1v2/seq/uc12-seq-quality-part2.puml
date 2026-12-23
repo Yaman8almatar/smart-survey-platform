@@ -33,7 +33,7 @@ deactivate DB
 deactivate ORM
 RR --> QS : count
 deactivate RR
-break fewer than 5 (P-20)
+break fewer than 5 responses
   [<-- QS : {locked: True}
 end
 QS -> QR : find_evidence_by_\nsurvey_id(id)

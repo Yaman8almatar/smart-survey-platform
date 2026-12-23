@@ -71,7 +71,7 @@
 <polygon points="6.0,301.9 166.1,301.9 172.1,307.9 172.1,393.8 6.0,393.8" fill="#FFFFFF" stroke="#8A94A6" stroke-width="0.8"/>
 <polyline points="166.1,301.9 166.1,307.9 172.1,307.9" fill="none" stroke="#8A94A6" stroke-width="0.8"/>
 <text x="11.0" y="315.9" font-size="9" fill="#111">FR-04 evidence only: facts, no quality</text>
-<text x="11.0" y="327.6" font-size="9" fill="#111">flag or score is stored (P-01).</text>
+<text x="11.0" y="327.6" font-size="9" fill="#111">flag or score is stored.</text>
 <text x="11.0" y="339.3" font-size="9" fill="#111">signals_ok: the app's evidence was</text>
 <text x="11.0" y="351.0" font-size="9" fill="#111">complete and consistent.</text>
 <text x="11.0" y="362.7" font-size="9" fill="#111">The survey link is a copy of the</text>

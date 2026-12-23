@@ -12,12 +12,12 @@ activate A
 A -> A : _readSeen():\nNotificationSeenStore\n.read(userId)
 activate A
 deactivate A
-A -> A : unseenCount(\nnotificationsFor(\nloaded, today), seen)
+A -> A : unseenCount(\nnotificationsFor(\n_loaded, today),\n_seen)
 activate A
 deactivate A
-A --> R : Bell badge with the\nunseen count
-R -> A : Tap the bell
-A -> A : _openNotifications():\nNotificationsScreen,\nSeenStore.read(userId)
+A --> R : Tab badge with the\nunseen count
+R -> A : Open the\nNotifications tab
+A -> A : _select(notifications):\nNotificationsScreen,\nseenStore.read(userId)
 activate A
 deactivate A
 opt no loaded list (initialSurveys null)

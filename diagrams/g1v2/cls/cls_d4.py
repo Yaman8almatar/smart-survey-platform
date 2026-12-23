@@ -23,7 +23,7 @@ ys = 76 + q["h"] + 48
 d.box("Survey", 56, ys, kind="ref", w=100, h=22)
 vlink(d, "ResponseQuality", "Survey", 106, mult_a="0..*", flip_a=True, mult_b="1", flip_b=True,
       label=("for ▾", 110, ys - 20, "start"))
-d.note(6, ys + 46, ["FR-04 evidence only: facts, no quality", "flag or score is stored (P-01).",
+d.note(6, ys + 46, ["FR-04 evidence only: facts, no quality", "flag or score is stored.",
                     "signals_ok: the app's evidence was", "complete and consistent.",
                     "The survey link is a copy of the", "response's survey, kept for the", "same-device index."])
 ye = 76 + s["h"] + 24

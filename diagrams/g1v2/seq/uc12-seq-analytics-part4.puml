@@ -70,7 +70,7 @@ loop each choice or rating question
   QR --> AS : options
   deactivate QR
 end
-AS -> AS : pool groups under 5;\ntoo_few (P-15)
+AS -> AS : pool groups under 5;\ntoo_few
 activate AS
 deactivate AS
 [<-- AS : results

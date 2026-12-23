@@ -26,7 +26,7 @@ break not the owner
   RS --> EV : the exception
   EV --> B : 302 provider home
 end
-alt locked (P-20)
+alt fewer than 5 responses
   RS --> EV : {locked}
   EV --> B : 302 /analysis/surveys/{id}/\nresponses/ (locked card)
 else open

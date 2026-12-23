@@ -14,7 +14,7 @@ activate AV
 AV -> CS : get_completion(\nuser, survey_id)
 activate CS
 ref over CS : UC-12 Count the\ncompletion (2 of 3)
-alt locked (P-20)
+alt fewer than 5 responses
   CS --> AV : {locked}
   AV --> B : no completion panel
 else open
