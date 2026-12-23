@@ -47,7 +47,7 @@ break not an active respondent
 end
 MV --> A : 200 {user}
 deactivate MV
-A --> R : EligibleSurveysScreen
+A --> R : HomeShell\n(Surveys tab)
 deactivate A
 deactivate R
 $legend()

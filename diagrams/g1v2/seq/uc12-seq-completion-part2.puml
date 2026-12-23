@@ -33,7 +33,7 @@ deactivate DB
 deactivate ORM
 RR --> CS : count
 deactivate RR
-break fewer than 5 (P-20)
+break fewer than 5 responses
   [<-- CS : {locked: True}
 end
 CS -> QR : find_by_survey_\nid(id)

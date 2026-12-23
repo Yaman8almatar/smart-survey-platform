@@ -25,7 +25,7 @@ break not the owner
   AS --> AV : the exception
   AV --> B : 302 provider home
 end
-alt fewer than 5 responses (P-20)
+alt fewer than 5 responses
   AS --> AV : {locked, count}
   AV --> B : 200 locked card
 else results open
