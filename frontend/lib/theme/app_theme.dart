@@ -1,7 +1,6 @@
 import 'package:animations/animations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import 'tokens.dart';
 
@@ -38,52 +37,73 @@ class SsPageTransitionsBuilder extends PageTransitionsBuilder {
 }
 
 /// Smart Survey type scale: Readex Pro for display text, IBM Plex Sans for reading text.
+///
+/// TASK-90: every family is declared under `flutter: fonts:` in pubspec.yaml, so the web engine
+/// loads it before main() runs and the app needs no network for its text.
 abstract final class SsType {
-  static TextStyle get display => GoogleFonts.readexPro(
+  static const String displayFamily = 'ReadexPro';
+  static const String readingFamily = 'IBMPlexSans';
+
+  /// Arabic glyphs come from this bundled family, never from the network.
+  static const String arabicFallback = 'IBMPlexSansArabic';
+
+  static TextStyle get display => const TextStyle(
+    fontFamily: displayFamily,
     fontSize: 32,
     height: 38 / 32,
     fontWeight: FontWeight.w600,
   );
 
-  static TextStyle get title => GoogleFonts.readexPro(
+  static TextStyle get title => const TextStyle(
+    fontFamily: displayFamily,
     fontSize: 22,
     height: 28 / 22,
     fontWeight: FontWeight.w600,
   );
 
-  static TextStyle get stat => GoogleFonts.readexPro(
+  static TextStyle get stat => const TextStyle(
+    fontFamily: displayFamily,
     fontSize: 28,
     height: 32 / 28,
     fontWeight: FontWeight.w600,
   );
 
   /// The number inside a signal ring; tabular figures keep the width steady while it counts.
-  static TextStyle get ring => GoogleFonts.readexPro(
+  static TextStyle get ring => const TextStyle(
+    fontFamily: displayFamily,
     fontSize: 20,
     height: 24 / 20,
     fontWeight: FontWeight.w600,
-    fontFeatures: const [FontFeature.tabularFigures()],
+    fontFeatures: [FontFeature.tabularFigures()],
   );
 
-  static TextStyle get heading => GoogleFonts.ibmPlexSans(
+  static TextStyle get heading => const TextStyle(
+    fontFamily: readingFamily,
+    fontFamilyFallback: [arabicFallback],
     fontSize: 17,
     height: 24 / 17,
     fontWeight: FontWeight.w600,
   );
 
-  static TextStyle get body => GoogleFonts.ibmPlexSans(
+  static TextStyle get body => const TextStyle(
+    fontFamily: readingFamily,
+    fontFamilyFallback: [arabicFallback],
     fontSize: 15,
     height: 22 / 15,
     fontWeight: FontWeight.w400,
   );
 
-  static TextStyle get label => GoogleFonts.ibmPlexSans(
+  static TextStyle get label => const TextStyle(
+    fontFamily: readingFamily,
+    fontFamilyFallback: [arabicFallback],
     fontSize: 13,
     height: 18 / 13,
     fontWeight: FontWeight.w500,
   );
 
-  static TextStyle get caption => GoogleFonts.ibmPlexSans(
+  static TextStyle get caption => const TextStyle(
+    fontFamily: readingFamily,
+    fontFamilyFallback: [arabicFallback],
     fontSize: 12,
     height: 16 / 12,
     fontWeight: FontWeight.w400,
