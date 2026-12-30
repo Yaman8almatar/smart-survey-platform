@@ -1,0 +1,45 @@
+@startuml
+!include head.iuml
+!pragma teoz true
+mainframe **sd** UC-12 Read the responses and drafts (3 of 3)
+participant ":Completion\nService" as CS $SERVICE
+participant ":Response\nRepository" as RR $REPO
+participant ":Draft\nRepository" as DR $REPO
+participant ":Quality\nRepository" as QR $REPO
+participant "Django ORM" as ORM $ORM
+database "PostgreSQL" as DB $DB
+note over CS, DB : inside get_completion, after the questions
+activate CS
+CS -> RR : find_completion_rows_\nby_survey_id(id)
+activate RR
+RR -> ORM : filter(survey_id)\n.values()
+activate ORM
+ORM -> DB : SELECT\nresponses
+activate DB
+deactivate DB
+deactivate ORM
+RR --> CS : started_at,\nsubmitted_at
+deactivate RR
+CS -> DR : find_completion_rows_\nby_survey_id(id)
+activate DR
+DR -> ORM : filter(survey_id)\n.values()
+activate ORM
+ORM -> DB : SELECT\nresponse_drafts
+activate DB
+deactivate DB
+deactivate ORM
+DR --> CS : updated_at, timings,\nanswers, respondent_id
+deactivate DR
+CS -> QR : find_valid_active_ms_\nby_survey_ids([id])
+activate QR
+QR -> ORM : filter().values_list(\nsurvey_id, active_ms)
+activate ORM
+ORM -> DB : SELECT\nresponse_quality
+activate DB
+deactivate DB
+deactivate ORM
+QR --> CS : active times
+deactivate QR
+deactivate CS
+$legend()
+@enduml

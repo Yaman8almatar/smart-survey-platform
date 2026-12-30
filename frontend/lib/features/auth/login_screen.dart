@@ -5,10 +5,10 @@ import '../../core/api/api_config.dart';
 import '../../core/api/api_exception.dart';
 import '../../theme/tokens.dart';
 import '../answer/answer_repository.dart';
+import '../home/home_shell.dart';
 import '../invitations/invitation_repository.dart';
 import '../invitations/invitation_widgets.dart';
 import '../profile/profile_repository.dart';
-import '../surveys/eligible_surveys_screen.dart';
 import '../surveys/surveys_repository.dart';
 import 'auth_repository.dart';
 import 'form_message.dart';
@@ -90,7 +90,7 @@ class _LoginScreenState extends State<LoginScreen> {
       if (!mounted) return;
       await Navigator.of(context).pushReplacement(
         MaterialPageRoute<void>(
-          builder: (_) => EligibleSurveysScreen(
+          builder: (_) => HomeShell(
             authRepository: widget.authRepository,
             surveysRepository: widget.surveysRepository,
             profileRepository: widget.profileRepository,

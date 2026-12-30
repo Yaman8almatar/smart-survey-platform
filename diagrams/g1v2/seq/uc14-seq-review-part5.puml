@@ -1,0 +1,68 @@
+@startuml
+!include head.iuml
+mainframe **sd** UC-14 Approve and publish (5 of 6)
+participant ":SurveyReview\nService" as RS $SERVICE
+participant ":Survey\nRepository" as SR $REPO
+participant ":Targeting\nRepository" as TR $REPO
+participant ":Profile\nRepository" as PR $REPO
+participant "Django ORM" as ORM $ORM
+database "PostgreSQL" as DB $DB
+[-> RS : approve(admin,\nsurvey_id)
+activate RS
+RS -> RS : _ensure_admin(admin)
+activate RS
+deactivate RS
+critical transaction.atomic()
+  RS -> SR : find_by_id_for_\nupdate(id)
+  activate SR
+  SR -> ORM : select_for_update()\n.filter().first()
+  activate ORM
+  ORM -> DB : SELECT surveys\nFOR UPDATE
+  activate DB
+  deactivate DB
+  deactivate ORM
+  SR --> RS : survey
+  deactivate SR
+  break not PENDING_REVIEW\n(another admin decided)
+    [<-- RS : NotEditable or\nSurveyNotFound
+  end
+  break closing date has passed
+    [<-- RS : ValidationError
+  end
+  RS -> TR : find_by_survey_\nid(id)
+  activate TR
+  TR -> ORM : filter().first()
+  activate ORM
+  ORM -> DB : SELECT survey_\ntargeting_criteria
+  activate DB
+  deactivate DB
+  deactivate ORM
+  TR --> RS : criteria
+  deactivate TR
+  RS -> PR : count_matching(\ncriteria)
+  activate PR
+  PR -> ORM : _pool().filter(\ncriteria).count()
+  activate ORM
+  ORM -> DB : SELECT COUNT(*)\nrespondent_profiles
+  activate DB
+  deactivate DB
+  deactivate ORM
+  PR --> RS : reach_at_publish
+  deactivate PR
+  RS -> RS : survey.approve(admin):\nreviewed_by, publish()\n(PUBLISHED)
+  activate RS
+  deactivate RS
+  RS -> SR : update(survey)
+  activate SR
+  SR -> ORM : save()
+  activate ORM
+  ORM -> DB : UPDATE\nsurveys
+  activate DB
+  deactivate DB
+  deactivate ORM
+  deactivate SR
+end
+[<-- RS : survey
+deactivate RS
+$legend()
+@enduml

@@ -1,0 +1,62 @@
+@startuml
+!include head.iuml
+|Provider|
+|Website|
+|#EEF1F5|Server|
+|Provider|
+start
+:Open the results,
+quality panel or
+response list;
+|Server|
+if () then ([fewer than\n5 responses])
+  |Website|
+  :Show the locked card:
+  results open at 5;
+  stop
+else ([5 or more])
+endif
+|Server|
+:Flag each response (part 1), then
+score it: 100 minus 40 per failed
+attention check (2 at most), 30
+SPEEDING, 30 SIGNALS_MISSING,
+20 DUPLICATE_DEVICE, 10
+STRAIGHT_LINING; never under 0;
+switch ()
+case ([100])
+  :CLEAN band;
+case ([60 to 99])
+  :CHECK band  ;
+case ([under 60])
+  :LOW band;
+endswitch
+:Count flags, bands and
+not-checked rules; list the
+lowest score first;
+|Website|
+:Show the quality panel
+and the response list;
+|Provider|
+if () then ([change\ninclusion])
+  :Exclude or include one,
+  exclude all flagged or
+  include all (a bulk action
+  is confirmed with its count);
+  |Server|
+  if () then ([exclude one with\nno score])
+    :Refuse: "... It has no
+    score and stays included.";
+  else ([else])
+    :Lock the rows, set or
+    clear is_excluded and
+    excluded_at;
+  endif
+  |Website|
+  :Charts and export use the
+  included responses; the
+  verdicts do not change;
+else ([else])
+endif
+stop
+@enduml

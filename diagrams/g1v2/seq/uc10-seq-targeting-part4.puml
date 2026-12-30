@@ -1,0 +1,35 @@
+@startuml
+!include head.iuml
+!pragma teoz true
+mainframe **sd** UC-10 Preview the reach while editing (4 of 5)
+participant ":Browser" as B $CLIENT
+participant "surveys.views" as SV $VIEW
+participant ":Targeting\nService" as TS $SERVICE
+loop each change (site.js, 400 ms after it)
+  activate B
+  B -> SV : POST /surveys/{id}/targeting/reach/
+  activate SV
+  break not logged in
+    SV --> B : 401 {error: not_authenticated}
+  end
+  SV -> SV : TargetingListsForm.is_valid()
+  activate SV
+  deactivate SV
+  break a field is invalid
+    SV --> B : 400 {error: validation_error,\nmessage}
+  end
+  SV -> TS : reach(user, survey_id,\n**criteria)
+  activate TS
+  ref over TS : UC-10 Count the reach (3 of 5)
+  break not found, not the owner or not a draft
+    TS --> SV : SurveyNotFound,\nUnauthorizedAction\nor NotEditable
+    SV --> B : 404, 403 or 409\n{error, message}
+  end
+  TS --> SV : reach
+  deactivate TS
+  SV --> B : 200 {state, count,\ntotal, percent}
+  deactivate SV
+end
+deactivate B
+$legend()
+@enduml

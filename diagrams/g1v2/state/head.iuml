@@ -1,0 +1,16 @@
+skinparam dpi 300
+skinparam defaultFontName "Liberation Sans"
+skinparam defaultFontSize 11
+skinparam shadowing false
+skinparam roundCorner 12
+skinparam ArrowColor #2F3B4C
+skinparam StateBorderColor #2F3B4C
+skinparam StateBackgroundColor #F4F6F9
+skinparam StateStartColor #2F3B4C
+skinparam StateEndColor #2F3B4C
+skinparam NoteBackgroundColor #FFFFFF
+skinparam NoteBorderColor #8A94A6
+hide empty description
+skinparam LegendBackgroundColor #FFFFFF
+skinparam LegendBorderColor #8A94A6
+skinparam LegendFontSize 11

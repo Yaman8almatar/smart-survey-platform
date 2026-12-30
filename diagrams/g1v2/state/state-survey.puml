@@ -1,0 +1,35 @@
+@startuml
+!include head.iuml
+[*] --> DRAFT
+DRAFT --> PENDING_REVIEW : submit_for_review\n[publish checks pass]
+PENDING_REVIEW --> DRAFT : reject(reason)\n[1 to 1,000 characters]\n/ keep the reason
+PENDING_REVIEW --> PUBLISHED : approve\n[closing date not passed]\n/ reach_at_publish = count
+state PUBLISHED {
+  state c <<choice>>
+  [*] --> c
+  state "Not open yet" as NotOpenYet
+  state "Open" as Open
+  c --> NotOpenYet : [opens_on after today]
+  c --> Open : [else]
+  NotOpenYet --> Open : when(opens_on reached)
+}
+PUBLISHED --> PAUSED : pause
+PAUSED --> PUBLISHED : resume
+PUBLISHED --> CLOSED : close,\nwhen(closes_on passed)
+PUBLISHED --> CLOSED : submit_response\n[limit reached]
+PAUSED --> CLOSED : close,\nwhen(closes_on passed)
+state CLOSED #D6DCE4
+DRAFT --> [*] : delete_survey
+CLOSED --> [*] : delete_survey\n[no responses]
+note right of DRAFT
+  Created by create_survey,
+  copy_survey or a template;
+  the only editable state.
+end note
+legend bottom left
+  Shaded: closed for good; only deletion follows.
+  when(closes_on passed) is applied when a survey
+  list is next read; respondents are refused from
+  that day on.
+endlegend
+@enduml

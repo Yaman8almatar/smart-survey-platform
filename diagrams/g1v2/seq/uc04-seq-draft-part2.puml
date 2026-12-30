@@ -1,0 +1,76 @@
+@startuml
+!include head.iuml
+!pragma teoz true
+mainframe **sd** UC-04 Store the draft (2 of 3)
+participant ":Response\nService" as RS $SERVICE
+participant ":Quality\nService" as QL $SERVICE
+participant ":Question\nRepository" as QR $REPO
+participant ":Draft\nRepository" as DR $REPO
+participant "Django ORM" as ORM $ORM
+database "PostgreSQL" as DB $DB
+[-> RS : save_draft(user, survey_id,\nanswers, timings)
+activate RS
+RS -> RS : ensure_can_answer()
+activate RS
+deactivate RS
+ref over RS, DB : UC-04 May answer: ensure_can_answer()
+RS -> QR : find_by_survey_id(\nsurvey_id)
+activate QR
+QR -> ORM : filter(survey_id)
+activate ORM
+ORM -> DB : SELECT\nquestions
+activate DB
+deactivate DB
+deactivate ORM
+QR --> RS : questions
+deactivate QR
+loop each answer
+  RS -> RS : _validate_answer_data(\nrequired=False)
+  activate RS
+  deactivate RS
+end
+break question not in the\nsurvey or answer invalid
+  [<-- RS : QuestionNotFound or\nValidationError
+end
+opt timings sent
+  RS -> QL : clean_timings(timings,\nquestion_ids)
+  activate QL
+  QL --> RS : timings
+  deactivate QL
+end
+RS -> DR : find(survey_id, user_id)
+activate DR
+DR -> ORM : filter(...).first()
+activate ORM
+ORM -> DB : SELECT\nresponse_drafts
+activate DB
+deactivate DB
+deactivate ORM
+DR --> RS : draft or None
+deactivate DR
+critical transaction.atomic()
+  RS -> DR : save(draft)
+  activate DR
+  DR -> ORM : save()
+  activate ORM
+  ORM -> DB : INSERT or UPDATE\nresponse_drafts
+  activate DB
+  deactivate DB
+  deactivate ORM
+  deactivate DR
+end
+opt IntegrityError: a parallel\nfirst save won
+  RS -> DR : find(), then save(draft)
+  activate DR
+  DR -> ORM : save()
+  activate ORM
+  ORM -> DB : UPDATE\nresponse_drafts
+  activate DB
+  deactivate DB
+  deactivate ORM
+  deactivate DR
+end
+[<-- RS : draft
+deactivate RS
+$legend()
+@enduml

@@ -1,8 +1,9 @@
 # Graduation 1 diagrams (PlantUML)
 
-These are the figures of the Graduation 1 report (Chapters 4, 5, 8, 9 and Appendix B), drawn from develop d127aa7.
-They replace the Mermaid files in diagrams/ as the report's figures; the Mermaid files stay as the history of
-TASK-46, TASK-59 and TASK-60.
+This is the earlier set of the Graduation 1 report's figures, drawn from develop d127aa7 and kept as history. The
+report's current figures are in [g1v2/](../g1v2/README.md) (116 figures). Five figures of this folder have no v2 version
+and stay current: the system block diagram (`png/block-diagram.png`), the data-flow diagram (`png/dfd.png`) and the
+three charts (`charts/`). The Mermaid files in diagrams/ stay as the history of TASK-46, TASK-59 and TASK-60.
 
 - `src/`: PlantUML 1.2025.8 sources (47 diagrams and three include files: `style.iuml`, `er-head.iuml`, `cls-head.iuml`).
 - `png/`: each source rendered at 150 dpi; each prints at 7.95 pt or more on A4 with 2.5 cm margins.

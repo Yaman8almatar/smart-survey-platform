@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="453.5pt" height="251.0pt" viewBox="0 0 453.5 251.0"><rect width="453.5" height="251.0" fill="#FFFFFF"/><text x="226.75" y="10.00" font-family="Liberation Serif" font-size="8.5" font-weight="bold" text-anchor="middle" fill="#1F1F1F">Definition of Done: tests green in CI, reviewed by another member,</text>
+<text x="226.75" y="21.00" font-family="Liberation Serif" font-size="8.5" font-weight="bold" text-anchor="middle" fill="#1F1F1F">diagrams updated, the item's report section written</text>
+<rect x="0.50" y="32.00" width="80.00" height="144.00" rx="5" fill="#EDF2F9" stroke="#6FA0DC" stroke-width="1.2"/>
+<text x="40.50" y="45.00" font-family="Liberation Serif" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#1F1F1F">Inception</text>
+<text x="40.50" y="56.00" font-family="Liberation Serif" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#1F1F1F">phase</text>
+<text x="40.50" y="68.00" font-family="Liberation Serif" font-size="8" font-weight="normal" text-anchor="middle" fill="#1F1F1F">22 Oct to</text>
+<text x="40.50" y="77.00" font-family="Liberation Serif" font-size="8" font-weight="normal" text-anchor="middle" fill="#1F1F1F">1 Nov 2026</text>
+<text x="40.50" y="89.00" font-family="Liberation Serif" font-size="8" font-weight="normal" text-anchor="middle" fill="#1F1F1F">Requirements</text>
+<text x="40.50" y="98.00" font-family="Liberation Serif" font-size="8" font-weight="normal" text-anchor="middle" fill="#1F1F1F">envisioning</text>
+<text x="40.50" y="107.00" font-family="Liberation Serif" font-size="8" font-weight="normal" text-anchor="middle" fill="#1F1F1F">Architecture</text>
+<text x="40.50" y="116.00" font-family="Liberation Serif" font-size="8" font-weight="normal" text-anchor="middle" fill="#1F1F1F">envisioning</text>
+<text x="40.50" y="125.00" font-family="Liberation Serif" font-size="8" font-weight="normal" text-anchor="middle" fill="#1F1F1F">Initial domain</text>
+<text x="40.50" y="134.00" font-family="Liberation Serif" font-size="8" font-weight="normal" text-anchor="middle" fill="#1F1F1F">model</text>
+<text x="40.50" y="143.00" font-family="Liberation Serif" font-size="8" font-weight="normal" text-anchor="middle" fill="#1F1F1F">Prototype</text>
+<text x="40.50" y="152.00" font-family="Liberation Serif" font-size="8" font-weight="normal" text-anchor="middle" fill="#1F1F1F">(API + app)</text>
+<text x="40.50" y="161.00" font-family="Liberation Serif" font-size="8" font-weight="normal" text-anchor="middle" fill="#1F1F1F">Product Backlog</text>
+<text x="40.50" y="170.00" font-family="Liberation Serif" font-size="8" font-weight="normal" text-anchor="middle" fill="#1F1F1F">(24 issues)</text>
+<line x1="83" y1="104.0" x2="89" y2="104.0" stroke="#555555" stroke-width="1"/>
+<polygon points="93,104.0 88,101.5 88,106.5" fill="#555555"/>
+<rect x="94.00" y="32.00" width="296.00" height="144.00" rx="0" fill="#FFFFFF" stroke="#C6C6C6" stroke-width="0.8"/>
+<rect x="99.00" y="36.00" width="46.00" height="22.00" rx="3" fill="#2F5496" stroke="#2F5496" stroke-width="0.5"/>
+<text x="122.00" y="50.00" font-family="Liberation Serif" font-size="8" font-weight="bold" text-anchor="middle" fill="#FFFFFF">Backlog</text>
+<polygon points="147.5,47 144.5,44.5 144.5,49.5" fill="#555555"/>
+<rect x="103.00" y="64.00" width="38.00" height="10.00" rx="2" fill="#EDF2F9" stroke="#6FA0DC" stroke-width="0.7"/>
+<rect x="103.00" y="79.00" width="38.00" height="10.00" rx="2" fill="#EDF2F9" stroke="#6FA0DC" stroke-width="0.7"/>
+<rect x="103.00" y="94.00" width="38.00" height="10.00" rx="2" fill="#EDF2F9" stroke="#6FA0DC" stroke-width="0.7"/>
+<text x="122.00" y="132.00" font-family="Liberation Serif" font-size="8" font-weight="normal" text-anchor="middle" fill="#1F1F1F">Ordered by</text>
+<text x="122.00" y="142.00" font-family="Liberation Serif" font-size="8" font-weight="normal" text-anchor="middle" fill="#1F1F1F">MoSCoW</text>
+<rect x="147.00" y="36.00" width="46.00" height="22.00" rx="3" fill="#2F5496" stroke="#2F5496" stroke-width="0.5"/>
+<text x="170.00" y="50.00" font-family="Liberation Serif" font-size="8" font-weight="bold" text-anchor="middle" fill="#FFFFFF">Ready</text>
+<polygon points="195.5,47 192.5,44.5 192.5,49.5" fill="#555555"/>
+<rect x="151.00" y="64.00" width="38.00" height="10.00" rx="2" fill="#EDF2F9" stroke="#6FA0DC" stroke-width="0.7"/>
+<rect x="151.00" y="79.00" width="38.00" height="10.00" rx="2" fill="#EDF2F9" stroke="#6FA0DC" stroke-width="0.7"/>
+<text x="170.00" y="132.00" font-family="Liberation Serif" font-size="8" font-weight="normal" text-anchor="middle" fill="#1F1F1F">Acceptance</text>
+<text x="170.00" y="142.00" font-family="Liberation Serif" font-size="8" font-weight="normal" text-anchor="middle" fill="#1F1F1F">criteria set</text>
+<rect x="195.00" y="36.00" width="46.00" height="22.00" rx="3" fill="#2F5496" stroke="#2F5496" stroke-width="0.5"/>
+<text x="218.00" y="45.50" font-family="Liberation Serif" font-size="8" font-weight="bold" text-anchor="middle" fill="#FFFFFF">In Progress</text>
+<text x="218.00" y="54.50" font-family="Liberation Serif" font-size="8" font-weight="bold" text-anchor="middle" fill="#FFFFFF">WIP 3</text>
+<polygon points="243.5,47 240.5,44.5 240.5,49.5" fill="#555555"/>
+<rect x="199.00" y="64.00" width="38.00" height="10.00" rx="2" fill="#EDF2F9" stroke="#6FA0DC" stroke-width="0.7"/>
+<rect x="199.00" y="79.00" width="38.00" height="10.00" rx="2" fill="#EDF2F9" stroke="#6FA0DC" stroke-width="0.7"/>
+<rect x="199.00" y="94.00" width="38.00" height="10.00" rx="2" fill="#EDF2F9" stroke="#6FA0DC" stroke-width="0.7"/>
+<text x="218.00" y="132.00" font-family="Liberation Serif" font-size="8" font-weight="normal" text-anchor="middle" fill="#1F1F1F">Model</text>
+<text x="218.00" y="142.00" font-family="Liberation Serif" font-size="8" font-weight="normal" text-anchor="middle" fill="#1F1F1F">storming,</text>
+<text x="218.00" y="152.00" font-family="Liberation Serif" font-size="8" font-weight="normal" text-anchor="middle" fill="#1F1F1F">code + tests</text>
+<rect x="243.00" y="36.00" width="46.00" height="22.00" rx="3" fill="#2F5496" stroke="#2F5496" stroke-width="0.5"/>
+<text x="266.00" y="45.50" font-family="Liberation Serif" font-size="8" font-weight="bold" text-anchor="middle" fill="#FFFFFF">Review</text>
+<text x="266.00" y="54.50" font-family="Liberation Serif" font-size="8" font-weight="bold" text-anchor="middle" fill="#FFFFFF">WIP 2</text>
+<polygon points="291.5,47 288.5,44.5 288.5,49.5" fill="#555555"/>
+<rect x="247.00" y="64.00" width="38.00" height="10.00" rx="2" fill="#EDF2F9" stroke="#6FA0DC" stroke-width="0.7"/>
+<rect x="247.00" y="79.00" width="38.00" height="10.00" rx="2" fill="#EDF2F9" stroke="#6FA0DC" stroke-width="0.7"/>
+<text x="266.00" y="132.00" font-family="Liberation Serif" font-size="8" font-weight="normal" text-anchor="middle" fill="#1F1F1F">Pull request,</text>
+<text x="266.00" y="142.00" font-family="Liberation Serif" font-size="8" font-weight="normal" text-anchor="middle" fill="#1F1F1F">CI, peer</text>
+<text x="266.00" y="152.00" font-family="Liberation Serif" font-size="8" font-weight="normal" text-anchor="middle" fill="#1F1F1F">review</text>
+<rect x="291.00" y="36.00" width="46.00" height="22.00" rx="3" fill="#2F5496" stroke="#2F5496" stroke-width="0.5"/>
+<text x="314.00" y="50.00" font-family="Liberation Serif" font-size="8" font-weight="bold" text-anchor="middle" fill="#FFFFFF">Done</text>
+<polygon points="339.5,47 336.5,44.5 336.5,49.5" fill="#555555"/>
+<rect x="295.00" y="64.00" width="38.00" height="10.00" rx="2" fill="#EDF2F9" stroke="#6FA0DC" stroke-width="0.7"/>
+<rect x="295.00" y="79.00" width="38.00" height="10.00" rx="2" fill="#EDF2F9" stroke="#6FA0DC" stroke-width="0.7"/>
+<text x="314.00" y="132.00" font-family="Liberation Serif" font-size="8" font-weight="normal" text-anchor="middle" fill="#1F1F1F">Merged into</text>
+<text x="314.00" y="142.00" font-family="Liberation Serif" font-size="8" font-weight="normal" text-anchor="middle" fill="#1F1F1F">develop</text>
+<rect x="339.00" y="36.00" width="46.00" height="22.00" rx="3" fill="#2F5496" stroke="#2F5496" stroke-width="0.5"/>
+<text x="362.00" y="50.00" font-family="Liberation Serif" font-size="8" font-weight="bold" text-anchor="middle" fill="#FFFFFF">Released</text>
+<rect x="343.00" y="64.00" width="38.00" height="10.00" rx="2" fill="#EDF2F9" stroke="#6FA0DC" stroke-width="0.7"/>
+<text x="362.00" y="132.00" font-family="Liberation Serif" font-size="8" font-weight="normal" text-anchor="middle" fill="#1F1F1F">Tagged on</text>
+<text x="362.00" y="142.00" font-family="Liberation Serif" font-size="8" font-weight="normal" text-anchor="middle" fill="#1F1F1F">main every</text>
+<text x="362.00" y="152.00" font-family="Liberation Serif" font-size="8" font-weight="normal" text-anchor="middle" fill="#1F1F1F">2 weeks</text>
+<line x1="393" y1="104.0" x2="399" y2="104.0" stroke="#555555" stroke-width="1"/>
+<polygon points="403,104.0 398,101.5 398,106.5" fill="#555555"/>
+<rect x="404.00" y="67.00" width="49.00" height="88.00" rx="5" fill="#FCE9DB" stroke="#E07B28" stroke-width="1.2"/>
+<text x="428.50" y="87.00" font-family="Liberation Serif" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#1F1F1F">Release</text>
+<text x="428.50" y="106.00" font-family="Liberation Serif" font-size="8" font-weight="normal" text-anchor="middle" fill="#1F1F1F">28 Dec 2026</text>
+<text x="428.50" y="117.00" font-family="Liberation Serif" font-size="8" font-weight="normal" text-anchor="middle" fill="#1F1F1F">to</text>
+<text x="428.50" y="128.00" font-family="Liberation Serif" font-size="8" font-weight="normal" text-anchor="middle" fill="#1F1F1F">10 Jan 2027</text>
+<text x="226.75" y="189.00" font-family="Liberation Serif" font-size="8" font-weight="normal" text-anchor="middle" fill="#404040">Items are pulled in priority order (Must, Should, Could) when the WIP limit allows;</text>
+<text x="226.75" y="199.50" font-family="Liberation Serif" font-size="8" font-weight="normal" text-anchor="middle" fill="#404040">four two-week Increments, 2 Nov to 27 Dec 2026</text>
+<text x="226.75" y="210.00" font-family="Liberation Serif" font-size="8" font-weight="normal" text-anchor="middle" fill="#404040">Agile Modeling: diagrams are drawn when an item is pulled (sequence, activity,</text>
+<text x="226.75" y="220.50" font-family="Liberation Serif" font-size="8" font-weight="normal" text-anchor="middle" fill="#404040">class / ERD, UI)</text>
+<rect x="70.00" y="232.00" width="313.50" height="17.00" rx="4" fill="#FCE9DB" stroke="#E07B28" stroke-width="1"/>
+<text x="226.75" y="243.60" font-family="Liberation Serif" font-size="8" font-weight="normal" text-anchor="middle" fill="#1F1F1F">Every two weeks: review with the supervisor, release tag, workflow review</text></svg>

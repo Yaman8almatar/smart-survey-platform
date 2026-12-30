@@ -1,0 +1,58 @@
+@startuml
+!include head.iuml
+|Admin|
+|Website|
+|#EEF1F5|Server|
+|Admin|
+start
+:Open the review queue
+(oldest first), then
+a survey;
+|Server|
+if () then ([no longer\npending])
+  |Website|
+  :Show the queue
+  with the message;
+  stop
+else ([pending])
+  |Website|
+  :Show the survey, its
+  targeting, banded reach
+  and questions;
+endif
+|Admin|
+if () then ([reject])
+  repeat
+    :Write a reason;
+    |Website|
+  backward :Show "Write a
+  reason for the
+  provider." ...;
+  |Server|
+  repeat while () is ([empty or over\n1,000 characters]) not ([valid])
+else ([approve])
+endif
+|Server|
+:Lock the
+survey row;
+if () then ([rejected])
+  :Set DRAFT
+  with the
+  reason;
+else ([approved])
+  if () then ([closing date\nnot passed])
+    :Store the
+    reach, set
+    PUBLISHED;
+  else ([else])
+    :Refuse with
+    the message;
+  endif
+endif
+|Website|
+:Show the queue with the
+outcome: "Survey returned to
+the provider.", "Survey approved
+and published." or the refusal;
+stop
+@enduml

@@ -1,0 +1,45 @@
+@startuml
+!include head.iuml
+!pragma teoz true
+mainframe **sd** UC-01 Confirm the email address (1 of 3)
+actor Respondent as R
+participant ":Browser" as B $CLIENT
+participant "users.views" as UV $VIEW
+participant ":AccountEmail\nService" as AES $SERVICE
+activate R
+R -> B : Open the emailed link
+activate B
+B -> UV : GET /users/confirm-email/\n{uidb64}/{token}/
+activate UV
+UV -> AES : confirm_email(\nuidb64, token)
+activate AES
+ref over AES : UC-01 Mark the email\nconfirmed (2 of 3)
+alt link valid
+  UV --> B : 302 /users/login/
+  B --> R : "Email confirmed.\nYou can now log in."
+else used, expired or changed
+  AES --> UV : ValidationError
+  deactivate AES
+  UV --> B : 302 /users/confirm-\nemail/resend/
+  deactivate UV
+  B --> R : "This link is not valid\nor has expired."
+  opt ask for a new link
+    R -> B : Enter the email
+    B -> UV : POST /users/confirm-\nemail/resend/ {email}
+    activate UV
+    UV -> UV : EmailRequestForm\n.is_valid()
+    activate UV
+    deactivate UV
+    UV -> AES : resend_confirmation(\nemail, base_url)
+    activate AES
+    ref over AES : UC-01 Send a new\nconfirmation link (3 of 3)
+    deactivate AES
+    UV --> B : 302 /users/login/
+    deactivate UV
+    B --> R : "If an unconfirmed account\nuses this email, we sent\na new link."
+  end
+end
+deactivate B
+deactivate R
+$legend()
+@enduml

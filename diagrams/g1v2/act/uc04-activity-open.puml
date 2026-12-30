@@ -1,0 +1,54 @@
+@startuml
+!include head.iuml
+|Respondent|
+|App|
+|#EEF1F5|Server|
+|Respondent|
+start
+:Open a survey on the
+Surveys or Notifications
+tab;
+|App|
+:Ask for the survey
+and the draft;
+|Server|
+if () then ([may not answer])
+  |App|
+  :Show why: paused, closed,
+  not open yet, answered
+  or another group;
+  stop
+else ([may answer])
+  |Server|
+  :Return the questions
+  (own order when
+  shuffled) and the draft;
+endif
+|App|
+if () then ([draft with\nanswers])
+  :Show "Your draft" with
+  Continue and Start over;
+  |Respondent|
+  if () then ([Start over])
+    :Confirm "Start over?";
+  else ([Continue])
+  endif
+else ([no draft\nwith answers])
+  |App|
+  :Show the start screen
+  (rules, privacy notice)
+  until Start survey;
+endif
+|App|
+if () then ([Start over, or no\ndraft on the server])
+  |Server|
+  :Delete the old draft,
+  if any, and save an
+  empty start mark;
+else ([else])
+endif
+|App|
+:Show the first
+unanswered question;
+stop
+@enduml

@@ -4,6 +4,7 @@ import '../../core/api/api_exception.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/state_message.dart';
+import '../home/home_shell.dart';
 import '../profile/profile_hero.dart';
 
 const List<String> _months = [
@@ -76,9 +77,11 @@ SurveyBlock? surveyBlockFor(ApiException error, {required bool sending}) {
   };
 }
 
-/// Returns to the survey list at the bottom of the navigator.
+/// Returns to the survey list at the bottom of the navigator; in the home
+/// shell, its Surveys tab.
 void backToSurveys(BuildContext context) {
   Navigator.of(context).popUntil((route) => route.isFirst);
+  surveysTabRequests.value++;
 }
 
 /// A full-screen message within the content width.

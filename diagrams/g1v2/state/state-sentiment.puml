@@ -1,0 +1,25 @@
+@startuml
+!include head.iuml
+[*] --> PENDING
+PENDING --> RUNNING : claim_batch [due]\n/ attempts + 1, locked_at = now
+state RUNNING : do / detect the language,\nanalyze_sentiment(text)
+RUNNING --> COMPLETED : [label returned]\n/ label, score, language, model
+RUNNING --> SKIPPED : [no letter]\n/ error_code = no_text
+RUNNING --> PENDING : [unavailable, attempts < 3]\n/ retry after 30 s, then 120 s
+RUNNING --> FAILED : [unavailable at attempt 3, or\nconfig, payment_required,\nbad_output] / error_code
+RUNNING --> RUNNING : claim_batch [locked over\n5 min, attempts < 3]\n/ attempts + 1
+RUNNING --> FAILED : claim_batch [locked over\n5 min, attempts = 3]\n/ error_code = unavailable
+FAILED --> PENDING : retry_failed\n/ attempts = 0, due now
+state COMPLETED #D6DCE4
+state SKIPPED #D6DCE4
+note right of PENDING
+  Created at submit
+  (queue_open_text_answers),
+  one per open answer with text.
+end note
+legend bottom left
+  Shaded: no further status change.
+  Transitions without a trigger fire
+  when the do activity completes.
+endlegend
+@enduml

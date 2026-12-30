@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="454pt" height="610pt" viewBox="0 0 454 610" font-family="Liberation Sans">
+<rect width="454" height="610" fill="white"/>
+<polyline points="82.0,30.0 82.0,84.0" fill="none" stroke="#2F3B4C" stroke-width="0.8"/>
+<polyline points="120.0,30.0 120.0,84.0" fill="none" stroke="#2F3B4C" stroke-width="0.8"/>
+<polyline points="207.0,104.0 262.0,104.0" fill="none" stroke="#2F3B4C" stroke-width="0.8"/>
+<polygon points="196.0,104.0 201.5,107.6 207.0,104.0 201.5,100.4" fill="#2F3B4C" stroke="#2F3B4C" stroke-width="0.75"/>
+<polyline points="207.0,287.8 262.0,287.8" fill="none" stroke="#2F3B4C" stroke-width="0.8"/>
+<polygon points="196.0,287.8 201.5,291.4 207.0,287.8 201.5,284.2" fill="#2F3B4C" stroke="#2F3B4C" stroke-width="0.75"/>
+<polyline points="320.0,416.7 320.0,457.7" fill="none" stroke="#2F3B4C" stroke-width="0.8"/>
+<polygon points="320.0,405.7 316.4,411.2 320.0,416.7 323.6,411.2" fill="#2F3B4C" stroke="#2F3B4C" stroke-width="0.75"/>
+<polyline points="390.0,405.7 390.0,457.7" fill="none" stroke="#2F3B4C" stroke-width="0.8"/>
+<rect x="66.0" y="8.0" width="70.0" height="22.0" fill="#FFFFFF" stroke="#8A94A6" stroke-width="0.9"/>
+<rect x="66.0" y="8.0" width="70.0" height="22.0" fill="#FFFFFF" stroke="#8A94A6" stroke-width="0.9"/>
+<text x="101.0" y="22.5" font-size="10" text-anchor="middle" fill="#111">User</text>
+<rect x="6.0" y="84.0" width="190.0" height="399.3" fill="#FFFFFF" stroke="#2F3B4C" stroke-width="0.9"/>
+<rect x="6.0" y="84.0" width="190.0" height="19.0" fill="#E2EFDA" stroke="#2F3B4C" stroke-width="0.9"/>
+<text x="101.0" y="99.2" font-size="10" text-anchor="middle" fill="#111" font-weight="bold">Survey</text>
+<line x1="6.0" y1="103.0" x2="196.0" y2="103.0" stroke="#2F3B4C" stroke-width="0.7"/>
+<text x="11.0" y="115.0" font-size="9" fill="#111">+survey_id : int {id}</text>
+<text x="11.0" y="126.9" font-size="9" fill="#111">+title : str</text>
+<text x="11.0" y="138.8" font-size="9" fill="#111">+description : str</text>
+<text x="11.0" y="150.6" font-size="9" fill="#111">+status : SurveyStatus</text>
+<text x="11.0" y="162.5" font-size="9" fill="#111">+created_at : datetime</text>
+<text x="11.0" y="174.4" font-size="9" fill="#111">+submitted_at : datetime [0..1]</text>
+<text x="11.0" y="186.3" font-size="9" fill="#111">+reviewed_at : datetime [0..1]</text>
+<text x="11.0" y="198.2" font-size="9" fill="#111">+rejection_reason : str</text>
+<text x="11.0" y="210.0" font-size="9" fill="#111">+published_at : datetime [0..1]</text>
+<text x="11.0" y="221.9" font-size="9" fill="#111">+closed_at : datetime [0..1]</text>
+<text x="11.0" y="233.8" font-size="9" fill="#111">+opens_on : date [0..1]</text>
+<text x="11.0" y="245.7" font-size="9" fill="#111">+closes_on : date [0..1]</text>
+<text x="11.0" y="257.6" font-size="9" fill="#111">+target_responses : int [0..1]</text>
+<text x="11.0" y="269.4" font-size="9" fill="#111">+reach_at_publish : int [0..1]</text>
+<text x="11.0" y="281.3" font-size="9" fill="#111">+shuffle_questions : bool</text>
+<text x="11.0" y="293.2" font-size="9" fill="#111">+shuffle_options : bool</text>
+<text x="11.0" y="305.1" font-size="9" fill="#111">+invite_token : str [0..1] {unique}</text>
+<line x1="6.0" y1="311.0" x2="196.0" y2="311.0" stroke="#2F3B4C" stroke-width="0.7"/>
+<text x="11.0" y="323.0" font-size="9" fill="#111">+clean()</text>
+<text x="11.0" y="334.8" font-size="9" fill="#111">+submit_for_review()</text>
+<text x="11.0" y="346.7" font-size="9" fill="#111">+approve(admin_user : User)</text>
+<text x="11.0" y="358.6" font-size="9" fill="#111">+reject(admin_user : User, reason : str)</text>
+<text x="11.0" y="370.5" font-size="9" fill="#111">+publish()</text>
+<text x="11.0" y="382.4" font-size="9" fill="#111">+pause()</text>
+<text x="11.0" y="394.2" font-size="9" fill="#111">+resume()</text>
+<text x="11.0" y="406.1" font-size="9" fill="#111">+close()</text>
+<text x="11.0" y="418.0" font-size="9" fill="#111">+is_pending_review() : bool</text>
+<text x="11.0" y="429.9" font-size="9" fill="#111">+is_open_on(day : date) : bool</text>
+<text x="11.0" y="441.8" font-size="9" fill="#111">+has_passed_closing(day : date) : bool</text>
+<text x="11.0" y="453.6" font-size="9" fill="#111">+can_edit() : bool</text>
+<text x="11.0" y="465.5" font-size="9" fill="#111">+can_delete() : bool</text>
+<text x="11.0" y="477.4" font-size="9" fill="#111">+can_accept_responses() : bool</text>
+<rect x="262.0" y="84.0" width="186.0" height="149.8" fill="#FFFFFF" stroke="#2F3B4C" stroke-width="0.9"/>
+<rect x="262.0" y="84.0" width="186.0" height="19.0" fill="#E2EFDA" stroke="#2F3B4C" stroke-width="0.9"/>
+<text x="355.0" y="99.2" font-size="10" text-anchor="middle" fill="#111" font-weight="bold">TargetingCriteria</text>
+<line x1="262.0" y1="103.0" x2="448.0" y2="103.0" stroke="#2F3B4C" stroke-width="0.7"/>
+<text x="267.0" y="115.0" font-size="9" fill="#111">+criteria_id : int {id}</text>
+<text x="267.0" y="126.9" font-size="9" fill="#111">+gender : Gender [0..1]</text>
+<text x="267.0" y="138.8" font-size="9" fill="#111">+age_min : int [0..1]</text>
+<text x="267.0" y="150.6" font-size="9" fill="#111">+age_max : int [0..1]</text>
+<text x="267.0" y="162.5" font-size="9" fill="#111">+regions : Governorate [0..*]</text>
+<text x="267.0" y="174.4" font-size="9" fill="#111">+education_levels : Education [0..*]</text>
+<text x="267.0" y="186.3" font-size="9" fill="#111">+occupations : Occupation [0..*]</text>
+<text x="267.0" y="198.2" font-size="9" fill="#111">+marital_statuses : MaritalStatus [0..*]</text>
+<text x="267.0" y="210.0" font-size="9" fill="#111">+interests : Interest [0..*]</text>
+<line x1="262.0" y1="215.9" x2="448.0" y2="215.9" stroke="#2F3B4C" stroke-width="0.7"/>
+<text x="267.0" y="227.9" font-size="9" fill="#111">+is_open_to_all() : bool</text>
+<rect x="262.0" y="267.8" width="186.0" height="137.9" fill="#FFFFFF" stroke="#2F3B4C" stroke-width="0.9"/>
+<rect x="262.0" y="267.8" width="186.0" height="19.0" fill="#E2EFDA" stroke="#2F3B4C" stroke-width="0.9"/>
+<text x="355.0" y="283.0" font-size="10" text-anchor="middle" fill="#111" font-weight="bold">Question</text>
+<line x1="262.0" y1="286.8" x2="448.0" y2="286.8" stroke="#2F3B4C" stroke-width="0.7"/>
+<text x="267.0" y="298.8" font-size="9" fill="#111">+question_id : int {id}</text>
+<text x="267.0" y="310.7" font-size="9" fill="#111">+question_text : str</text>
+<text x="267.0" y="322.6" font-size="9" fill="#111">+question_type : QuestionType</text>
+<text x="267.0" y="334.4" font-size="9" fill="#111">+is_required : bool</text>
+<text x="267.0" y="346.3" font-size="9" fill="#111">+order_index : int</text>
+<text x="267.0" y="358.2" font-size="9" fill="#111">+is_attention_check : bool</text>
+<text x="267.0" y="370.1" font-size="9" fill="#111">+expected_rating : int [0..1]</text>
+<line x1="262.0" y1="376.0" x2="448.0" y2="376.0" stroke="#2F3B4C" stroke-width="0.7"/>
+<text x="267.0" y="388.0" font-size="9" fill="#111">+is_choice_based() : bool</text>
+<text x="267.0" y="399.8" font-size="9" fill="#111">+is_open_text() : bool</text>
+<rect x="290.0" y="457.7" width="130.0" height="60.6" fill="#FFFFFF" stroke="#2F3B4C" stroke-width="0.9"/>
+<rect x="290.0" y="457.7" width="130.0" height="19.0" fill="#E2EFDA" stroke="#2F3B4C" stroke-width="0.9"/>
+<text x="355.0" y="472.9" font-size="10" text-anchor="middle" fill="#111" font-weight="bold">QuestionOption</text>
+<line x1="290.0" y1="476.7" x2="420.0" y2="476.7" stroke="#2F3B4C" stroke-width="0.7"/>
+<text x="295.0" y="488.7" font-size="9" fill="#111">+option_id : int {id}</text>
+<text x="295.0" y="500.6" font-size="9" fill="#111">+option_text : str</text>
+<text x="295.0" y="512.5" font-size="9" fill="#111">+order_index : int</text>
+<rect x="6.0" y="507.3" width="104.0" height="94.8" fill="#FFFFFF" stroke="#2F3B4C" stroke-width="0.9"/>
+<rect x="6.0" y="507.3" width="104.0" height="29.4" fill="#EEF1F5" stroke="#2F3B4C" stroke-width="0.9"/>
+<text x="58.0" y="520.2" font-size="8" text-anchor="middle" fill="#111">«enumeration»</text>
+<text x="58.0" y="532.9" font-size="10" text-anchor="middle" fill="#111" font-weight="bold">SurveyStatus</text>
+<line x1="6.0" y1="536.7" x2="110.0" y2="536.7" stroke="#2F3B4C" stroke-width="0.7"/>
+<text x="11.0" y="548.7" font-size="9" fill="#111">DRAFT</text>
+<text x="11.0" y="560.6" font-size="9" fill="#111">PENDING_REVIEW</text>
+<text x="11.0" y="572.4" font-size="9" fill="#111">PUBLISHED</text>
+<text x="11.0" y="584.3" font-size="9" fill="#111">PAUSED</text>
+<text x="11.0" y="596.2" font-size="9" fill="#111">CLOSED</text>
+<rect x="122.0" y="507.3" width="104.0" height="82.9" fill="#FFFFFF" stroke="#2F3B4C" stroke-width="0.9"/>
+<rect x="122.0" y="507.3" width="104.0" height="29.4" fill="#EEF1F5" stroke="#2F3B4C" stroke-width="0.9"/>
+<text x="174.0" y="520.2" font-size="8" text-anchor="middle" fill="#111">«enumeration»</text>
+<text x="174.0" y="532.9" font-size="10" text-anchor="middle" fill="#111" font-weight="bold">QuestionType</text>
+<line x1="122.0" y1="536.7" x2="226.0" y2="536.7" stroke="#2F3B4C" stroke-width="0.7"/>
+<text x="127.0" y="548.7" font-size="9" fill="#111">MULTIPLE_CHOICE</text>
+<text x="127.0" y="560.6" font-size="9" fill="#111">RATING_SCALE</text>
+<text x="127.0" y="572.4" font-size="9" fill="#111">OPEN_TEXT</text>
+<text x="127.0" y="584.3" font-size="9" fill="#111">MULTI_SELECT</text>
+<rect x="262.0" y="14.0" width="10.0" height="8.0" fill="#E2EFDA" stroke="#2F3B4C" stroke-width="0.7"/>
+<text x="79.0" y="40.0" font-size="9" text-anchor="end" fill="#111">1</text>
+<text x="79.0" y="81.0" font-size="9" text-anchor="end" fill="#111">0..*</text>
+<text x="78.0" y="60.0" font-size="9" text-anchor="end" fill="#111">creates ▾</text>
+<text x="123.0" y="40.0" font-size="9" text-anchor="start" fill="#111">0..1</text>
+<text x="123.0" y="81.0" font-size="9" text-anchor="start" fill="#111">0..*</text>
+<text x="124.0" y="60.0" font-size="9" text-anchor="start" fill="#111">reviews ▾</text>
+<text x="199.0" y="98.0" font-size="9" text-anchor="start" fill="#111">1</text>
+<text x="259.0" y="101.0" font-size="9" text-anchor="end" fill="#111">0..1</text>
+<text x="229.0" y="116.0" font-size="9" text-anchor="middle" fill="#111">◂ targets</text>
+<text x="199.0" y="281.8" font-size="9" text-anchor="start" fill="#111">1</text>
+<text x="259.0" y="284.8" font-size="9" text-anchor="end" fill="#111">0..*</text>
+<text x="229.0" y="299.8" font-size="9" text-anchor="middle" fill="#111">contains ▸</text>
+<text x="314.0" y="415.7" font-size="9" text-anchor="end" fill="#111">1</text>
+<text x="317.0" y="454.7" font-size="9" text-anchor="end" fill="#111">0..*</text>
+<text x="316.0" y="433.7" font-size="9" text-anchor="end" fill="#111">offers ▾</text>
+<text x="393.0" y="415.7" font-size="9" text-anchor="start" fill="#111">0..*</text>
+<text x="393.0" y="454.7" font-size="9" text-anchor="start" fill="#111">0..1</text>
+<text x="394.0" y="433.7" font-size="9" text-anchor="start" fill="#111">expects ▾</text>
+<text x="276.0" y="21.5" font-size="9" text-anchor="start" fill="#111">Survey design</text>
+</svg>

@@ -1,0 +1,55 @@
+@startuml
+!include head.iuml
+|Respondent|
+|App|
+|#EEF1F5|Server|
+|Respondent|
+start
+:Open the invitation link
+(?invite=token);
+|App|
+:Keep the token on the device;
+if () then ([not logged in])
+  :Show log-in: "You were invited to
+  a survey. Log in or register to open it.";
+  |Respondent|
+  :Log in, or register
+  and confirm (UC-01);
+else ([logged in])
+endif
+|App|
+:Open the Surveys tab, send the token;
+|Server|
+if () then ([not valid])
+  |App|
+  :Forget the token and show
+  "This invitation link is not valid.";
+  stop
+else ([found])
+endif
+|App|
+if () then ([profile incomplete])
+  repeat
+    :Show the profile: "Complete your profile
+    to open the survey you were invited to.";
+    |Respondent|
+    :Fill in and save;
+    |Server|
+    :Save the profile, read the token again;
+  repeat while () is ([incomplete]) not ([complete])
+else ([complete])
+endif
+|Server|
+if () then ([may not answer])
+  |App|
+  :Forget the token, show why: paused,
+  closed, not open yet, answered
+  or another group;
+  stop
+else ([may answer])
+  |App|
+  :Forget the token, open the start
+  screen (UC-04 continues, 1 of 3);
+  stop
+endif
+@enduml

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../theme/app_theme.dart';
 import '../../theme/tokens.dart';
+import '../../widgets/haptics.dart';
 import '../../widgets/signal_ring.dart';
 import '../profile/profile_hero.dart';
 import 'survey_parts.dart';
@@ -34,16 +35,53 @@ class SurveySentScreen extends StatefulWidget {
   State<SurveySentScreen> createState() => _SurveySentScreenState();
 }
 
-class _SurveySentScreenState extends State<SurveySentScreen> {
+class _SurveySentScreenState extends State<SurveySentScreen>
+    with SingleTickerProviderStateMixin {
   /// Starts at 0 so the ring fills and pings once after the first frame.
   int _ring = 0;
+
+  /// M6: the ring fill, then the check mark and the success haptic as the
+  /// ring pings; it runs once.
+  late final AnimationController _moment = AnimationController(vsync: this)
+    ..addListener(_onMoment);
+
+  /// Where the fill ends and the check mark begins, as a share of [_moment].
+  static final double _checkStart =
+      SsMotion.emphasized.inMicroseconds /
+      (SsMotion.emphasized + SsMotion.standard).inMicroseconds;
+
+  late final Animation<double> _check = CurvedAnimation(
+    parent: _moment,
+    curve: Interval(_checkStart, 1, curve: SsMotion.emphasizedCurve),
+  );
+
+  bool _hapticDone = false;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) setState(() => _ring = 100);
+      if (!mounted) return;
+      setState(() => _ring = 100);
+      _moment
+        ..duration = SsMotion.of(
+          context,
+          SsMotion.emphasized + SsMotion.standard,
+        )
+        ..forward();
     });
+  }
+
+  void _onMoment() {
+    if (_hapticDone || _moment.value < _checkStart) return;
+    _hapticDone = true;
+    successHaptic();
+  }
+
+  @override
+  void dispose() {
+    _moment.dispose();
+    super.dispose();
   }
 
   @override
@@ -77,11 +115,26 @@ class _SurveySentScreenState extends State<SurveySentScreen> {
                 decorCenterY: SsSpace.s4 + SsLayout.ringSize / 2,
                 child: Column(
                   children: [
-                    SignalRing(
-                      value: _ring,
-                      size: SsLayout.ringSize,
-                      centerIcon: Icons.check,
-                      semanticLabel: 'Survey complete',
+                    Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        SignalRing(
+                          value: _ring,
+                          size: SsLayout.ringSize,
+                          centerLabel: '',
+                          semanticLabel: 'Survey complete',
+                        ),
+                        ExcludeSemantics(
+                          child: ScaleTransition(
+                            scale: _check,
+                            child: const Icon(
+                              Icons.check,
+                              size: SsLayout.ringSize / 2,
+                              color: SsColors.surfaceRaised,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: SsSpace.s4),
                     Text(

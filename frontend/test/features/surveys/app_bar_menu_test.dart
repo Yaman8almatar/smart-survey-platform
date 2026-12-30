@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
 import 'package:smart_survey_app/core/api/token_store.dart';
+import 'package:smart_survey_app/core/notification_seen_store.dart';
 import 'package:smart_survey_app/features/auth/auth_models.dart';
 import 'package:smart_survey_app/features/auth/login_screen.dart';
-import 'package:smart_survey_app/features/surveys/eligible_surveys_screen.dart';
+import 'package:smart_survey_app/features/home/home_shell.dart';
+import 'package:smart_survey_app/features/profile/profile_screen.dart';
 
 import '../../support/test_api.dart';
 
@@ -14,19 +17,30 @@ const AppUser sara = AppUser(
   role: 'RESPONDENT',
 );
 
-Future<TestApi> pumpList(WidgetTester tester) async {
+/// Empty survey list plus the profile endpoints.
+Future<http.Response> handler(http.Request request) async {
+  final path = request.url.path;
+  if (path.endsWith('profile/options/')) {
+    return jsonResponse(profileOptionsJson);
+  }
+  if (path.endsWith('me/profile/')) return jsonResponse(profileJson);
+  return jsonResponse([]);
+}
+
+Future<TestApi> pumpShell(WidgetTester tester) async {
   final test = TestApi(
-    (request) async => jsonResponse([]),
+    handler,
     tokens: MemoryTokenStore(access: 'a', refresh: 'r'),
   );
   await tester.pumpWidget(
     MaterialApp(
-      home: EligibleSurveysScreen(
+      home: HomeShell(
         authRepository: test.auth,
         surveysRepository: test.surveys,
         profileRepository: test.profile,
         answerRepository: test.answers,
         user: sara,
+        notificationSeenStore: MemoryNotificationSeenStore(),
       ),
     ),
   );
@@ -34,14 +48,14 @@ Future<TestApi> pumpList(WidgetTester tester) async {
   return test;
 }
 
-Future<void> openAccountMenu(WidgetTester tester) async {
-  await tester.tap(find.byTooltip('Account'));
+Future<void> openProfileTab(WidgetTester tester) async {
+  await tester.tap(find.byTooltip('Profile'));
   await tester.pumpAndSettle();
 }
 
 void main() {
   testWidgets('the app bar says Surveys, not the user name', (tester) async {
-    await pumpList(tester);
+    await pumpShell(tester);
 
     expect(
       find.descendant(of: find.byType(AppBar), matching: find.text('Surveys')),
@@ -50,39 +64,53 @@ void main() {
     expect(find.text('Sara'), findsNothing);
   });
 
-  testWidgets('the bar has the bell and one account button', (tester) async {
-    await pumpList(tester);
-
-    expect(find.byTooltip('Notifications'), findsOneWidget);
-    expect(find.byTooltip('Account'), findsOneWidget);
-    expect(find.byTooltip('Log out'), findsNothing);
-    expect(find.byTooltip('Your profile'), findsNothing);
-    expect(find.byTooltip('Answered surveys'), findsNothing);
-  });
-
-  testWidgets('the account menu lists profile, answered surveys and log out', (
+  testWidgets('the bar has four destinations and the app bar none of them', (
     tester,
   ) async {
-    await pumpList(tester);
-    await openAccountMenu(tester);
+    await pumpShell(tester);
 
-    final profile = tester.getTopLeft(find.text('Your profile')).dy;
-    final answered = tester.getTopLeft(find.text('Answered surveys')).dy;
-    final logout = tester.getTopLeft(find.text('Log out')).dy;
-    expect(profile, lessThan(answered));
-    expect(answered, lessThan(logout));
-    expect(find.byIcon(Icons.person_outline), findsOneWidget);
-    expect(find.byIcon(Icons.history), findsOneWidget);
-    expect(find.byIcon(Icons.logout), findsOneWidget);
-    expect(find.byType(PopupMenuDivider), findsOneWidget);
+    for (final label in ['Surveys', 'Answered', 'Notifications', 'Profile']) {
+      expect(
+        find.descendant(
+          of: find.byType(NavigationBar),
+          matching: find.byTooltip(label),
+        ),
+        findsOneWidget,
+      );
+    }
+    expect(
+      find.descendant(
+        of: find.byType(AppBar),
+        matching: find.byType(IconButton),
+      ),
+      findsNothing,
+    );
+    expect(find.byTooltip('Account'), findsNothing);
+    expect(find.byTooltip('Log out'), findsNothing);
+  });
+
+  testWidgets('the profile tab has Log out in its app bar', (tester) async {
+    await pumpShell(tester);
+    await openProfileTab(tester);
+
+    expect(find.byType(ProfileScreen), findsOneWidget);
+    final logout = find.descendant(
+      of: find.byType(AppBar),
+      matching: find.byTooltip('Log out'),
+    );
+    expect(logout, findsOneWidget);
+    expect(
+      find.descendant(of: logout, matching: find.byIcon(Icons.logout)),
+      findsOneWidget,
+    );
   });
 
   testWidgets('Log out asks first; Cancel keeps the user signed in', (
     tester,
   ) async {
-    final test = await pumpList(tester);
-    await openAccountMenu(tester);
-    await tester.tap(find.text('Log out'));
+    final test = await pumpShell(tester);
+    await openProfileTab(tester);
+    await tester.tap(find.byTooltip('Log out'));
     await tester.pumpAndSettle();
 
     expect(find.text('Log out?'), findsOneWidget);
@@ -96,14 +124,14 @@ void main() {
 
     expect(find.byType(AlertDialog), findsNothing);
     expect(find.byType(LoginScreen), findsNothing);
-    expect(find.byType(EligibleSurveysScreen), findsOneWidget);
+    expect(find.byType(HomeShell), findsOneWidget);
     expect(test.tokens.refresh, 'r');
   });
 
   testWidgets('confirming Log out returns to log-in', (tester) async {
-    final test = await pumpList(tester);
-    await openAccountMenu(tester);
-    await tester.tap(find.text('Log out'));
+    final test = await pumpShell(tester);
+    await openProfileTab(tester);
+    await tester.tap(find.byTooltip('Log out'));
     await tester.pumpAndSettle();
 
     await tester.tap(find.widgetWithText(TextButton, 'Log out'));

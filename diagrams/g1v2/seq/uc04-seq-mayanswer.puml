@@ -1,0 +1,61 @@
+@startuml
+!include head.iuml
+mainframe **sd** UC-04 May answer: ensure_can_answer()
+participant ":ResponseService" as RS $SERVICE
+participant ":TargetingService" as TS $SERVICE
+participant ":SurveyRepository" as SR $REPO
+participant ":ResponseRepository" as RR $REPO
+participant "Django ORM" as ORM $ORM
+database "PostgreSQL" as DB $DB
+[-> RS : ensure_can_answer()
+activate RS
+RS -> RS : _ensure_\nrespondent(user)
+activate RS
+deactivate RS
+break not a respondent
+  [<-- RS : UnauthorizedAction
+end
+RS -> SR : find_by_id(survey_id)
+activate SR
+SR -> ORM : filter().first()
+activate ORM
+ORM -> DB : SELECT\nsurveys
+activate DB
+deactivate DB
+deactivate ORM
+SR --> RS : survey or None
+deactivate SR
+break survey not found
+  [<-- RS : SurveyNotFound
+end
+RS -> RS : _ensure_open(\nsurvey)
+activate RS
+deactivate RS
+break not open today
+  [<-- RS : NotEditable
+end
+RS -> TS : match_respondent_\nto_survey(user,\nsurvey_id)
+activate TS
+ref over TS, DB : UC-03 Match a respondent to a survey\n(complete profile, criteria met)
+TS --> RS : matches
+deactivate TS
+break not eligible
+  [<-- RS : UnauthorizedAction
+end
+RS -> RR : has_response_\nfor_survey(survey_id,\nuser_id)
+activate RR
+RR -> ORM : filter(...).exists()
+activate ORM
+ORM -> DB : SELECT\nresponses
+activate DB
+deactivate DB
+deactivate ORM
+RR --> RS : answered
+deactivate RR
+break answered before
+  [<-- RS : DuplicateResponse
+end
+[<-- RS : survey
+deactivate RS
+$legend()
+@enduml

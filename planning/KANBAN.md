@@ -46,7 +46,7 @@ answers within 24 hours.
 - **Weekly replenishment (10 minutes, on a joint day):** move the next items from Backlog to Ready and check
   their acceptance criteria.
 - **Remote days:** each member writes a three-line check-in in the team chat: done, next, blocked.
-- **Every two weeks (end of an Increment):** review with the supervisors; release `develop` to `main` with a merge
+- **Every two weeks (end of an Increment):** review with the supervisor; release `develop` to `main` with a merge
   commit and a tag (`v1.2-increment1` .. `v1.5-increment4`); report the flow metrics; a short workflow review
   decides whether a policy or limit changes.
 
@@ -58,7 +58,7 @@ order.
 
 | Member | Process responsibility | Technical area |
 |---|---|---|
-| Yaman Almatar | Orders the backlog; contact with the supervisors; prepares the two-week review | Backend and architecture |
+| Yaman Almatar | Orders the backlog; contact with the supervisor; prepares the two-week review | Backend and architecture |
 | Yousef Alzoubi | Keeps the board and its limits current; reports the flow metrics | Flutter app and web pages |
 | Hasan Yahya | Owns the AI items (T-2 evaluation, FR-05) | AI and analysis |
 

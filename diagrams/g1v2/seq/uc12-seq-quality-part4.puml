@@ -1,0 +1,38 @@
+@startuml
+!include head.iuml
+!pragma teoz true
+mainframe **sd** UC-12 Open one response (4 of 4)
+actor "Service\nprovider" as P
+participant ":Browser" as B $CLIENT
+participant "analysis.\nresponse_views" as RV $VIEW
+participant ":Survey\nService" as SS $SERVICE
+participant ":ResponseReview\nService" as RS $SERVICE
+participant ":Quality\nService" as QS $SERVICE
+activate P
+P -> B : Open response {n}
+activate B
+B -> RV : GET /analysis/surveys/{id}/\nresponses/{n}/
+activate RV
+RV -> SS : get_provider_survey()
+activate SS
+deactivate SS
+RV -> RS : get_response(..., n)
+activate RS
+RS -> QS : evaluate_survey()
+activate QS
+ref over QS : UC-12 Evaluate the\nresponses (2 of 4)
+QS --> RS : evaluation
+deactivate QS
+ref over RS : UC-12 Read the rows and\nthe answers (3 of 4)
+break n outside 1..total
+  RS --> RV : ResponseNotFound
+  RV --> B : 302 /analysis/surveys/{id}/\nresponses/
+end
+RS --> RV : verdict, answers
+deactivate RS
+RV --> B : 200 response detail
+deactivate RV
+deactivate B
+deactivate P
+$legend()
+@enduml

@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="454pt" height="526pt" viewBox="0 0 454 526" font-family="Liberation Sans">
+<rect width="454" height="526" fill="white"/>
+<polyline points="36.0,128.0 36.0,50.2 150.0,50.2" fill="none" stroke="#2F3B4C" stroke-width="0.8"/>
+<polyline points="300.0,50.2 418.0,50.2 418.0,128.0" fill="none" stroke="#2F3B4C" stroke-width="0.8"/>
+<polyline points="66.0,139.0 135.0,139.0" fill="none" stroke="#2F3B4C" stroke-width="0.8"/>
+<polyline points="319.0,139.0 388.0,139.0" fill="none" stroke="#2F3B4C" stroke-width="0.8"/>
+<polyline points="227.0,324.3 227.0,359.3" fill="none" stroke="#2F3B4C" stroke-width="0.8"/>
+<polygon points="227.0,313.3 223.4,318.8 227.0,324.3 230.6,318.8" fill="#2F3B4C" stroke="#2F3B4C" stroke-width="0.75"/>
+<polyline points="76.0,400.3 135.0,400.3" fill="none" stroke="#2F3B4C" stroke-width="0.8"/>
+<polyline points="319.0,400.3 368.0,400.3" fill="none" stroke="#2F3B4C" stroke-width="0.8"/>
+<polyline points="319.0,447.3 408.0,447.3 408.0,411.3" fill="none" stroke="#2F3B4C" stroke-width="0.8"/>
+<polyline points="365.0,447.3 365.0,481.3" fill="none" stroke="#8A94A6" stroke-width="0.8" stroke-dasharray="4,3"/>
+<rect x="150.0" y="8.0" width="150.0" height="84.4" fill="#FFFFFF" stroke="#2F3B4C" stroke-width="0.9"/>
+<rect x="150.0" y="8.0" width="150.0" height="19.0" fill="#FFF2CC" stroke="#2F3B4C" stroke-width="0.9"/>
+<text x="225.0" y="23.2" font-size="10" text-anchor="middle" fill="#111" font-weight="bold">ResponseDraft</text>
+<line x1="150.0" y1="27.0" x2="300.0" y2="27.0" stroke="#2F3B4C" stroke-width="0.7"/>
+<text x="155.0" y="39.0" font-size="9" fill="#111">+draft_id : int {id}</text>
+<text x="155.0" y="50.9" font-size="9" fill="#111">+answers : JSON</text>
+<text x="155.0" y="62.8" font-size="9" fill="#111">+timings : JSON</text>
+<text x="155.0" y="74.6" font-size="9" fill="#111">+started_at : datetime</text>
+<text x="155.0" y="86.5" font-size="9" fill="#111">+updated_at : datetime</text>
+<rect x="6.0" y="128.0" width="60.0" height="22.0" fill="#FFFFFF" stroke="#8A94A6" stroke-width="0.9"/>
+<rect x="6.0" y="128.0" width="60.0" height="22.0" fill="#FFFFFF" stroke="#8A94A6" stroke-width="0.9"/>
+<text x="36.0" y="142.5" font-size="10" text-anchor="middle" fill="#111">User</text>
+<rect x="388.0" y="128.0" width="60.0" height="22.0" fill="#FFFFFF" stroke="#8A94A6" stroke-width="0.9"/>
+<rect x="388.0" y="128.0" width="60.0" height="22.0" fill="#FFFFFF" stroke="#8A94A6" stroke-width="0.9"/>
+<text x="418.0" y="142.5" font-size="10" text-anchor="middle" fill="#111">Survey</text>
+<rect x="135.0" y="116.0" width="184.0" height="197.3" fill="#FFFFFF" stroke="#2F3B4C" stroke-width="0.9"/>
+<rect x="135.0" y="116.0" width="184.0" height="19.0" fill="#FFF2CC" stroke="#2F3B4C" stroke-width="0.9"/>
+<text x="227.0" y="131.2" font-size="10" text-anchor="middle" fill="#111" font-weight="bold">Response</text>
+<line x1="135.0" y1="135.0" x2="319.0" y2="135.0" stroke="#2F3B4C" stroke-width="0.7"/>
+<text x="140.0" y="147.0" font-size="9" fill="#111">+response_id : int {id}</text>
+<text x="140.0" y="158.9" font-size="9" fill="#111">+started_at : datetime [0..1]</text>
+<text x="140.0" y="170.8" font-size="9" fill="#111">+submitted_at : datetime</text>
+<text x="140.0" y="182.6" font-size="9" fill="#111">+is_excluded : bool</text>
+<text x="140.0" y="194.5" font-size="9" fill="#111">+excluded_at : datetime [0..1]</text>
+<text x="140.0" y="206.4" font-size="9" fill="#111">+snap_age : int [0..1]</text>
+<text x="140.0" y="218.3" font-size="9" fill="#111">+snap_gender : str</text>
+<text x="140.0" y="230.2" font-size="9" fill="#111">+snap_region : str</text>
+<text x="140.0" y="242.0" font-size="9" fill="#111">+snap_education : str</text>
+<text x="140.0" y="253.9" font-size="9" fill="#111">+snap_occupation : str</text>
+<text x="140.0" y="265.8" font-size="9" fill="#111">+snap_marital_status : str</text>
+<text x="140.0" y="277.7" font-size="9" fill="#111">+snap_interests : str [0..*]</text>
+<line x1="135.0" y1="283.6" x2="319.0" y2="283.6" stroke="#2F3B4C" stroke-width="0.7"/>
+<text x="140.0" y="295.6" font-size="9" fill="#111">+add_answer(answer : Answer) : Answer</text>
+<text x="140.0" y="307.4" font-size="9" fill="#111">+has_open_text_answers() : bool</text>
+<rect x="135.0" y="359.3" width="184.0" height="114.2" fill="#FFFFFF" stroke="#2F3B4C" stroke-width="0.9"/>
+<rect x="135.0" y="359.3" width="184.0" height="19.0" fill="#FFF2CC" stroke="#2F3B4C" stroke-width="0.9"/>
+<text x="227.0" y="374.5" font-size="10" text-anchor="middle" fill="#111" font-weight="bold">Answer</text>
+<line x1="135.0" y1="378.3" x2="319.0" y2="378.3" stroke="#2F3B4C" stroke-width="0.7"/>
+<text x="140.0" y="390.3" font-size="9" fill="#111">+answer_id : int {id}</text>
+<text x="140.0" y="402.2" font-size="9" fill="#111">+answer_value : str [0..1]</text>
+<text x="140.0" y="414.1" font-size="9" fill="#111">+rating_value : int [0..1]</text>
+<line x1="135.0" y1="420.0" x2="319.0" y2="420.0" stroke="#2F3B4C" stroke-width="0.7"/>
+<text x="140.0" y="432.0" font-size="9" fill="#111">+is_textual() : bool</text>
+<text x="140.0" y="443.8" font-size="9" fill="#111">+is_rating_based() : bool</text>
+<text x="140.0" y="455.7" font-size="9" fill="#111">+is_option_based() : bool</text>
+<text x="140.0" y="467.6" font-size="9" fill="#111">+requires_sentiment_analysis() : bool</text>
+<rect x="6.0" y="389.3" width="70.0" height="22.0" fill="#FFFFFF" stroke="#8A94A6" stroke-width="0.9"/>
+<rect x="6.0" y="389.3" width="70.0" height="22.0" fill="#FFFFFF" stroke="#8A94A6" stroke-width="0.9"/>
+<text x="41.0" y="403.8" font-size="10" text-anchor="middle" fill="#111">Question</text>
+<rect x="368.0" y="389.3" width="80.0" height="22.0" fill="#FFFFFF" stroke="#8A94A6" stroke-width="0.9"/>
+<rect x="368.0" y="389.3" width="80.0" height="22.0" fill="#FFFFFF" stroke="#8A94A6" stroke-width="0.9"/>
+<text x="408.0" y="403.8" font-size="10" text-anchor="middle" fill="#111">QuestionOption</text>
+<rect x="330.0" y="481.3" width="118.0" height="36.9" fill="#FFFFFF" stroke="#2F3B4C" stroke-width="0.9"/>
+<rect x="330.0" y="481.3" width="118.0" height="19.0" fill="#FFF2CC" stroke="#2F3B4C" stroke-width="0.9"/>
+<text x="389.0" y="496.5" font-size="10" text-anchor="middle" fill="#111" font-weight="bold">AnswerSelection</text>
+<line x1="330.0" y1="500.3" x2="448.0" y2="500.3" stroke="#2F3B4C" stroke-width="0.7"/>
+<text x="335.0" y="512.3" font-size="9" fill="#111">+selection_id : int {id}</text>
+<rect x="6.0" y="12.0" width="10.0" height="8.0" fill="#FFF2CC" stroke="#2F3B4C" stroke-width="0.7"/>
+<polygon points="6.0,481.3 154.8,481.3 160.8,487.3 160.8,514.7 6.0,514.7" fill="#FFFFFF" stroke="#8A94A6" stroke-width="0.8"/>
+<polyline points="154.8,481.3 154.8,487.3 160.8,487.3" fill="none" stroke="#8A94A6" stroke-width="0.8"/>
+<text x="11.0" y="495.3" font-size="9" fill="#111">snap_* attributes: the respondent's</text>
+<text x="11.0" y="507.0" font-size="9" fill="#111">profile as it was at submit (FR-04).</text>
+<text x="33.0" y="125.0" font-size="9" text-anchor="end" fill="#111">1</text>
+<text x="147.0" y="47.2" font-size="9" text-anchor="end" fill="#111">0..*</text>
+<text x="92.0" y="46.2" font-size="9" text-anchor="middle" fill="#111">saves ▸</text>
+<text x="303.0" y="47.2" font-size="9" text-anchor="start" fill="#111">0..*</text>
+<text x="421.0" y="125.0" font-size="9" text-anchor="start" fill="#111">1</text>
+<text x="356.0" y="46.2" font-size="9" text-anchor="middle" fill="#111">for ▸</text>
+<text x="69.0" y="136.0" font-size="9" text-anchor="start" fill="#111">1</text>
+<text x="132.0" y="136.0" font-size="9" text-anchor="end" fill="#111">0..*</text>
+<text x="100.0" y="151.0" font-size="9" text-anchor="middle" fill="#111">submits ▸</text>
+<text x="322.0" y="136.0" font-size="9" text-anchor="start" fill="#111">0..*</text>
+<text x="385.0" y="136.0" font-size="9" text-anchor="end" fill="#111">1</text>
+<text x="353.0" y="151.0" font-size="9" text-anchor="middle" fill="#111">◂ receives</text>
+<text x="221.0" y="323.3" font-size="9" text-anchor="end" fill="#111">1</text>
+<text x="224.0" y="356.3" font-size="9" text-anchor="end" fill="#111">0..*</text>
+<text x="231.0" y="339.3" font-size="9" text-anchor="start" fill="#111">contains ▾</text>
+<text x="79.0" y="397.3" font-size="9" text-anchor="start" fill="#111">1</text>
+<text x="132.0" y="397.3" font-size="9" text-anchor="end" fill="#111">0..*</text>
+<text x="105.0" y="412.3" font-size="9" text-anchor="middle" fill="#111">◂ answers</text>
+<text x="322.0" y="397.3" font-size="9" text-anchor="start" fill="#111">0..*</text>
+<text x="365.0" y="397.3" font-size="9" text-anchor="end" fill="#111">0..1</text>
+<text x="322.0" y="412.3" font-size="9" text-anchor="start" fill="#111">◂ chooses</text>
+<text x="322.0" y="457.3" font-size="9" text-anchor="start" fill="#111">0..*</text>
+<text x="411.0" y="421.3" font-size="9" text-anchor="start" fill="#111">0..*</text>
+<text x="350.0" y="443.3" font-size="9" text-anchor="middle" fill="#111">◂ ticks</text>
+<text x="20.0" y="19.5" font-size="9" text-anchor="start" fill="#111">Responses and answers</text>
+</svg>

@@ -1,9 +1,12 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/api/api_exception.dart';
 import '../../core/notification_seen_store.dart';
 import '../../theme/tokens.dart';
+import '../../widgets/card_skeleton.dart';
 import '../../widgets/refreshable_list.dart';
+import '../../widgets/state_cross_fade.dart';
 import '../../widgets/state_message.dart';
 import '../answer/answer_repository.dart';
 import '../answer/survey_start_screen.dart';
@@ -24,6 +27,8 @@ class NotificationsScreen extends StatefulWidget {
     required this.today,
     required this.onSessionExpired,
     this.initialSurveys,
+    this.onSeenSaved,
+    this.surveysRequests,
   });
 
   final SurveysRepository surveysRepository;
@@ -37,6 +42,13 @@ class NotificationsScreen extends StatefulWidget {
 
   /// The list the caller already loaded; null loads it here.
   final List<EligibleSurvey>? initialSurveys;
+
+  /// Called each time the seen set is saved; null tells no one.
+  final VoidCallback? onSeenSaved;
+
+  /// Counts requests to show the survey list; when it changed while a survey
+  /// was open, this screen does not reload. Null always reloads.
+  final ValueListenable<int>? surveysRequests;
 
   @override
   State<NotificationsScreen> createState() => _NotificationsScreenState();
@@ -105,10 +117,13 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       widget.userId,
       keepListedKeys(keys, surveys.map((survey) => survey.id)),
     );
+    if (mounted) widget.onSeenSaved?.call();
   }
 
-  /// An answered survey leaves the list, so it reloads on return.
+  /// An answered survey leaves the list, so it reloads on return, unless the
+  /// user went back to the survey list instead.
   Future<void> _openSurvey(EligibleSurvey survey) async {
+    final requests = widget.surveysRequests?.value;
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => SurveyStartScreen(
@@ -118,7 +133,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         ),
       ),
     );
-    if (mounted && (ModalRoute.of(context)?.isCurrent ?? false)) _retry();
+    if (mounted &&
+        widget.surveysRequests?.value == requests &&
+        (ModalRoute.of(context)?.isCurrent ?? false)) {
+      _retry();
+    }
   }
 
   @override
@@ -131,89 +150,99 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           constraints: const BoxConstraints(maxWidth: SsLayout.contentMaxWidth),
           child: FutureBuilder<(List<EligibleSurvey>, Set<String>)>(
             future: _data,
-            builder: (context, snapshot) {
-              if (snapshot.connectionState != ConnectionState.done) {
-                return const Center(child: CircularProgressIndicator());
-              }
-              if (snapshot.hasError) {
-                return RefreshableList(
-                  onRefresh: _refresh,
-                  children: [
-                    StateMessage(
-                      icon: Icons.cloud_off_outlined,
-                      title: 'Could not load surveys',
-                      body: loadErrorText(snapshot.error),
-                      action: FilledButton(
-                        onPressed: _retry,
-                        child: const Text('Try again'),
-                      ),
-                    ),
-                  ],
-                );
-              }
-              final (surveys, seenAtOpen) = snapshot.requireData;
-              final items = notificationsFor(surveys, dayOf(widget.today()));
-              WidgetsBinding.instance.addPostFrameCallback(
-                (_) => _markSeen(seenAtOpen, items, surveys),
-              );
-              if (items.isEmpty) {
-                return RefreshableList(
-                  onRefresh: _refresh,
-                  children: const [
-                    StateMessage(
-                      icon: Icons.notifications_none,
-                      title: "You're all caught up.",
-                      body:
-                          'New surveys that match your profile, and reminders '
-                          'before a survey closes, appear here.',
-                    ),
-                  ],
-                );
-              }
-              final closing = [
-                for (final item in items)
-                  if (item.kind == NotificationKind.closingSoon) item,
-              ];
-              final fresh = [
-                for (final item in items)
-                  if (item.kind == NotificationKind.newForYou) item,
-              ];
-              return RefreshableList(
-                onRefresh: _refresh,
-                children: [
-                  for (final (title, section) in [
-                    ('Closing soon', closing),
-                    ('New for you', fresh),
-                  ])
-                    if (section.isNotEmpty) ...[
-                      Padding(
-                        padding: const EdgeInsetsDirectional.only(
-                          top: SsSpace.s2,
-                          bottom: SsSpace.s2,
-                        ),
-                        child: Semantics(
-                          header: true,
-                          child: Text(
-                            title,
-                            style: Theme.of(context).textTheme.titleLarge,
-                          ),
-                        ),
-                      ),
-                      for (final item in section) ...[
-                        _NotificationTile(
-                          item: item,
-                          unseen: !seenAtOpen.contains(item.key),
-                          onTap: () => _openSurvey(item.survey),
-                        ),
-                        const SizedBox(height: SsSpace.s3),
-                      ],
-                    ],
-                ],
-              );
-            },
+            builder: (context, snapshot) =>
+                StateCrossFade(child: _body(context, snapshot)),
           ),
         ),
       ),
+    );
+  }
+
+  /// One keyed child per state, so [StateCrossFade] fades between them.
+  Widget _body(
+    BuildContext context,
+    AsyncSnapshot<(List<EligibleSurvey>, Set<String>)> snapshot,
+  ) {
+    if (snapshot.connectionState != ConnectionState.done) {
+      return const CardListSkeleton(key: Key('notifications-skeleton'));
+    }
+    if (snapshot.hasError) {
+      return RefreshableList(
+        key: const ValueKey('error'),
+        onRefresh: _refresh,
+        children: [
+          StateMessage(
+            icon: Icons.cloud_off_outlined,
+            title: 'Could not load surveys',
+            body: loadErrorText(snapshot.error),
+            action: FilledButton(
+              onPressed: _retry,
+              child: const Text('Try again'),
+            ),
+          ),
+        ],
+      );
+    }
+    final (surveys, seenAtOpen) = snapshot.requireData;
+    final items = notificationsFor(surveys, dayOf(widget.today()));
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _markSeen(seenAtOpen, items, surveys),
+    );
+    if (items.isEmpty) {
+      return RefreshableList(
+        key: const ValueKey('empty'),
+        onRefresh: _refresh,
+        children: const [
+          StateMessage(
+            icon: Icons.notifications_none,
+            title: "You're all caught up.",
+            body:
+                'New surveys that match your profile, and reminders '
+                'before a survey closes, appear here.',
+          ),
+        ],
+      );
+    }
+    final closing = [
+      for (final item in items)
+        if (item.kind == NotificationKind.closingSoon) item,
+    ];
+    final fresh = [
+      for (final item in items)
+        if (item.kind == NotificationKind.newForYou) item,
+    ];
+    return RefreshableList(
+      key: const ValueKey('content'),
+      onRefresh: _refresh,
+      children: [
+        for (final (title, section) in [
+          ('Closing soon', closing),
+          ('New for you', fresh),
+        ])
+          if (section.isNotEmpty) ...[
+            Padding(
+              padding: const EdgeInsetsDirectional.only(
+                top: SsSpace.s2,
+                bottom: SsSpace.s2,
+              ),
+              child: Semantics(
+                header: true,
+                child: Text(
+                  title,
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+              ),
+            ),
+            for (final item in section) ...[
+              _NotificationTile(
+                item: item,
+                unseen: !seenAtOpen.contains(item.key),
+                onTap: () => _openSurvey(item.survey),
+              ),
+              const SizedBox(height: SsSpace.s3),
+            ],
+          ],
+      ],
     );
   }
 }

@@ -1,0 +1,54 @@
+@startuml
+!include head.iuml
+|#EEF1F5|Server|
+start
+:Read every response's evidence and
+answered question types (part 2 asks);
+if () then ([20 or more with\ntrusted signals])
+  :Median time per
+  question (rule b);
+else ([else])
+  :No medians,
+  rule b not used;
+endif
+repeat
+  :Take the next response;
+  if () then ([no evidence])
+    :Before checks: no flag,
+    no score, stays included;
+  else ([evidence])
+    switch ()
+    case ([no attention\ncheck])
+      :Not checked;
+    case ([one failed])
+      :ATTENTION_FAILED;
+    case ([all passed])
+    endswitch
+    switch ()
+    case ([signals not\ntrusted])
+      :SIGNALS_MISSING,
+      SPEEDING not checked;
+    case ([rule a or b\nfires])
+      :SPEEDING ;
+    case ([neither\ncan run])
+      :Not checked;
+    case ([else])
+    endswitch
+    switch ()
+    case ([no device\nhash])
+      :Not checked;
+    case ([else])
+    case ([another respondent\nhas the hash])
+      :DUPLICATE_DEVICE;
+    endswitch
+    switch ()
+    case ([under 5\nratings])
+      :Not checked;
+    case ([5 or more,\nall the same])
+      :STRAIGHT_LINING;
+    case ([else])
+    endswitch
+  endif
+repeat while () is ([more responses]) not ([last])
+stop
+@enduml

@@ -1,0 +1,17 @@
+skinparam dpi 300
+skinparam defaultFontName "Liberation Sans"
+skinparam defaultFontSize 11
+skinparam shadowing false
+skinparam roundCorner 12
+skinparam ArrowColor #2F3B4C
+skinparam ActivityBorderColor #2F3B4C
+skinparam ActivityBackgroundColor #F4F6F9
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #2F3B4C
+skinparam SwimlaneBorderColor #8A94A6
+skinparam SwimlaneTitleFontStyle bold
+skinparam SwimlaneTitleFontSize 11
+skinparam ActivityStartColor #2F3B4C
+skinparam ActivityEndColor #2F3B4C
+skinparam NoteBackgroundColor #FFFFFF
+skinparam NoteBorderColor #8A94A6

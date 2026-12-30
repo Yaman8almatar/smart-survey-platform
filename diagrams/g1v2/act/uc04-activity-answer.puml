@@ -1,0 +1,47 @@
+@startuml
+!include head.iuml
+|Respondent|
+|App|
+|#EEF1F5|Server|
+|Respondent|
+start
+:Open the survey;
+|App|
+:Show the first
+unanswered question;
+repeat
+  repeat
+    |Respondent|
+    :Answer or skip
+    the question;
+    |App|
+  backward :Ask for an answer;
+  repeat while () is ([required and empty]) not ([else])
+  |Server|
+  :Save the draft:
+  answers, timings;
+  |App|
+repeat while () is ([more questions]) not ([last question])
+:Show the review;
+|Respondent|
+:Send;
+|Server|
+if () then ([refused])
+  |App|
+  :Show the reason;
+  stop
+else ([accepted])
+  |Server|
+  :Store the response, answers,
+  evidence and snapshot;
+  :Queue the open-text answers;
+  :Delete the draft;
+  if () then ([limit reached])
+    :Close the survey;
+  else ([else])
+  endif
+  |App|
+  :Show the sent screen;
+  stop
+endif
+@enduml

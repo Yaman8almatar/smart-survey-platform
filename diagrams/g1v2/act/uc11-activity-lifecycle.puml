@@ -1,0 +1,41 @@
+@startuml
+!include head.iuml
+|Provider|
+|Website|
+|#EEF1F5|Server|
+|Provider|
+start
+:Open My surveys;
+|Server|
+:Close every published or
+paused survey whose closing
+date has passed;
+|Website|
+:Show the list; the actions menu
+offers Pause (published), Resume
+(paused), Close (both);
+repeat
+  |Provider|
+  :Choose Pause, Resume
+  or Close on a survey;
+  |Server|
+  if () then ([allowed in the\nstate now])
+    :Set PAUSED, PUBLISHED
+    or CLOSED;
+  else ([page out of date])
+    :Refuse: "Only published
+    surveys can be paused." ...;
+  endif
+  |Website|
+  :Show the list
+  with the message;
+  |Server|
+repeat while () is ([not closed]) not ([closed])
+stop
+floating note right
+  A survey also closes when the response
+  that reaches its limit is stored (UC-04).
+  Respondents are refused while it is
+  paused: "This survey is paused."
+end note
+@enduml

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
+import 'haptics.dart';
 
 /// One choice of a question: a full-width row in a mutually exclusive group,
 /// or with [multiple] one tick box among many.
@@ -39,6 +40,14 @@ class AnswerOption extends StatelessWidget {
         width: selected ? SsLayout.selectedBorder : SsLayout.hairline,
       ),
     );
+    final tap = onTap;
+    // M5: a selection haptic answers the choice.
+    final VoidCallback? onChoose = tap == null
+        ? null
+        : () {
+            selectionHaptic();
+            tap();
+          };
 
     return Semantics(
       container: true,
@@ -46,7 +55,7 @@ class AnswerOption extends StatelessWidget {
       inMutuallyExclusiveGroup: !multiple,
       checked: selected,
       enabled: onTap != null,
-      onTap: onTap,
+      onTap: onChoose,
       child: ExcludeSemantics(
         child: Material(
           color: selected ? SsColors.brandTint : SsColors.surfaceRaised,
@@ -54,7 +63,7 @@ class AnswerOption extends StatelessWidget {
           animationDuration: duration,
           child: InkWell(
             customBorder: shape,
-            onTap: onTap,
+            onTap: onChoose,
             child: ConstrainedBox(
               constraints: const BoxConstraints(
                 minHeight: SsLayout.answerOptionHeight,

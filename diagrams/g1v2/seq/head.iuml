@@ -1,0 +1,44 @@
+skinparam dpi 300
+skinparam defaultFontName "Liberation Sans"
+skinparam defaultFontSize 11
+skinparam shadowing false
+skinparam roundCorner 0
+skinparam maxMessageSize 100
+skinparam ArrowColor #2F3B4C
+skinparam ArrowThickness 0.9
+skinparam SequenceLifeLineBorderColor #8A94A6
+skinparam SequenceLifeLineBackgroundColor #FFFFFF
+skinparam SequenceGroupBorderColor #2F3B4C
+skinparam SequenceGroupBorderThickness 1
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceGroupBodyBackgroundColor transparent
+skinparam SequenceReferenceBackgroundColor #FFFFFF
+skinparam SequenceReferenceBorderColor #2F3B4C
+skinparam ParticipantBorderColor #2F3B4C
+skinparam ParticipantFontStyle normal
+skinparam DatabaseBorderColor #2F3B4C
+skinparam ActorBorderColor #2F3B4C
+skinparam ActorBackgroundColor #FFFFFF
+skinparam NoteBackgroundColor #FFFFFF
+skinparam NoteBorderColor #8A94A6
+skinparam ParticipantPadding 4
+skinparam BoxPadding 4
+skinparam legend {
+  BackgroundColor #FFFFFF
+  BorderColor #8A94A6
+  FontSize 9
+}
+hide footbox
+autonumber
+!$CLIENT = "#DDEBF7"
+!$VIEW = "#E2EFDA"
+!$SERVICE = "#FFF2CC"
+!$REPO = "#FCE4D6"
+!$ORM = "#E4DFEC"
+!$DB = "#D6DCE4"
+!$EXT = "#FFFFFF"
+!procedure $legend()
+legend bottom left
+  Lifeline colours: <back:#DDEBF7> client </back> <back:#E2EFDA> presentation (views) </back> <back:#FFF2CC> business (services) </back> <back:#FCE4D6> data source (repositories) </back> <back:#E4DFEC> Django ORM </back> <back:#D6DCE4> database </back> external system: white
+endlegend
+!endprocedure

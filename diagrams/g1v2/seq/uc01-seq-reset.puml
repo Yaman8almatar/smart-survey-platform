@@ -1,0 +1,57 @@
+@startuml
+!include head.iuml
+!pragma teoz true
+mainframe **sd** UC-01 Recover the password (1 of 3)
+actor Respondent as U
+participant ":Browser" as B $CLIENT
+participant "users.views" as UV $VIEW
+participant ":AccountEmail\nService" as AES $SERVICE
+activate U
+U -> B : Forgot password
+activate B
+B -> UV : POST /users/password-\nreset/ {email}
+activate UV
+UV -> UV : EmailRequestForm\n.is_valid()
+activate UV
+deactivate UV
+UV -> AES : send_password_reset(\nemail, base_url)
+activate AES
+ref over AES : UC-01 Email the\nreset link (2 of 3)
+deactivate AES
+UV --> B : 302 /users/login/
+deactivate UV
+B --> U : Notice: link sent\nif the email is known
+U -> B : Open the link
+B -> UV : GET /users/password-\nreset/{uidb64}/{token}/
+activate UV
+UV -> AES : check_password_\nreset_link()
+activate AES
+break link not valid
+  AES --> UV : ValidationError
+  UV --> B : 302 /users/\npassword-reset/
+end
+deactivate AES
+UV --> B : 200 new\npassword form
+deactivate UV
+U -> B : Enter the new\npassword twice
+B -> UV : POST /users/password-\nreset/{uidb64}/{token}/
+activate UV
+UV -> UV : NewPasswordForm\n.is_valid()
+activate UV
+deactivate UV
+UV -> AES : reset_password(uidb64,\ntoken, password1,\npassword2)
+activate AES
+ref over AES : UC-01 Set the new\npassword (3 of 3)
+alt passwords differ or too weak
+  AES --> UV : ValidationError
+  UV --> B : 200 form\n+ error
+else password set
+  deactivate AES
+  UV --> B : 302 /users/login/
+  deactivate UV
+  B --> U : "Your password has\nbeen changed."
+end
+deactivate B
+deactivate U
+$legend()
+@enduml

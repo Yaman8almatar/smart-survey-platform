@@ -21,8 +21,8 @@ class BootstrapFormMixin:
 class ServiceProviderRegistrationForm(BootstrapFormMixin, forms.Form):
     name = forms.CharField(max_length=255)
     email = forms.EmailField()
-    password = forms.CharField(widget=forms.PasswordInput)
-    confirm_password = forms.CharField(widget=forms.PasswordInput)
+    password = forms.CharField(widget=forms.PasswordInput, strip=False)
+    confirm_password = forms.CharField(widget=forms.PasswordInput, strip=False)
 
     def clean(self):
         cleaned_data = super().clean()
@@ -44,8 +44,8 @@ class ServiceProviderRegistrationForm(BootstrapFormMixin, forms.Form):
 class RespondentRegistrationForm(BootstrapFormMixin, forms.Form):
     name = forms.CharField(max_length=255)
     email = forms.EmailField()
-    password = forms.CharField(widget=forms.PasswordInput)
-    confirm_password = forms.CharField(widget=forms.PasswordInput)
+    password = forms.CharField(widget=forms.PasswordInput, strip=False)
+    confirm_password = forms.CharField(widget=forms.PasswordInput, strip=False)
     age = forms.IntegerField(min_value=1, max_value=120, widget=forms.TextInput(attrs={"inputmode": "numeric", "pattern": "[0-9]*"}))
     gender = forms.ChoiceField(
         choices=[
@@ -80,7 +80,7 @@ class RespondentRegistrationForm(BootstrapFormMixin, forms.Form):
 
 class LoginForm(BootstrapFormMixin, forms.Form):
     email = forms.EmailField()
-    password = forms.CharField(widget=forms.PasswordInput)
+    password = forms.CharField(widget=forms.PasswordInput, strip=False)
 
 
 class EmailRequestForm(BootstrapFormMixin, forms.Form):

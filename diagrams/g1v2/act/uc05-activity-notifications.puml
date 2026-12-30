@@ -1,0 +1,46 @@
+@startuml
+!include head.iuml
+|Respondent|
+|App|
+|#EEF1F5|Server|
+|App|
+start
+:Load the Surveys tab
+(after log-in);
+|Server|
+:List the surveys that are
+published, open, matching the
+profile and not answered (UC-03);
+|App|
+:Build the notifications from the
+list and count those not in the
+seen set kept on the device;
+:Show the count on the
+Notifications tab;
+|Respondent|
+:Open the Notifications tab;
+|App|
+:Read the seen set; build the items:
+closing soon (closes in 0 to 2 days),
+new for you (published 0 to 7 days
+ago); a survey once, closing soon first;
+if () then ([no item])
+  :Show "You're all
+  caught up.";
+else ([items])
+  :Show "Closing soon", then
+  "New for you"; mark "New"
+  on items not seen before;
+endif
+:Add the shown items to the
+seen set, drop surveys no longer
+listed; update the count;
+|Respondent|
+if () then ([opens an item])
+  |App|
+  :Open the survey's
+  start screen (UC-04);
+else ([else])
+endif
+stop
+@enduml

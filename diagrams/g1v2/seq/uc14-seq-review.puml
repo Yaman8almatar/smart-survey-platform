@@ -1,0 +1,42 @@
+@startuml
+!include head.iuml
+!pragma teoz true
+mainframe **sd** UC-14 Review a survey (1 of 6)
+actor "Admin" as A
+participant ":Browser" as B $CLIENT
+participant "admin_panel.views" as V $VIEW
+participant ":SurveyReview\nService" as RS $SERVICE
+activate A
+A -> B : Review queue
+activate B
+B -> V : GET /admin-panel/reviews/
+activate V
+break not an admin (_redirect_if_not_admin)
+  V --> B : 302 login or home
+end
+V -> RS : list_pending(admin)
+activate RS
+ref over V, RS : UC-14 Read the review queue (2 of 6)
+RS --> V : rows
+deactivate RS
+V --> B : 200 pending surveys
+deactivate V
+A -> B : Open a survey
+B -> V : GET /admin-panel/reviews/{id}/
+activate V
+V -> RS : get_review(admin, id)
+activate RS
+ref over V, RS : UC-14 Read the survey for review (3 of 6)
+break not found or not pending
+  RS --> V : SurveyNotFound\nor NotEditable
+  V --> B : 302 /admin-panel/reviews/
+end
+RS --> V : review
+deactivate RS
+V --> B : 200 review page
+deactivate V
+ref over A, RS : UC-14 Approve or reject (4 of 6)
+deactivate B
+deactivate A
+$legend()
+@enduml

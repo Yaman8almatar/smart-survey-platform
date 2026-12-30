@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
+import 'haptics.dart';
 
 /// Equal number buttons, one per value, with the two ends named underneath.
 class RatingScale extends StatelessWidget {
@@ -40,7 +41,13 @@ class RatingScale extends StatelessWidget {
                   max: values.last,
                   selected: values[i] == selected,
                   error: error,
-                  onTap: onChanged == null ? null : () => onChanged(values[i]),
+                  // M5: a selection haptic answers the choice.
+                  onTap: onChanged == null
+                      ? null
+                      : () {
+                          selectionHaptic();
+                          onChanged(values[i]);
+                        },
                 ),
               ),
             ],
