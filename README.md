@@ -47,7 +47,8 @@ supervisor every two weeks, starting 2026-11-02. The workflow and its policies a
   [`diagrams/g1v2/`](diagrams/g1v2/README.md), except the system block diagram, the data-flow diagram and three charts,
   which have no v2 version and stay current in [`diagrams/g1/`](diagrams/g1/README.md). The rest of `diagrams/g1/` is
   the earlier set, of 28 November 2026, kept as history.
-- Seminar 1 slides: [`documentation/graduation-1/`](documentation/graduation-1/).
+- Graduation 1 report (PDF and Word) and Seminar 1 slides:
+  [`documentation/graduation-1/`](documentation/graduation-1/).
 - Releases: `v1.0-junior-final` (junior project),
   `v1.1-iteration0` (Inception phase, Seminar 1; the tag keeps the phase's earlier name),
   `v1.1.1` and `v1.1.2` (patch releases), `v1.2-increment1` and `v1.3-increment2` (Increments 1 and 2),
